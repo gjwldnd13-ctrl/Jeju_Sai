@@ -195,6 +195,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     /// 전체 화면 요소를 현재 선택에 맞춰 다시 그린다.
     func refresh() {
+        if isWeather, original?.origin == nil {
+            let coordinate = TripStartStore.resolved.coordinate
+            origin = .init(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        }
         directions.update(places: PlaceCatalog.shared.resolve(ids), origin: origin, transport: transport,
                           isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
             self?.renderCourse()
@@ -428,11 +432,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     private func transportRow() -> UIView {
-        let buttons = JejuSample.transports.map { item in
-            let button = OptionButton(title: item.name, palette: palette, height: 44)
-            button.isSelected = transport == item.name
+        let buttons = JejuSample.transports.map { name in
+            let button = OptionButton(title: name, palette: palette, height: 44)
+            button.isSelected = transport == name
             button.addAction(UIAction { [weak self] _ in
-                self?.transport = item.name
+                self?.transport = name
                 self?.refresh()
             }, for: .touchUpInside)
             return button
@@ -447,7 +451,12 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         box.layer.borderWidth = 1
         box.layer.borderColor = palette.line.cgColor
         let credit = directions.usesODsay ? "\npowered by www.ODsay.com" : ""
-        let label = JejuUI.label("\(transport) · 이동 약 \(travelMinutes)분\n\(directions.summary)\(credit)", size: 15, weight: .heavy, color: palette.ink, lines: 0)
+        let title = directions.includesShortWalk ? "총 이동" : "\(transport) · 이동"
+        var text = "\(title) 약 \(travelMinutes)분\n\(directions.summary)\(credit)"
+        if transport == "자전거" {
+            text += "\n시속 \(JejuSample.cyclingSpeedKmh)km 기준 · 계단이나 자전거 통행 제한 구간이 있을 수 있어요."
+        }
+        let label = JejuUI.label(text, size: 15, weight: .heavy, color: palette.ink, lines: 0)
         box.addSubview(label)
         NSLayoutConstraint.activate([
             label.topAnchor.constraint(equalTo: box.topAnchor, constant: 12),
@@ -548,7 +557,8 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             content.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -4),
         ])
         let stayMinutes = stop.stay
-        let summary = "\(arrival) · \(stay) \(stayMinutes)분"
+        let note = directions.travelNote(at: index).map { "\n" + $0 } ?? ""
+        let summary = "\(arrival) · \(stay) \(stayMinutes)분\(note)"
         let accessibilityPrefix = "\(index + 1)번 \(place.name), \(summary)"
         let warningSuffix = warning.map { ", \($0.text)" } ?? ""
         let busSuffix = bus?.steps.map { ", \($0.text)" }.joined() ?? ""

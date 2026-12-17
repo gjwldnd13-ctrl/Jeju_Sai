@@ -63,6 +63,9 @@ enum TravelRegion: String, CaseIterable, Codable {
         }
     }
 
+    /// 홈 지도에서 권역 날씨를 받아 올 때 쓰는 좌표(권역 중심).
+    var weatherCoordinate: CLLocationCoordinate2D { center }
+
     /// GPS 위치가 어느 권역에 속하는지 판정할 때 쓰는 중심 좌표.
     private var center: CLLocationCoordinate2D {
         switch self {

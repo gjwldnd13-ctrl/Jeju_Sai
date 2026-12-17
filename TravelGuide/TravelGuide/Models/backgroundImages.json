@@ -1,0 +1,91 @@
+{
+  "food": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-food-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-food-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-food-3.jpg"
+  ],
+  "nature": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-nature-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-nature-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-nature-3.jpg"
+  ],
+  "culture": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-culture-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-culture-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-culture-3.jpg"
+  ],
+  "activity": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-activity-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-activity-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-activity-3.jpg"
+  ],
+  "lodging": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-lodging-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-lodging-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-lodging-3.jpg"
+  ],
+  "facility": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-facility-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-facility-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-facility-3.jpg"
+  ],
+  "transport": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-transport-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-transport-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-transport-3.jpg"
+  ],
+  "hallasan": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-hallasan-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-hallasan-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-hallasan-3.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v2/hallasan/jeju-bg-hallasan-autumn.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v2/hallasan/jeju-bg-hallasan-spring.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v2/hallasan/jeju-bg-hallasan-summer.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v2/hallasan/jeju-bg-hallasan-winter.jpg"
+  ],
+  "clear": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-clear-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-clear-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-clear-3.jpg"
+  ],
+  "rain": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-rain-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-rain-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-rain-3.jpg"
+  ],
+  "cloud": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-cloud-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-cloud-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-cloud-3.jpg"
+  ],
+  "wind": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-wind-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-wind-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-wind-3.jpg"
+  ],
+  "snow": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-snow-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-snow-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-snow-3.jpg"
+  ],
+  "morning": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-morning-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-morning-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-morning-3.jpg"
+  ],
+  "day": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-day-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-day-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-day-3.jpg"
+  ],
+  "sunset": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-sunset-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-sunset-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-sunset-3.jpg"
+  ],
+  "night": [
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-night-1.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-night-2.jpg",
+    "https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/backgroundImages/v1/jeju-bg-night-3.jpg"
+  ]
+}

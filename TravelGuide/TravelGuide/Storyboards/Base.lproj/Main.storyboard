@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="app-TC-001">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--Journey Tab Bar Controller-->
+        <scene sceneID="app-TC-scene">
+            <objects>
+                <tabBarController storyboardIdentifier="journeyTabs" id="app-TC-001" customClass="JourneyTabBarController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <tabBar key="tabBar" contentMode="scaleToFill" insetsLayoutMarginsFromSafeArea="NO" id="app-TB-001">
+                        <rect key="frame" x="0.0" y="0.0" width="1000" height="1000"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </tabBar>
+                    <connections>
+                        <segue destination="app-NV-001" kind="relationship" relationship="viewControllers" id="app-NV-001-tab"/>
+                        <segue destination="app-NV-002" kind="relationship" relationship="viewControllers" id="app-NV-002-tab"/>
+                        <segue destination="app-NV-003" kind="relationship" relationship="viewControllers" id="app-NV-003-tab"/>
+                        <segue destination="app-NV-004" kind="relationship" relationship="viewControllers" id="app-NV-004-tab"/>
+                        <segue destination="app-NV-005" kind="relationship" relationship="viewControllers" id="app-NV-005-tab"/>
+                    </connections>
+                </tabBarController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-TC-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1120" y="-1060"/>
+        </scene>
+        <!--홈-->
+        <scene sceneID="app-NV-001-scene">
+            <objects>
+                <navigationController id="app-NV-001" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="홈" image="house" id="app-NV-001-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-001-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="MAI-RF-001" kind="relationship" relationship="rootViewController" id="app-NV-001-root"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-NV-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-972" y="0.0"/>
+        </scene>
+        <!--발견-->
+        <scene sceneID="app-NV-002-scene">
+            <objects>
+                <navigationController id="app-NV-002" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="발견" image="safari" id="app-NV-002-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-002-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="MAI-RF-002" kind="relationship" relationship="rootViewController" id="app-NV-002-root"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-NV-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1" y="0.0"/>
+        </scene>
+        <!--코스-->
+        <scene sceneID="app-NV-003-scene">
+            <objects>
+                <navigationController id="app-NV-003" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="코스" image="map" id="app-NV-003-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-003-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="MAI-RF-003" kind="relationship" relationship="rootViewController" id="app-NV-003-root"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-NV-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1120" y="0.0"/>
+        </scene>
+        <!--저장-->
+        <scene sceneID="app-NV-004-scene">
+            <objects>
+                <navigationController id="app-NV-004" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="저장" image="heart" id="app-NV-004-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-004-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="MAI-RF-004" kind="relationship" relationship="rootViewController" id="app-NV-004-root"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-NV-004-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2240" y="0.0"/>
+        </scene>
+        <!--My-->
+        <scene sceneID="app-NV-005-scene">
+            <objects>
+                <navigationController id="app-NV-005" sceneMemberID="viewController">
+                    <tabBarItem key="tabBarItem" title="My" image="person.crop.circle" id="app-NV-005-item"/>
+                    <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-005-bar">
+                        <rect key="frame" x="0.0" y="59" width="393" height="54"/>
+                        <autoresizingMask key="autoresizingMask"/>
+                    </navigationBar>
+                    <connections>
+                        <segue destination="MAI-RF-005" kind="relationship" relationship="rootViewController" id="app-NV-005-root"/>
+                    </connections>
+                </navigationController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="app-NV-005-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3215" y="0.0"/>
+        </scene>
+        <!--home-->
+        <scene sceneID="MAI-RF-001-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Home" referencedIdentifier="home" id="MAI-RF-001" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="MAI-RF-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-974" y="1060"/>
+        </scene>
+        <!--mood-->
+        <scene sceneID="MAI-RF-002-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="mood" id="MAI-RF-002" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="MAI-RF-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="1060"/>
+        </scene>
+        <!--localCourse-->
+        <scene sceneID="MAI-RF-003-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Course" referencedIdentifier="localCourse" id="MAI-RF-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="MAI-RF-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1120" y="1060"/>
+        </scene>
+        <!--saved-->
+        <scene sceneID="MAI-RF-004-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Saved" referencedIdentifier="saved" id="MAI-RF-004" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="MAI-RF-004-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2238" y="1060"/>
+        </scene>
+        <!--profile-->
+        <scene sceneID="MAI-RF-005-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Profile" referencedIdentifier="profile" id="MAI-RF-005" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="MAI-RF-005-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3214" y="1060"/>
+        </scene>
+        <!--하단 탭 바-->
+        <scene sceneID="BAR-VC-001-scene">
+            <objects>
+                <viewController storyboardIdentifier="journeyBar" id="BAR-VC-001" customClass="JourneyBarViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="BAR-VC-001-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="83"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-line">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="1"/>
+                                <color key="backgroundColor" red="0.9059" green="0.8667" blue="0.8157" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="1" id="BAR-VC-001-line-h"/>
+                                </constraints>
+                            </view>
+                            <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="3" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-stack">
+                                <rect key="frame" x="7" y="5" width="379" height="56"/>
+                                <subviews>
+                                    <button opaque="NO" tag="0" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-tab-0">
+                                        <rect key="frame" x="0.0" y="0.0" width="60" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="홈" imagePlacement="top" imagePadding="3"/>
+                                    </button>
+                                    <button opaque="NO" tag="1" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-tab-1">
+                                        <rect key="frame" x="0.0" y="0.0" width="60" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="발견" imagePlacement="top" imagePadding="3"/>
+                                    </button>
+                                    <button opaque="NO" tag="2" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-tab-2">
+                                        <rect key="frame" x="0.0" y="0.0" width="60" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="코스" imagePlacement="top" imagePadding="3"/>
+                                    </button>
+                                    <button opaque="NO" tag="3" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-tab-3">
+                                        <rect key="frame" x="0.0" y="0.0" width="60" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="저장" imagePlacement="top" imagePadding="3"/>
+                                    </button>
+                                    <button opaque="NO" tag="4" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="BAR-VC-001-tab-4">
+                                        <rect key="frame" x="0.0" y="0.0" width="60" height="44"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="My" imagePlacement="top" imagePadding="3"/>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="56" id="BAR-VC-001-stack-h"/>
+                                </constraints>
+                            </stackView>
+                        </subviews>
+                        <color key="backgroundColor" red="1.0" green="0.9804" blue="0.9529" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="BAR-VC-001-line" firstAttribute="top" secondItem="BAR-VC-001-view" secondAttribute="top" id="BAR-VC-001-line-t"/>
+                            <constraint firstItem="BAR-VC-001-line" firstAttribute="leading" secondItem="BAR-VC-001-view" secondAttribute="leading" id="BAR-VC-001-line-l"/>
+                            <constraint firstAttribute="trailing" secondItem="BAR-VC-001-line" secondAttribute="trailing" id="BAR-VC-001-line-r"/>
+                            <constraint firstItem="BAR-VC-001-stack" firstAttribute="top" secondItem="BAR-VC-001-line" secondAttribute="bottom" constant="4" id="BAR-VC-001-stack-t"/>
+                            <constraint firstItem="BAR-VC-001-stack" firstAttribute="leading" secondItem="BAR-VC-001-view" secondAttribute="leading" constant="7" id="BAR-VC-001-stack-l"/>
+                            <constraint firstAttribute="trailing" secondItem="BAR-VC-001-stack" secondAttribute="trailing" constant="7" id="BAR-VC-001-stack-r"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="line" destination="BAR-VC-001-line" id="BAR-VC-001-o-line"/>
+                        <outletCollection property="tabButtons" destination="BAR-VC-001-tab-0" collectionClass="NSMutableArray" id="BAR-VC-001-o-tab-0"/>
+                        <outletCollection property="tabButtons" destination="BAR-VC-001-tab-1" collectionClass="NSMutableArray" id="BAR-VC-001-o-tab-1"/>
+                        <outletCollection property="tabButtons" destination="BAR-VC-001-tab-2" collectionClass="NSMutableArray" id="BAR-VC-001-o-tab-2"/>
+                        <outletCollection property="tabButtons" destination="BAR-VC-001-tab-3" collectionClass="NSMutableArray" id="BAR-VC-001-o-tab-3"/>
+                        <outletCollection property="tabButtons" destination="BAR-VC-001-tab-4" collectionClass="NSMutableArray" id="BAR-VC-001-o-tab-4"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="BAR-VC-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3214" y="1500"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="heart" width="128" height="128"/>
+        <image name="house" width="128" height="128"/>
+        <image name="map" width="128" height="128"/>
+        <image name="person.crop.circle" width="128" height="128"/>
+        <image name="safari" width="128" height="128"/>
+    </resources>
+</document>

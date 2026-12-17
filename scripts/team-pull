@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Pull Git changes and save a local report against the team's shared settings."""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+import plistlib
+import re
+import subprocess
+import sys
+
+
+def git(*args, allow_missing=False):
+    result = subprocess.run(["git", *args], capture_output=True)
+    if result.returncode and not allow_missing:
+        raise RuntimeError(result.stderr.decode(errors="replace").strip())
+    return result.stdout if result.returncode == 0 else b""
+
+
+def text(data):
+    return data.decode("utf-8", errors="replace")
+
+
+def load(revision, path):
+    if revision and path:
+        return git("show", f"{revision}:{path}", allow_missing=True)
+    return b""
+
+
+def settings(path, contents):
+    if Path(path).suffix == ".plist":
+        try:
+            data = plistlib.loads(contents)
+        except (plistlib.InvalidFileException, ValueError, TypeError, OverflowError):
+            return
+        if isinstance(data, dict):
+            for key, value in data.items():
+                if isinstance(value, list):
+                    yield key, ",".join(str(item) for item in value)
+                elif isinstance(value, (str, int)):
+                    yield key, str(value)
+        return
+
+    if Path(path).suffix == ".xcproj":
+        # Xcode의 따옴표와 후행 쉼표가 있는 프로젝트 설정.
+        yield from re.findall(r'^\s*"([A-Za-z0-9_]+)"\s*:\s*"([^"\r\n]*)"', text(contents), re.MULTILINE)
+        return
+
+    pattern = r"^\s*([A-Za-z0-9_]+)(?:\[[^\]\r\n]+\])?\s*=\s*([^;\r\n]+)"
+    for match in re.finditer(pattern, text(contents), re.MULTILINE):
+        key, value = match.groups()
+        yield key, value.split("//", 1)[0].strip().strip('"')
+
+
+def baseline_conflicts(path, contents):
+    if not contents:
+        return Counter()
+    suffix = Path(path).suffix
+    conflicts = Counter()
+    if suffix == ".swift":
+        pattern = r"^\s*(?:@\w+\s+)*import\s+(?:\w+\s+)?SwiftData\b"
+        for _ in re.finditer(pattern, text(contents), re.MULTILINE):
+            conflicts["SwiftData 가져오기가 추가되었습니다. 영속 데이터 기준은 Core Data입니다."] += 1
+    if suffix not in {".pbxproj", ".xcproj", ".xcconfig", ".plist"}:
+        return conflicts
+    required = set()
+    if Path(path).name == "project.xcproj":
+        required.update({"TARGETED_DEVICE_FAMILY", "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone",
+                         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad"})
+    elif str(path) == "TravelGuide/TravelGuide/Info.plist":
+        required.add("UIRequiresFullScreen~ipad")
+    for key, value in settings(path, contents):
+        required.discard(key)
+        if key == "UIRequiresFullScreen~ipad" and value.lower() not in {"true", "yes", "1"}:
+            conflicts["iPad 가로 화면을 위한 전체 화면 호환 설정이 해제되었습니다."] += 1
+        if key in {"TARGETED_DEVICE_FAMILY", "UIDeviceFamily"}:
+            if set(re.findall(r"\d+", value)) != {"1", "2"}:
+                conflicts[f"`{key} = {value}` — iPhone과 iPad 모두 지원해야 합니다(1,2)."] += 1
+        name = key.removeprefix("INFOPLIST_KEY_")
+        if name in {"UISupportedInterfaceOrientations_iPad", "UISupportedInterfaceOrientations~ipad"}:
+            expected = {"UIInterfaceOrientationLandscapeLeft", "UIInterfaceOrientationLandscapeRight"}
+            rule = "iPad는 가로 왼쪽·오른쪽만 지원합니다."
+        elif name in {"UISupportedInterfaceOrientations", "UISupportedInterfaceOrientations_iPhone", "UISupportedInterfaceOrientations~iphone"}:
+            expected = {"UIInterfaceOrientationPortrait"}
+            rule = "iPhone은 세로만 지원합니다."
+        else:
+            expected = None
+        if expected is not None and set(re.findall(r"UIInterfaceOrientation\w+", value)) != expected:
+            conflicts[f"`{key} = {value}` — {rule}"] += 1
+        if name == "UIUserInterfaceStyle" and value in {"Light", "Dark"}:
+            conflicts[f"`{key} = {value}` — 시스템의 라이트·다크 전환을 고정합니다."] += 1
+    for key in sorted(required):
+        conflicts[f"`{key}` 설정이 빠졌습니다."] += 1
+    return conflicts
+
+
+def changes(before, after):
+    fields = text(git("diff", "--name-status", "--find-renames", "-z", before, after, "--")).split("\0")
+    index = 0
+    while index < len(fields) - 1:
+        status, path = fields[index:index + 2]
+        index += 2
+        if status.startswith("R"):
+            new_path = fields[index]
+            index += 1
+            yield status, new_path, path
+        else:
+            yield status, path, None if status == "A" else path
+
+
+def authors_for(before, after, paths):
+    authors = text(git("log", "--format=%aN <%aE> [%h]", f"{before}..{after}", "--", *paths))
+    return ", ".join(dict.fromkeys(authors.splitlines())) or "변경 범위에서 확인되지 않음"
+
+
+def owners_at(revision):
+    setup = text(load(revision, "docs/spec/team-setup.md"))
+    section = re.search(r"^## 담당자\s*$\n(.*?)(?=^## |\Z)", setup, re.MULTILINE | re.DOTALL)
+    if not section:
+        return []
+    owners = []
+    for row in section.group(1).splitlines():
+        if row.startswith("|"):
+            columns = [value.strip().strip("`") for value in row.strip("|").split("|")]
+            if len(columns) == 2 and columns[0] and columns[1].startswith("@"):
+                owners.append((columns[0].rstrip("/"), columns[1]))
+    return sorted(owners, key=lambda owner: len(owner[0]), reverse=True)
+
+
+def report(before, after):
+    findings, files = [], []
+    owners = owners_at(after)
+    for status, path, old_path in changes(before, after):
+        paths = list(dict.fromkeys(item for item in (path, old_path) if item))
+        authors = authors_for(before, after, paths)
+        owner = next((user for prefix, user in owners if path == prefix or path.startswith(prefix + "/")), None)
+        attribution = f"커밋 작성자 {authors}"
+        if owner:
+            attribution += f" · 담당자 {owner}"
+        files.append(f"- `{status} {path}` · {attribution}")
+        if status == "D":
+            continue
+        current = baseline_conflicts(path, load(after, path))
+        previous = baseline_conflicts(old_path, load(before, old_path)) if old_path else Counter()
+        messages = list(current - previous)
+        if path.startswith("docs/") and not path.startswith(("docs/design/", "docs/spec/")):
+            messages.append("문서 위치 확인이 필요합니다. 디자인 시안은 `docs/design/`, 앱 스펙은 `docs/spec/`에 둡니다.")
+        for message in messages:
+            findings.append(f"- `{path}` · {message} {attribution}")
+
+    lines = [
+        "# 팀 변경 검토", "", f"비교 범위 `{before[:12]} → {after[:12]}`", "",
+        "## 기준 차이와 위치 확인", "",
+        *(findings or ["- 이번 변경에서 자동 검사 항목의 새 차이가 발견되지 않았습니다."]),
+        "", "## 변경 파일과 커밋 작성자", "",
+        *(files or ["- 파일 변경이 없습니다."]),
+    ]
+    if files:
+        lines += [
+            "", "## 수동 확인", "",
+            "- 관련 변경이 있으면 Storyboard 연결, Auto Layout, 다크 모드 화면, 위치·지도 동작과 데이터 저장소 분리를 확인합니다.",
+            "- 작성자는 Git 커밋 기록입니다. 기능 담당자는 팀 공통 설정 문서의 담당자 목록에서 확인합니다.",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def revision(name):
+    return text(git("rev-parse", "--verify", "--end-of-options", f"{name}^{{commit}}")).strip()
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] in {"--check", "--help", "-h"}:
+        parser = argparse.ArgumentParser(
+            description="기본 실행은 git pull 후 팀 기준 비교를 수행합니다. --check는 기존 커밋을 비교합니다."
+        )
+        parser.add_argument("--check", nargs=2, metavar=("BEFORE", "AFTER"))
+        before, after = map(revision, parser.parse_args(args).check)
+    else:
+        before = revision("HEAD")
+        pull = subprocess.run(["git", "pull", *args])
+        if pull.returncode:
+            return pull.returncode
+        after = revision("HEAD")
+
+    contents = report(before, after)
+    path = Path(text(git("rev-parse", "--git-path", "team-pull-report.md")).strip())
+    print(contents, end="")
+    path.write_text(contents, encoding="utf-8")
+    print(f"\n보고서 경로 {path.resolve()}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (RuntimeError, OSError) as error:
+        sys.exit(f"팀 변경 검토 실패: {error}")

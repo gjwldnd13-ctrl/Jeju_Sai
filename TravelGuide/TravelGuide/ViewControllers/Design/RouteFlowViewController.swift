@@ -1,0 +1,856 @@
+import UIKit
+import MapKit
+
+/// 코스 화면의 공통 구현. 지도, 이동수단, 경유지 목록을 보여 주고 코스를 저장한다.
+/// `LocalCourseViewController`(로컬 무드)와 `WeatherCourseViewController`(날씨 플랜 A/B)가 상속한다.
+class RouteFlowViewController: ImmersiveFlowViewController {
+    // MARK: 하위 클래스가 정하는 값
+
+    var isWeather: Bool { false }
+    var detailSegue: String { "" }
+    var savedSegue: String { "" }
+
+    // MARK: 상태
+
+    private let directions = CourseDirections()
+    var plan = "A"
+    var transport = "자동차"
+    var origin: SavedCourse.Origin?
+    var itineraryIDs: [String]?
+    private var lastDraft: [String]?
+    private static let defaultRoute = JejuSample.proposal(active: false, hours: 4)
+    private(set) var selectedPlaceIDs: [String]?
+    private lazy var stopReorder = CourseStopReorder(sheet: sheet) { [weak self] origin, destination in
+        guard let self, self.ids.indices.contains(origin) else { return }
+        self.movePlace(self.ids[origin], to: destination)
+    }
+
+    var draftDeparture: Date?
+    private lazy var openedAt = Date()
+    private var restoredStartMinutes: Int?
+    private var arrivalTimeUpdates: [String: (Int) -> Void] = [:]
+    fileprivate var followsDeviceClock: Bool { isWeather && restoredStartMinutes == nil }
+    private var departureDate: Date { followsDeviceClock ? .now : (draftDeparture ?? openedAt) }
+    private var departureCalendar: Calendar { isWeather ? .autoupdatingCurrent : OpeningHoursWarning.jejuCalendar }
+    private var departureDay: Date { departureCalendar.startOfDay(for: departureDate) }
+    private var startMinutes: Int {
+        restoredStartMinutes ?? SavedCourse.minute(of: departureDate, in: departureCalendar)
+    }
+    private var editedPlans: [Int: [String: [String]]] = [:]
+    private lazy var addPlaces = CourseAddPlacesViewController.make(in: self)
+    private var original: SavedCourse?
+    private var editorExpanded: Bool?
+    private var originalIDs: [String] = []
+    private var category = JejuSample.categoryIndex
+    private var usesLocalNavigation: Bool { self is LocalCourseViewController && itineraryIDs == nil }
+    private lazy var headingAlert = JejuUI.label("", size: 13, weight: .bold, color: UIColor(hex: 0xA33822), lines: 2)
+
+    func restore(_ saved: SavedCourse, departing: Bool) {
+        original = saved
+        originalIDs = saved.availableIDs
+        selectedPlaceIDs = originalIDs
+        transport = saved.transport
+        origin = saved.origin
+        plan = saved.weatherPlan
+        if let index = saved.categoryIndex, JejuSample.weatherCategories.indices.contains(index) {
+            category = index
+        }
+        draftDeparture = .now
+        restoredStartMinutes = departing ? nil : saved.departureMinutes
+        editorExpanded = !departing
+    }
+
+    private var modified: Bool {
+        guard let original else { return false }
+        return ids != originalIDs || transport != original.transport || (isWeather && plan != original.weatherPlan)
+    }
+
+    @IBOutlet private weak var creditLabel: UILabel!
+    @IBOutlet private weak var backgroundMap: CourseMapView!
+    /// 플랜 A/B 선택 막대. 날씨 코스 화면에만 있다.
+    @IBOutlet private weak var planBar: UIStackView?
+    @IBOutlet private weak var recenterButton: UIButton!
+
+    override var palette: FlowPalette { isWeather ? .cool : .warm }
+    override var showsSheetTabBar: Bool { !usesLocalNavigation }
+    private var saveAction: SavedCourses.Action { .init(saved: isSaved, modified: modified) }
+    override var trailingButtonSpec: (symbol: String, label: String)? { ("heart", primaryTitle) }
+    override var primaryTitle: String { saveAction.title }
+    override var primarySymbol: String? { saveAction.symbol }
+
+    // MARK: 계산값
+
+    var ids: [String] {
+        if let selectedPlaceIDs { return selectedPlaceIDs }
+        if let itineraryIDs { return itineraryIDs }
+        if isWeather {
+            let category = JejuSample.weatherCategories[self.category]
+            return Array((plan == "B" ? category.planB : category.planA).prefix(2))
+        }
+        return JejuSample.routeDraft ?? Self.defaultRoute
+    }
+
+    private var courseTitle: String {
+        if let original { return original.title }
+        if itineraryIDs != nil { return "내 일정" }
+        guard isWeather else { return "제주 맞춤 코스" }
+        let category = JejuSample.weatherCategories[self.category].name
+        let sky = JejuSample.weatherPreviews[JejuSample.weatherIndex].sky
+        let alternate = sky == .rain ? "비 오는 날" : sky == .snow ? "눈 오는 날" : "실내 대체"
+        return "제주 \(plan == "B" ? alternate : "야외") \(category) 코스"
+    }
+
+    private var course: SavedCourse {
+        let mode = original?.mode ?? (itineraryIDs != nil ? "itinerary" : (isWeather ? "weather" : "mood"))
+        return SavedCourse(key: original?.key ?? UUID().uuidString,
+                           title: original?.title ?? (courseTitle + (isWeather ? " · 플랜 \(plan)" : "")),
+                           mode: mode, transport: transport, ids: ids, savedAt: original?.savedAt,
+                           savedArea: original?.savedArea, savedPlan: isWeather ? plan : nil,
+                           departureMinutes: startMinutes, travelMinutes: schedule.travelMinutes,
+                           categoryIndex: isWeather ? category : nil, origin: origin)
+    }
+
+    private var isSaved: Bool { original != nil || SavedCourses.match(course) != nil }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        if usesLocalNavigation { titleStack.addArrangedSubview(headingAlert) }
+        recenterButton.accessibilityLabel = "지도 중심으로"
+        recenterButton.addAction(UIAction { [weak self] _ in self?.backgroundMap.recenterOnCourse() }, for: .touchUpInside)
+        rebuildPlanBar()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        if original == nil, !isWeather, itineraryIDs == nil, lastDraft != JejuSample.routeDraft {
+            lastDraft = JejuSample.routeDraft
+            selectedPlaceIDs = nil
+        }
+        refresh()
+        if let editorExpanded {
+            setSheetExpanded(editorExpanded, animated: false)
+            self.editorExpanded = nil
+        }
+    }
+
+    private func rebuildPlanBar() {
+        guard let planBar else { return }
+        planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for key in ["A", "B"] {
+            let button = OptionButton(title: "플랜 \(key)", palette: .cool, height: 38)
+            button.isSelected = plan == key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+            planBar.addArrangedSubview(button)
+        }
+    }
+
+    // MARK: 갱신
+
+    // 카테고리와 플랜별로 편집한 순서를 따로 유지한다.
+    private func switchPlan(to key: String, category nextCategory: Int) {
+        if let selectedPlaceIDs {
+            editedPlans[category, default: [:]][plan] = selectedPlaceIDs
+        }
+        category = nextCategory
+        plan = key
+        selectedPlaceIDs = editedPlans[category]?[plan]
+    }
+
+    func selectPlan(_ key: String) {
+        guard plan != key else { return }
+        switchPlan(to: key, category: category)
+        addPlaces.collapse()
+        rebuildPlanBar()
+        refresh()
+    }
+
+    override func updateHeading(_ heading: String) {
+        super.updateHeading(heading)
+        guard isWeather else { return }
+        let next = heading.hasSuffix("B") ? "B" : "A"
+        let nextCategory = original == nil ? JejuSample.categoryIndex : category
+        if next != plan || nextCategory != category {
+            switchPlan(to: next, category: nextCategory)
+        }
+        if isViewLoaded {
+            rebuildPlanBar()
+            refresh()
+            setSheetExpanded(false, animated: false)
+        }
+    }
+
+    func togglePlace(_ id: String) {
+        if ids.contains(id) {
+            removeStop(id)
+        } else {
+            replacePlaceIDs(with: ids + [id])
+        }
+    }
+
+    func replacePlaceIDs(with ids: [String]) {
+        lastDraft = JejuSample.routeDraft
+        selectedPlaceIDs = ids
+        if isViewLoaded { refresh() }
+    }
+
+    /// 전체 화면 요소를 현재 선택에 맞춰 다시 그린다.
+    func refresh() {
+        directions.update(places: PlaceCatalog.shared.resolve(ids), origin: origin, transport: transport,
+                          isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
+            self?.renderCourse()
+        }
+        renderCourse()
+    }
+
+    private func renderCourse() {
+        titleLabel.text = courseTitle
+        creditLabel.text = directions.summary
+        let visits = courseVisits(schedule.stops, on: departureDay)
+        configureMap(backgroundMap, visits: visits)
+        if usesLocalNavigation {
+            headingAlert.text = courseAlert(visits)
+            headingAlert.isHidden = headingAlert.text == nil
+        }
+        updateSavedButton()
+        reloadSheet()
+    }
+
+    private func updateSavedButton() {
+        var config = trailingButton.configuration
+        config?.image = UIImage(systemName: isSaved ? "heart.fill" : "heart",
+                                withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .bold))
+        trailingButton.configuration = config
+        trailingButton.accessibilityLabel = primaryTitle
+    }
+
+    override func trailingTapped() { primaryTapped() }
+
+    override func primaryTapped() {
+        guard !ids.isEmpty else { return }
+        if directions.loading, saveAction != .viewCourses {
+            showToast("경로 조회가 끝나면 저장할 수 있어요.", bottomOffset: 120)
+            return
+        }
+        switch saveAction {
+        case .save:
+            SavedCourses.save(course, from: self) { [weak self] in
+                self?.refresh()
+                UIAccessibility.post(notification: .announcement, argument: "코스를 저장했어요. 저장한 코스 보기")
+            }
+        case .viewCourses:
+            go(savedSegue)
+        case .update:
+            SavedCourses.save(course, from: self) { [weak self] in self?.goBack() }
+        }
+    }
+
+    override func goBack() {
+        if (isWeather || usesLocalNavigation), original == nil,
+           navigationController?.viewControllers.count == 1,
+           let tabs = tabBarController as? JourneyTabBarController {
+            tabs.openDiscoverTab()
+        } else {
+            super.goBack()
+        }
+    }
+
+    override func sheetStateChanged(_ expanded: Bool) {
+        super.sheetStateChanged(expanded)
+        if !expanded { stopReorder.cancel() }
+        recenterButton.alpha = expanded ? 0 : 1
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        directions.cancel()
+        stopReorder.cancel()
+    }
+
+    override func reloadSheet() {
+        stopReorder.cancel()
+        super.reloadSheet()
+    }
+
+    // MARK: 시트 내용
+
+    private var schedule: JejuSample.Schedule {
+        JejuSample.schedule(ids: ids, transport: transport, start: startMinutes, origin: origin, legMinutes: directions.minutes)
+    }
+
+    fileprivate func updateArrivalTimes() {
+        for stop in schedule.stops {
+            arrivalTimeUpdates[stop.place.id]?(stop.arrive)
+        }
+    }
+
+    private func courseVisits(_ stops: [JejuSample.Stop], on day: Date) -> [PlaceDetailViewController.CourseVisit] {
+        stops.map { .init(stop: $0, warning: operatingWarning(for: $0, on: day)) }
+    }
+
+    private func courseAlert(_ visits: [PlaceDetailViewController.CourseVisit]) -> String? {
+        var lines = visits.compactMap { visit -> String? in
+            guard let warning = visit.warning, warning != .unverified else { return nil }
+            return "⚠ \(visit.stop.place.name) · \(warning.text)"
+        }
+        if original == nil, draftDeparture != nil, !directions.loading, let last = visits.last?.stop {
+            let excess = last.arrive + last.stay - startMinutes - JourneyDefaults.hours * 60
+            if excess > 0 { lines.insert("⚠ 선택한 시간보다 \(excess)분 더 걸려요", at: 0) }
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    override func buildSheetContent() -> [UIView] {
+        arrivalTimeUpdates.removeAll(keepingCapacity: true)
+        let schedule = self.schedule
+        let day = departureDay
+        let visits = courseVisits(schedule.stops, on: day)
+        var views: [UIView] = []
+        if isWeather {
+            views.append(weatherHeader())
+            views.append(planSegment())
+        } else {
+            views.append(JejuUI.label(courseTitle, size: 28, weight: .heavy, color: palette.ink, lines: 0))
+        }
+        if usesLocalNavigation, let text = courseAlert(visits) {
+            let label = JejuUI.label(text, size: 13, weight: .bold, color: UIColor(hex: 0xA33822), lines: 0)
+            let banner = JejuUI.stack(.vertical, [label])
+            banner.isLayoutMarginsRelativeArrangement = true
+            banner.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12)
+            banner.backgroundColor = UIColor(hex: 0xFFF1E7)
+            banner.layer.cornerRadius = 12
+            views.append(banner)
+        }
+        views.append(embeddedMap(visits: visits))
+        views.append(transportRow())
+        views.append(timingBox(travelMinutes: schedule.travelMinutes))
+        if !isWeather, schedule.stops.contains(where: { $0.place.displayTags.contains("노을") }) {
+            views.append(JejuUI.stack(.horizontal, spacing: 0, [
+                PaddedLabel(text: "☀ 노을 명소", size: 14, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFE3CF)), UIView(),
+            ]))
+        }
+        if !isWeather {
+            views.append(JejuUI.label("등록된 운영시간 기준", size: 12, color: palette.muted))
+        }
+        for (index, visit) in visits.enumerated() {
+            views.append(waypointRow(index: index, visit: visit))
+        }
+        let currentIDs = ids
+        views.append(addPlaces.content(excluding: Set(currentIDs), palette: palette) { id in
+            guard let place = PlaceCatalog.shared.byID[id] else { return nil }
+            let preview = JejuSample.schedule(ids: currentIDs + [id], transport: transport, start: startMinutes, origin: origin, legMinutes: directions.minutes)
+            guard let stop = preview.stops.last else { return nil }
+            return candidateCard(place: place, stop: stop, warning: operatingWarning(for: stop, on: day)) { [weak self] in
+                guard let self, !self.ids.contains(id) else { return }
+                self.addPlaces.addKeepingPosition { self.replacePlaceIDs(with: self.ids + [id]) }
+            }
+        })
+        return views
+    }
+
+    private func weatherHeader() -> UIView {
+        let back = UIButton(type: .system)
+        back.setImage(UIImage(systemName: "chevron.left", withConfiguration: UIImage.SymbolConfiguration(weight: .bold)), for: .normal)
+        back.tintColor = palette.ink
+        back.accessibilityLabel = "추천 화면으로 돌아가기"
+        back.addAction(UIAction { [weak self] _ in self?.goBack() }, for: .touchUpInside)
+        let title = JejuUI.label(plan == "B" ? "대체 코스" : "기본 코스", size: 18, weight: .heavy, color: palette.ink)
+        title.textAlignment = .center
+        let heart = UIButton(type: .system)
+        heart.setImage(UIImage(systemName: isSaved ? "heart.fill" : "heart", withConfiguration: UIImage.SymbolConfiguration(weight: .bold)), for: .normal)
+        heart.tintColor = palette.ink
+        heart.accessibilityLabel = primaryTitle
+        heart.addAction(UIAction { [weak self] _ in self?.primaryTapped() }, for: .touchUpInside)
+        for button in [back, heart] {
+            button.translatesAutoresizingMaskIntoConstraints = false
+            button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+            button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        }
+        return JejuUI.stack(.horizontal, spacing: 0, [back, title, heart])
+    }
+
+    private func planSegment() -> UIView {
+        let buttons = ["A", "B"].map { key in
+            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 44)
+            button.isSelected = plan == key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+            return button
+        }
+        return JejuUI.stack(.horizontal, spacing: 6, buttons).distributed()
+    }
+
+    private func configureMap(_ map: CourseMapView, visits: [PlaceDetailViewController.CourseVisit]) {
+        let places = visits.map(\.stop.place)
+        guard usesLocalNavigation else {
+            map.showCourse(places, origin: origin, lines: directions.lines)
+            return
+        }
+        let pins = visits.enumerated().map { index, visit in
+            CourseStopPin(index: index, place: visit.stop.place, warning: visit.warning)
+        }
+        map.onStopSelected = { [weak self] index in
+            guard visits.indices.contains(index) else { return }
+            self?.openVisit(visits[index])
+        }
+        map.showCourse(places, origin: origin, lines: directions.lines, stopPins: pins)
+    }
+
+    private func embeddedMap(visits: [PlaceDetailViewController.CourseVisit]) -> UIView {
+        let map = CourseMapView()
+        map.layer.cornerRadius = 18
+        map.clipsToBounds = true
+        configureMap(map, visits: visits)
+        map.heightAnchor.constraint(equalToConstant: 210).isActive = true
+        guard usesLocalNavigation else { return map }
+
+        let areas = Set(visits.compactMap { $0.stop.place.area })
+        let area = areas.count == 1 ? areas.first : nil
+        let region = area == "central" ? TravelRegion.hallasan : area.flatMap { TravelRegion(code: $0) } ?? .all
+        let label = PaddedLabel(text: region.placeName + " · " + directions.summary, size: 12, weight: .bold,
+                                color: palette.ink, background: palette.card)
+        let center = JejuUI.circleButton(symbol: "scope", label: "지도 중심으로")
+        center.isEnabled = !visits.isEmpty
+        center.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
+
+        let container = UIView()
+        map.translatesAutoresizingMaskIntoConstraints = false
+        [map, label, center].forEach { container.addSubview($0) }
+        NSLayoutConstraint.activate([
+            map.topAnchor.constraint(equalTo: container.topAnchor),
+            map.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            map.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            map.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            label.topAnchor.constraint(equalTo: map.topAnchor, constant: 8),
+            label.leadingAnchor.constraint(equalTo: map.leadingAnchor, constant: 8),
+            center.bottomAnchor.constraint(equalTo: map.bottomAnchor, constant: -8),
+            center.trailingAnchor.constraint(equalTo: map.trailingAnchor, constant: -8),
+        ])
+        return container
+    }
+
+    private func transportRow() -> UIView {
+        let buttons = JejuSample.transports.map { item in
+            let button = OptionButton(title: item.name, palette: palette, height: 44)
+            button.isSelected = transport == item.name
+            button.addAction(UIAction { [weak self] _ in
+                self?.transport = item.name
+                self?.refresh()
+            }, for: .touchUpInside)
+            return button
+        }
+        return JejuUI.stack(.horizontal, spacing: 6, buttons).distributed()
+    }
+
+    private func timingBox(travelMinutes: Int) -> UIView {
+        let box = UIView()
+        box.backgroundColor = isWeather ? palette.option : UIColor(hex: 0xE3F1F0)
+        box.layer.cornerRadius = 12
+        box.layer.borderWidth = 1
+        box.layer.borderColor = palette.line.cgColor
+        let credit = directions.usesODsay ? "\npowered by www.ODsay.com" : ""
+        let label = JejuUI.label("\(transport) · 이동 약 \(travelMinutes)분\n\(directions.summary)\(credit)", size: 15, weight: .heavy, color: palette.ink, lines: 0)
+        box.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: box.topAnchor, constant: 12),
+            label.bottomAnchor.constraint(equalTo: box.bottomAnchor, constant: -12),
+            label.leadingAnchor.constraint(equalTo: box.leadingAnchor, constant: 12),
+            label.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -12),
+        ])
+        return box
+    }
+
+    private func operatingWarning(for stop: JejuSample.Stop, on day: Date) -> OpeningHoursWarning? {
+        guard !isWeather else { return nil }
+        return stop.openingWarning(on: day, includeClosingSoon: usesLocalNavigation)
+    }
+
+    private var waypointBackground: UIColor { isWeather ? palette.option : UIColor(hex: 0xE3F1F0) }
+
+    private func openVisit(_ visit: PlaceDetailViewController.CourseVisit) {
+        performSegue(withIdentifier: detailSegue, sender: visit)
+    }
+
+    private func waypointRow(index: Int, visit: PlaceDetailViewController.CourseVisit) -> UIView {
+        let stop = visit.stop
+        let warning = visit.warning
+        let place = stop.place
+        let row = CourseStopRow()
+        row.backgroundColor = waypointBackground
+        row.layer.cornerRadius = 16
+        row.layer.borderWidth = 1
+        row.layer.borderColor = palette.line.cgColor
+        row.addAction(UIAction { [weak self] _ in
+            self?.openVisit(visit)
+        }, for: .touchUpInside)
+
+        let badge = JejuUI.label("\(index + 1)", size: 14, weight: .heavy, color: isWeather ? palette.ink : UIColor(hex: 0x8F3C14))
+        badge.textAlignment = .center
+        badge.backgroundColor = isWeather ? palette.accent : UIColor(hex: 0xFFE3CF)
+        badge.layer.cornerRadius = 14
+        badge.layer.borderWidth = 1.5
+        badge.layer.borderColor = (isWeather ? palette.accent : UIColor(hex: 0xB84A14)).cgColor
+        badge.clipsToBounds = true
+
+        let image = placeThumbnail(place)
+
+        let name = JejuUI.label(place.name, size: 16, weight: .heavy, color: palette.ink)
+        var nameViews: [UIView] = [name]
+        if let benefit = place.moodTags.first(where: { ["오늘 이벤트", "오늘 특가"].contains($0) }) {
+            nameViews.append(JejuUI.label("● \(benefit)", size: 12, weight: .heavy, color: UIColor(hex: 0x2F7A2B)))
+        }
+        nameViews.append(UIView())
+        let nameRow = JejuUI.stack(.horizontal, spacing: 6, nameViews)
+        let from = index == 0 ? "출발지점" : "이전 장소"
+        let estimate = directions.minutes[index] == nil && stop.travel > 0 ? " (직선 추정)" : ""
+        let arrival = index == 0 && origin == nil ? "첫 장소" : "\(from)에서 이동 약 \(stop.travel)분\(estimate)"
+        let stay = place.courseVisitMinutes == nil ? "체류 예시" : "예상 체류"
+        let detail = JejuUI.label("", size: 12, color: palette.muted, lines: 0)
+        let text = JejuUI.stack(.vertical, spacing: 3, [nameRow, detail])
+        if let warning {
+            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
+        }
+
+        let remove = UIButton(type: .system)
+        remove.setImage(UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)), for: .normal)
+        remove.tintColor = palette.ink
+        remove.accessibilityLabel = "\(place.name) 삭제"
+        remove.isEnabled = ids.count > 1
+        remove.addAction(UIAction { [weak self] _ in self?.removeStop(place.id) }, for: .touchUpInside)
+
+        let handle = ids.count > 1 ? reorderHandle(for: place, at: index) : nil
+        var content = JejuUI.stack(.horizontal, spacing: 10, [badge, image, text, remove])
+        if let handle {
+            content.insertArrangedSubview(handle, at: 0)
+            content.setCustomSpacing(0, after: handle)
+        }
+        content.alignment = .center
+        let bus = directions.bus(at: index)
+        if let bus {
+            let steps = bus.steps.map { step in
+                JejuUI.label(step.text, size: 13, weight: step.ride == nil ? .medium : .heavy,
+                             color: step.ride.map { CourseMapDelegate.busColor($0) } ?? palette.ink, lines: 0)
+            }
+            let guide = JejuUI.stack(.vertical, spacing: 5, steps)
+            guide.isLayoutMarginsRelativeArrangement = true
+            guide.directionalLayoutMargins = .init(top: 8, leading: 14, bottom: 8, trailing: 10)
+            guide.backgroundColor = palette.card
+            guide.layer.cornerRadius = 10
+            content = JejuUI.stack(.vertical, spacing: 10, [content, guide])
+        }
+        content.isUserInteractionEnabled = true
+        row.addSubview(content)
+        NSLayoutConstraint.activate([
+            badge.widthAnchor.constraint(equalToConstant: 28), badge.heightAnchor.constraint(equalToConstant: 28),
+            remove.widthAnchor.constraint(equalToConstant: 36), remove.heightAnchor.constraint(equalToConstant: 44),
+            content.topAnchor.constraint(equalTo: row.topAnchor, constant: 10),
+            content.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -10),
+            content.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: handle == nil ? 10 : 0),
+            content.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -4),
+        ])
+        let stayMinutes = stop.stay
+        let summary = "\(arrival) · \(stay) \(stayMinutes)분"
+        let accessibilityPrefix = "\(index + 1)번 \(place.name), \(summary)"
+        let warningSuffix = warning.map { ", \($0.text)" } ?? ""
+        let busSuffix = bus?.steps.map { ", \($0.text)" }.joined() ?? ""
+        let updateArrivalTime: (Int) -> Void = { [weak row, weak detail] start in
+            let timing = "(도착예상시간 \(JejuSample.clockText(start)) ~ \(JejuSample.clockText(start + stayMinutes)))"
+            detail?.text = "\(summary)\n\(timing)"
+            row?.accessibilityLabel = "\(accessibilityPrefix) \(timing)\(warningSuffix)\(busSuffix)"
+        }
+        updateArrivalTime(stop.arrive)
+        if followsDeviceClock { arrivalTimeUpdates[place.id] = updateArrivalTime }
+        return row
+    }
+
+    @discardableResult
+    fileprivate func removeStop(_ id: String) -> Bool {
+        let next = ids.filter { $0 != id }
+        guard next.count < ids.count, !PlaceCatalog.shared.resolve(next).isEmpty else { return false }
+        replacePlaceIDs(with: next)
+        return true
+    }
+
+    private func reorderHandle(for place: Place, at index: Int) -> UIView {
+        let handle = stopReorder.makeHandle(title: place.name, index: index, tint: palette.muted)
+
+        let moves = [(index - 1, "한 순서 앞으로 이동"), (index + 1, "한 순서 뒤로 이동")]
+        handle.accessibilityCustomActions = moves.compactMap { destination, title in
+            guard ids.indices.contains(destination) else { return nil }
+            return UIAccessibilityCustomAction(name: title) { [weak self] _ in
+                self?.movePlace(place.id, to: destination) ?? false
+            }
+        }
+
+        return handle
+    }
+
+    @discardableResult
+    private func movePlace(_ id: String, to destination: Int) -> Bool {
+        var next = ids
+        guard let origin = next.firstIndex(of: id), next.indices.contains(destination), origin != destination else { return false }
+        next.remove(at: origin)
+        next.insert(id, at: destination)
+        replacePlaceIDs(with: next)
+        return true
+    }
+}
+
+/// 코스 종류와 관계없이 저장 순서대로 아직 담지 않은 장소를 보여 준다.
+final class CourseAddPlacesViewController: UIViewController {
+    @IBOutlet private weak var toggle: DashedButton!
+    @IBOutlet private weak var rows: UIStackView!
+    @IBOutlet private weak var more: UIButton!
+    private var expanded = false
+
+    static func make(in owner: ImmersiveFlowViewController) -> CourseAddPlacesViewController {
+        let panel = UIStoryboard(name: "Course", bundle: nil)
+            .instantiateViewController(withIdentifier: "courseAddPlaces") as! CourseAddPlacesViewController
+        owner.addChild(panel)
+        panel.loadViewIfNeeded()
+        panel.view.translatesAutoresizingMaskIntoConstraints = false
+        panel.toggle.dashColor = owner.palette.muted
+        panel.toggle.configuration?.baseForegroundColor = owner.palette.ink
+        panel.toggle.addAction(UIAction { [weak panel, weak owner] _ in
+            guard let panel, let owner else { return }
+            panel.expanded.toggle()
+            owner.reloadSheet()
+            if panel.expanded {
+                owner.view.layoutIfNeeded()
+                let scroll = owner.sheet.scrollView!
+                let frame = panel.view.convert(panel.view.bounds, to: scroll)
+                scroll.scrollRectToVisible(CGRect(x: frame.minX, y: frame.minY, width: frame.width,
+                                                  height: min(frame.height, scroll.bounds.height)), animated: true)
+            }
+        }, for: .touchUpInside)
+        panel.more.addAction(UIAction { [weak owner] _ in
+            guard let owner else { return }
+            let discover = UIStoryboard(name: "Discover", bundle: nil)
+                .instantiateViewController(withIdentifier: "discover") as! DiscoverListViewController
+            discover.editingRoute = owner as? RouteFlowViewController
+            discover.editingHalla = owner as? HallasanCourseViewController
+            owner.navigationController?.pushViewController(discover, animated: true)
+        }, for: .touchUpInside)
+        panel.didMove(toParent: owner)
+        return panel
+    }
+
+    func collapse() { expanded = false }
+
+    func content(excluding included: Set<String>, palette: FlowPalette, row: (String) -> UIView?) -> UIView {
+        var title = AttributedString(expanded ? "장소 추가 접기" : "＋ 장소 추가")
+        title.font = .systemFont(ofSize: 15, weight: .heavy)
+        toggle.configuration?.attributedTitle = title
+        rows.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        rows.isHidden = !expanded
+        more.isHidden = !expanded
+        if expanded {
+            for id in FavoritePlaces.ids where !included.contains(id) {
+                guard let card = row(id) else { continue }
+                rows.addArrangedSubview(card)
+                if rows.arrangedSubviews.count == 5 { break }
+            }
+            if rows.arrangedSubviews.isEmpty {
+                rows.addArrangedSubview(JejuUI.label("추가할 저장 장소가 없어요.", size: 14, color: palette.muted, lines: 0))
+            }
+        }
+        return view
+    }
+
+    /// 추가한 경유지 높이만큼 스크롤을 보정해 남은 후보가 같은 위치에 보이게 한다.
+    func addKeepingPosition(_ update: () -> Void) {
+        guard let owner = parent as? ImmersiveFlowViewController, expanded, view.window != nil else {
+            update()
+            return
+        }
+        let scroll = owner.sheet.scrollView!
+        let y = view.convert(.zero, to: scroll).y
+        let offset = scroll.contentOffset.y
+        update()
+        owner.view.layoutIfNeeded()
+        let target = offset + view.convert(.zero, to: scroll).y - y
+        scroll.contentOffset.y = max(0, min(target, scroll.contentSize.height - scroll.bounds.height))
+    }
+}
+
+extension ImmersiveFlowViewController {
+    func placeThumbnail(_ place: Place?, fallback: UIImage? = nil) -> UIImageView {
+        let image = UIImageView()
+        if let place { PlacePhoto.show(place, in: image) } else { image.image = fallback }
+        image.contentMode = .scaleAspectFill
+        image.clipsToBounds = true
+        image.layer.cornerRadius = 8
+        image.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            image.widthAnchor.constraint(equalToConstant: 64),
+            image.heightAnchor.constraint(equalToConstant: 52),
+        ])
+        return image
+    }
+
+    func candidateCard(place: Place, stop: JejuSample.Stop? = nil, warning: OpeningHoursWarning? = nil,
+                       add: @escaping () -> Void) -> UIButton {
+        let stay = place.courseVisitMinutes.map { "예상 체류 \($0)분" } ?? stop.map { "체류 예시 \($0.stay)분" }
+        let timing = [place.categoryName, stay, stop.map { "직선 추정 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
+        return candidateCard(name: place.name, thumbnail: placeThumbnail(place), timing: timing, warning: warning, add: add)
+    }
+
+    func candidateCard(name title: String, thumbnail: UIImageView, timing: String,
+                       warning: OpeningHoursWarning? = nil, add: @escaping () -> Void) -> UIButton {
+        let button = UIButton(type: .system)
+        button.backgroundColor = palette.card
+        button.layer.cornerRadius = 14
+        button.layer.borderWidth = 1
+        button.layer.borderColor = palette.line.cgColor
+
+        let name = JejuUI.label(title, size: 15, weight: .heavy, color: palette.ink, lines: 0)
+        let detail = JejuUI.label(timing, size: 12, color: palette.muted, lines: 0)
+        let text = JejuUI.stack(.vertical, spacing: 3, [name, detail])
+        if let warning {
+            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
+        }
+
+        let plus = JejuUI.label("＋", size: 17, weight: .bold, color: palette.ctaText)
+        plus.textAlignment = .center
+        plus.backgroundColor = palette.cta
+        plus.layer.cornerRadius = 15
+        plus.clipsToBounds = true
+        let content = JejuUI.stack(.horizontal, spacing: 10, [thumbnail, text, plus])
+        content.alignment = .center
+        content.isUserInteractionEnabled = false
+        button.addSubview(content)
+        NSLayoutConstraint.activate([
+            plus.widthAnchor.constraint(equalToConstant: 30), plus.heightAnchor.constraint(equalToConstant: 30),
+            content.topAnchor.constraint(equalTo: button.topAnchor, constant: 8),
+            content.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -8),
+            content.leadingAnchor.constraint(equalTo: button.leadingAnchor, constant: 8),
+            content.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -10),
+        ])
+        button.accessibilityLabel = ["＋ " + title, timing, warning?.text].compactMap { $0 }.joined(separator: ", ")
+        button.addAction(UIAction { _ in add() }, for: .touchUpInside)
+        return button
+    }
+}
+
+/// 점선 테두리 버튼.
+final class DashedButton: UIButton {
+    var dashColor: UIColor = .gray { didSet { dashed.strokeColor = dashColor.cgColor } }
+    private let dashed = CAShapeLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setUpDash()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setUpDash()
+    }
+
+    private func setUpDash() {
+        dashed.fillColor = nil
+        dashed.lineDashPattern = [6, 4]
+        dashed.lineWidth = 1.5
+        layer.addSublayer(dashed)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        dashed.path = UIBezierPath(roundedRect: bounds.insetBy(dx: 1, dy: 1), cornerRadius: 14).cgPath
+    }
+}
+
+/// 발견 탭에서 이어지는 로컬 무드 코스.
+final class LocalCourseViewController: RouteFlowViewController {
+    override var isWeather: Bool { false }
+    override var detailSegue: String { "COU-VC-001-button-1-segue" }
+    override var savedSegue: String { "COU-VC-001-button-3-segue" }
+
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        if segue.identifier == detailSegue,
+           let visit = sender as? PlaceDetailViewController.CourseVisit,
+           let navigation = segue.destination as? UINavigationController,
+           let detail = navigation.viewControllers.first as? LocalDetailViewController {
+            detail.courseVisit = visit
+            if itineraryIDs == nil {
+                detail.canRemoveCourseStop = PlaceCatalog.shared.resolve(ids).count > 1
+                detail.removeCourseStop = { [weak self] in
+                    self?.removeStop(visit.stop.place.id) ?? false
+                }
+            }
+        }
+        guard let picker = segue.destination as? CoursePlacePickerViewController else { return }
+        picker.includedIDs = Set(ids)
+        picker.onAdd = { [weak self] id in
+            guard let self, !self.ids.contains(id) else { return }
+            self.replacePlaceIDs(with: self.ids + [id])
+            self.navigationController?.popToViewController(self, animated: true)
+        }
+    }
+}
+
+/// 날씨 지도에서 이어지는 플랜 A/B 코스.
+final class WeatherCourseViewController: RouteFlowViewController {
+    override var isWeather: Bool { true }
+    override var showsSheetTabBar: Bool { false }
+    override var detailSegue: String { "COU-VC-002-button-3-segue" }
+    private var departureClockTimer: Timer?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        for name in [UIApplication.significantTimeChangeNotification, .NSSystemTimeZoneDidChange,
+                     UIApplication.didBecomeActiveNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(departureClockDidChange),
+                                                   name: name, object: nil)
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if followsDeviceClock { syncDepartureClock() }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        departureClockTimer?.invalidate()
+        departureClockTimer = nil
+    }
+
+    @objc private nonisolated func departureClockDidChange() {
+        Task { @MainActor [weak self] in
+            guard let self, self.departureClockTimer != nil else { return }
+            self.syncDepartureClock()
+        }
+    }
+
+    private func syncDepartureClock() {
+        departureClockTimer?.invalidate()
+        let now = Date()
+        let nextMinute = Calendar.autoupdatingCurrent.dateInterval(of: .minute, for: now)?.end
+            ?? now.addingTimeInterval(60)
+        let timer = Timer(fire: nextMinute, interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.syncDepartureClock() }
+        }
+        departureClockTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+        updateArrivalTimes()
+    }
+
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        if let detail = segue.destination as? RainyDetailViewController,
+           let visit = sender as? PlaceDetailViewController.CourseVisit {
+            detail.place = visit.stop.place
+            detail.sourceCourse = self
+        }
+    }
+    override var savedSegue: String { "COU-VC-002-button-4-segue" }
+}
+
+extension PageViewController {
+    var weatherCourse: WeatherCourseViewController? {
+        let stacks = tabBarController?.viewControllers?.compactMap { $0 as? UINavigationController } ?? []
+        return stacks.flatMap(\.viewControllers).compactMap { $0 as? WeatherCourseViewController }.first
+    }
+}

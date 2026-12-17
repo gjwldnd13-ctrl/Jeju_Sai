@@ -1,0 +1,804 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+    </dependencies>
+    <scenes>
+        <!--내 맞춤 코스-->
+        <scene sceneID="COU-VC-001-scene">
+            <objects>
+                <viewController restorationIdentifier="localCourse" storyboardIdentifier="localCourse" title="내 맞춤 코스" id="COU-VC-001" customClass="LocalCourseViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="COU-VC-001-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-bg">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ArtTerrain" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-photo">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                    </imageView>
+                                    <mapView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-map" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="20" y="260" width="353" height="440"/>
+                                    </mapView>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-scrim-top" customClass="TopScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="260"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="260" id="COU-VC-001-st-h"/>
+                                        </constraints>
+                                    </view>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-scrim-bottom" customClass="BottomScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="492" width="393" height="360"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="360" id="COU-VC-001-sb-h"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" red="0.0627" green="0.0941" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstItem="COU-VC-001-photo" firstAttribute="top" secondItem="COU-VC-001-bg" secondAttribute="top" id="COU-VC-001-photo-e-t"/>
+                                    <constraint firstItem="COU-VC-001-photo" firstAttribute="leading" secondItem="COU-VC-001-bg" secondAttribute="leading" id="COU-VC-001-photo-e-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-photo" secondAttribute="trailing" id="COU-VC-001-photo-e-r"/>
+                                    <constraint firstAttribute="bottom" secondItem="COU-VC-001-photo" secondAttribute="bottom" id="COU-VC-001-photo-e-b"/>
+                                    <constraint firstItem="COU-VC-001-scrim-top" firstAttribute="top" secondItem="COU-VC-001-bg" secondAttribute="top" id="COU-VC-001-st-t"/>
+                                    <constraint firstItem="COU-VC-001-scrim-top" firstAttribute="leading" secondItem="COU-VC-001-bg" secondAttribute="leading" id="COU-VC-001-st-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-scrim-top" secondAttribute="trailing" id="COU-VC-001-st-r"/>
+                                    <constraint firstItem="COU-VC-001-scrim-bottom" firstAttribute="leading" secondItem="COU-VC-001-bg" secondAttribute="leading" id="COU-VC-001-sb-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-scrim-bottom" secondAttribute="trailing" id="COU-VC-001-sb-r"/>
+                                    <constraint firstAttribute="bottom" secondItem="COU-VC-001-scrim-bottom" secondAttribute="bottom" id="COU-VC-001-sb-b"/>
+                                </constraints>
+                            </view>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-back">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-001-back-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-001-back-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="뒤로"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-trailing">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-001-trailing-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-001-trailing-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="heart" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="코스 저장"/>
+                            </button>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-brand">
+                                <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                <subviews>
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="30" id="COU-VC-001-bm-w"/>
+                                            <constraint firstAttribute="height" constant="30" id="COU-VC-001-bm-h"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-brand-label">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6"  translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-titles">
+                                <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 맞춤 코스" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-title">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="34"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 · 시연 경로" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-credit">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="13"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="0.9" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-recenter">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-001-recenter-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-001-recenter-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="scope" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="지도 중심으로"/>
+                            </button>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-sheet" customClass="FlowSheetView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="700" width="393" height="122"/>
+                                <subviews>
+                                    <scrollView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-sheet-scroll">
+                                        <rect key="frame" x="0.0" y="44" width="393" height="700"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-sheet-content">
+                                                <rect key="frame" x="20" y="4" width="353" height="0.0"/>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="COU-VC-001-sheet-content" firstAttribute="top" secondItem="COU-VC-001-sheet-scroll-content" secondAttribute="top" constant="4" id="COU-VC-001-sc-t"/>
+                                            <constraint firstItem="COU-VC-001-sheet-content" firstAttribute="leading" secondItem="COU-VC-001-sheet-scroll-content" secondAttribute="leading" constant="20" id="COU-VC-001-sc-l"/>
+                                            <constraint firstItem="COU-VC-001-sheet-scroll-content" firstAttribute="trailing" secondItem="COU-VC-001-sheet-content" secondAttribute="trailing" constant="20" id="COU-VC-001-sc-r"/>
+                                            <constraint firstItem="COU-VC-001-sheet-scroll-content" firstAttribute="bottom" secondItem="COU-VC-001-sheet-content" secondAttribute="bottom" constant="16" id="COU-VC-001-sc-b"/>
+                                            <constraint firstItem="COU-VC-001-sheet-scroll-frame" firstAttribute="width" secondItem="COU-VC-001-sheet-content" secondAttribute="width" constant="40" id="COU-VC-001-sc-w"/>
+                                        </constraints>
+                                        <viewLayoutGuide key="contentLayoutGuide" id="COU-VC-001-sheet-scroll-content"/>
+                                        <viewLayoutGuide key="frameLayoutGuide" id="COU-VC-001-sheet-scroll-frame"/>
+                                    </scrollView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-handle">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="44"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="COU-VC-001-hd-h"/>
+                                        </constraints>
+                                        <accessibility key="accessibilityConfiguration" label="옵션 펼치기"/>
+                                    </button>
+                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-grabber">
+                                        <rect key="frame" x="187" y="7" width="19" height="30"/>
+                                        <subviews>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-hint-top">
+                                                <rect key="frame" x="0" y="3.6666666666666665" width="19" height="11.333333333333334"/>
+                                            </imageView>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.4" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-hint-bottom">
+                                                <rect key="frame" x="0" y="14.666666666666666" width="19" height="11.333333333333334"/>
+                                            </imageView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="19" id="COU-VC-001-gr-w"/>
+                                            <constraint firstAttribute="height" constant="30" id="COU-VC-001-gr-h"/>
+                                        </constraints>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-footer">
+                                        <rect key="frame" x="14" y="54" width="365" height="56"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="56" id="COU-VC-001-ft-h"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" title="코스 저장" cornerStyle="large">
+                                            <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                            <color key="baseBackgroundColor" red="0.7216" green="0.2902" blue="0.0784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="heart" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-footer-icon">
+                                        <rect key="frame" x="344" y="72" width="20" height="20"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="20" id="COU-VC-001-icon-w"/>
+                                            <constraint firstAttribute="height" constant="20" id="COU-VC-001-icon-h"/>
+                                        </constraints>
+                                    </imageView>
+                                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-001-tabnav">
+                                        <rect key="frame" x="10" y="100" width="373" height="0.0"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="0.0" id="COU-VC-001-tabnav-height"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <viewLayoutGuide key="safeArea" id="COU-VC-001-sheet-safe"/>
+                                <color key="backgroundColor" red="1.0" green="0.9804" blue="0.9412" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstItem="COU-VC-001-handle" firstAttribute="top" secondItem="COU-VC-001-sheet" secondAttribute="top" id="COU-VC-001-s-h-t"/>
+                                    <constraint firstItem="COU-VC-001-handle" firstAttribute="leading" secondItem="COU-VC-001-sheet" secondAttribute="leading" id="COU-VC-001-s-h-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-handle" secondAttribute="trailing" id="COU-VC-001-s-h-r"/>
+                                    <constraint firstItem="COU-VC-001-grabber" firstAttribute="centerX" secondItem="COU-VC-001-sheet" secondAttribute="centerX" id="COU-VC-001-s-g-x"/>
+                                    <constraint firstItem="COU-VC-001-grabber" firstAttribute="centerY" secondItem="COU-VC-001-handle" secondAttribute="centerY" id="COU-VC-001-s-g-t"/>
+                                    <constraint firstItem="COU-VC-001-footer" firstAttribute="trailing" secondItem="COU-VC-001-footer-icon" secondAttribute="trailing" constant="15" id="COU-VC-001-icon-r"/>
+                                    <constraint firstItem="COU-VC-001-footer-icon" firstAttribute="centerY" secondItem="COU-VC-001-footer" secondAttribute="centerY" id="COU-VC-001-icon-y"/>
+                                    <constraint firstItem="COU-VC-001-footer" firstAttribute="leading" secondItem="COU-VC-001-sheet" secondAttribute="leading" constant="14" id="COU-VC-001-s-f-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-footer" secondAttribute="trailing" constant="14" id="COU-VC-001-s-f-r"/>
+                                    <constraint firstItem="COU-VC-001-tabnav" firstAttribute="top" secondItem="COU-VC-001-footer" secondAttribute="bottom" constant="8" id="COU-VC-001-s-f-b"/>
+                                    <constraint firstItem="COU-VC-001-tabnav" firstAttribute="leading" secondItem="COU-VC-001-sheet" secondAttribute="leading" constant="10" id="COU-VC-001-s-tn-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-tabnav" secondAttribute="trailing" constant="10" id="COU-VC-001-s-tn-r"/>
+                                    <constraint firstItem="COU-VC-001-sheet-safe" firstAttribute="bottom" secondItem="COU-VC-001-tabnav" secondAttribute="bottom" constant="4" id="COU-VC-001-s-tn-b"/>
+                                    <constraint firstItem="COU-VC-001-sheet-scroll" firstAttribute="top" secondItem="COU-VC-001-handle" secondAttribute="bottom" id="COU-VC-001-s-sc-t"/>
+                                    <constraint firstItem="COU-VC-001-sheet-scroll" firstAttribute="leading" secondItem="COU-VC-001-sheet" secondAttribute="leading" id="COU-VC-001-s-sc-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-001-sheet-scroll" secondAttribute="trailing" id="COU-VC-001-s-sc-r"/>
+                                    <constraint firstItem="COU-VC-001-footer" firstAttribute="top" secondItem="COU-VC-001-sheet-scroll" secondAttribute="bottom" constant="10" id="COU-VC-001-s-sc-b"/>
+                                    <constraint firstAttribute="height" constant="122" id="COU-VC-001-sheet-height"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="28"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <outlet property="content" destination="COU-VC-001-sheet-content" id="COU-VC-001-o-content"/>
+                                    <outlet property="footerIcon" destination="COU-VC-001-footer-icon" id="COU-VC-001-o-footer-icon"/>
+                                    <outlet property="footerButton" destination="COU-VC-001-footer" id="COU-VC-001-o-footer"/>
+                                    <outlet property="grabber" destination="COU-VC-001-grabber" id="COU-VC-001-o-grabber"/>
+                                    <outlet property="handleButton" destination="COU-VC-001-handle" id="COU-VC-001-o-handle"/>
+                                    <outlet property="scrollView" destination="COU-VC-001-sheet-scroll" id="COU-VC-001-o-scroll"/>
+                                    <outlet property="tabNav" destination="COU-VC-001-tabnav" id="COU-VC-001-o-tabnav"/>
+                                    <outlet property="tabNavHeight" destination="COU-VC-001-tabnav-height" id="COU-VC-001-o-tabnav-h"/>
+                                </connections>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="COU-VC-001-safe"/>
+                        <color key="backgroundColor" red="0.0627" green="0.0941" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="COU-VC-001-bg" firstAttribute="top" secondItem="COU-VC-001-view" secondAttribute="top" id="COU-VC-001-bg-t"/>
+                            <constraint firstItem="COU-VC-001-bg" firstAttribute="leading" secondItem="COU-VC-001-view" secondAttribute="leading" id="COU-VC-001-bg-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-bg" secondAttribute="trailing" id="COU-VC-001-bg-r"/>
+                            <constraint firstAttribute="bottom" secondItem="COU-VC-001-bg" secondAttribute="bottom" id="COU-VC-001-bg-b"/>
+                            <constraint firstItem="COU-VC-001-back" firstAttribute="top" secondItem="COU-VC-001-safe" secondAttribute="top" constant="8" id="COU-VC-001-back-t"/>
+                            <constraint firstItem="COU-VC-001-back" firstAttribute="leading" secondItem="COU-VC-001-view" secondAttribute="leading" constant="20" id="COU-VC-001-back-l"/>
+                            <constraint firstItem="COU-VC-001-trailing" firstAttribute="centerY" secondItem="COU-VC-001-back" secondAttribute="centerY" id="COU-VC-001-tr-y"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-trailing" secondAttribute="trailing" constant="20" id="COU-VC-001-tr-r"/>
+                            <constraint firstItem="COU-VC-001-brand" firstAttribute="centerX" secondItem="COU-VC-001-view" secondAttribute="centerX" id="COU-VC-001-brand-x"/>
+                            <constraint firstItem="COU-VC-001-brand" firstAttribute="centerY" secondItem="COU-VC-001-back" secondAttribute="centerY" id="COU-VC-001-brand-y"/>
+                            <constraint firstItem="COU-VC-001-titles" firstAttribute="top" secondItem="COU-VC-001-back" secondAttribute="bottom" constant="14" id="COU-VC-001-titles-t"/>
+                            <constraint firstItem="COU-VC-001-titles" firstAttribute="leading" secondItem="COU-VC-001-view" secondAttribute="leading" constant="22" id="COU-VC-001-titles-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-titles" secondAttribute="trailing" constant="22" id="COU-VC-001-titles-r"/>
+                            <constraint firstItem="COU-VC-001-sheet" firstAttribute="leading" secondItem="COU-VC-001-view" secondAttribute="leading" id="COU-VC-001-sheet-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-sheet" secondAttribute="trailing" id="COU-VC-001-sheet-r"/>
+                            <constraint firstItem="COU-VC-001-safe" firstAttribute="bottom" secondItem="COU-VC-001-sheet" secondAttribute="bottom" id="COU-VC-001-sheet-b"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-recenter" secondAttribute="trailing" constant="20" id="COU-VC-001-rc-r"/>
+                            <constraint firstItem="COU-VC-001-sheet" firstAttribute="top" secondItem="COU-VC-001-recenter" secondAttribute="bottom" constant="14" id="COU-VC-001-rc-b"/>
+                            <constraint firstItem="COU-VC-001-map" firstAttribute="top" secondItem="COU-VC-001-safe" secondAttribute="top" constant="200" id="COU-VC-001-map-t"/>
+                            <constraint firstItem="COU-VC-001-safe" firstAttribute="bottom" secondItem="COU-VC-001-map" secondAttribute="bottom" constant="150" id="COU-VC-001-map-b"/>
+                            <constraint firstItem="COU-VC-001-map" firstAttribute="leading" secondItem="COU-VC-001-view" secondAttribute="leading" constant="20" id="COU-VC-001-map-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-001-map" secondAttribute="trailing" constant="20" id="COU-VC-001-map-r"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="COU-VC-001-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="COU-VC-001-back" id="COU-VC-001-out-backButton"/>
+                        <outlet property="backgroundContainer" destination="COU-VC-001-bg" id="COU-VC-001-out-backgroundContainer"/>
+                        <outlet property="backgroundImageView" destination="COU-VC-001-photo" id="COU-VC-001-out-backgroundImageView"/>
+                        <outlet property="sheet" destination="COU-VC-001-sheet" id="COU-VC-001-out-sheet"/>
+                        <outlet property="titleLabel" destination="COU-VC-001-title" id="COU-VC-001-out-titleLabel"/>
+                        <outlet property="titleStack" destination="COU-VC-001-titles" id="COU-VC-001-out-titleStack"/>
+                        <outlet property="trailingButton" destination="COU-VC-001-trailing" id="COU-VC-001-out-trailingButton"/>
+                        <outlet property="sheetHeight" destination="COU-VC-001-sheet-height" id="COU-VC-001-out-sheetHeight"/>
+                        <outlet property="sheetBottom" destination="COU-VC-001-sheet-b" id="COU-VC-001-out-sheetBottom"/>
+                        <outlet property="creditLabel" destination="COU-VC-001-credit" id="COU-VC-001-out-creditLabel"/>
+                        <outlet property="backgroundMap" destination="COU-VC-001-map" id="COU-VC-001-out-backgroundMap"/>
+                        <outlet property="recenterButton" destination="COU-VC-001-recenter" id="COU-VC-001-out-recenterButton"/>
+                        <segue destination="COU-RF-001" kind="presentation" identifier="COU-VC-001-button-1-segue" id="COU-VC-001-button-1-segue"/>
+                        <segue destination="CPP-list" kind="show" identifier="COU-VC-001-button-2-segue" id="COU-VC-001-button-2-segue"/>
+                        <segue destination="COU-RF-003" kind="custom" identifier="COU-VC-001-button-3-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="COU-VC-001-button-3-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="COU-VC-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1215" y="0.0"/>
+        </scene>
+        <!--날씨 맞춤 코스 · 플랜 A-->
+        <scene sceneID="COU-VC-002-scene">
+            <objects>
+                <viewController restorationIdentifier="weatherCourse" storyboardIdentifier="weatherCourse" title="날씨 맞춤 코스 · 플랜 A" id="COU-VC-002" customClass="WeatherCourseViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="COU-VC-002-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-bg">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ArtTerrain" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-photo">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                    </imageView>
+                                    <mapView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-map" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="20" y="260" width="353" height="440"/>
+                                    </mapView>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-scrim-top" customClass="TopScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="260"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="260" id="COU-VC-002-st-h"/>
+                                        </constraints>
+                                    </view>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-scrim-bottom" customClass="BottomScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="492" width="393" height="360"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="360" id="COU-VC-002-sb-h"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" red="0.0627" green="0.0941" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstItem="COU-VC-002-photo" firstAttribute="top" secondItem="COU-VC-002-bg" secondAttribute="top" id="COU-VC-002-photo-e-t"/>
+                                    <constraint firstItem="COU-VC-002-photo" firstAttribute="leading" secondItem="COU-VC-002-bg" secondAttribute="leading" id="COU-VC-002-photo-e-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-photo" secondAttribute="trailing" id="COU-VC-002-photo-e-r"/>
+                                    <constraint firstAttribute="bottom" secondItem="COU-VC-002-photo" secondAttribute="bottom" id="COU-VC-002-photo-e-b"/>
+                                    <constraint firstItem="COU-VC-002-scrim-top" firstAttribute="top" secondItem="COU-VC-002-bg" secondAttribute="top" id="COU-VC-002-st-t"/>
+                                    <constraint firstItem="COU-VC-002-scrim-top" firstAttribute="leading" secondItem="COU-VC-002-bg" secondAttribute="leading" id="COU-VC-002-st-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-scrim-top" secondAttribute="trailing" id="COU-VC-002-st-r"/>
+                                    <constraint firstItem="COU-VC-002-scrim-bottom" firstAttribute="leading" secondItem="COU-VC-002-bg" secondAttribute="leading" id="COU-VC-002-sb-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-scrim-bottom" secondAttribute="trailing" id="COU-VC-002-sb-r"/>
+                                    <constraint firstAttribute="bottom" secondItem="COU-VC-002-scrim-bottom" secondAttribute="bottom" id="COU-VC-002-sb-b"/>
+                                </constraints>
+                            </view>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-back">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-002-back-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-002-back-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="뒤로"/>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-trailing">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-002-trailing-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-002-trailing-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="heart" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="코스 저장"/>
+                            </button>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-brand">
+                                <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                <subviews>
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="30" id="COU-VC-002-bm-w"/>
+                                            <constraint firstAttribute="height" constant="30" id="COU-VC-002-bm-h"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-brand-label">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" alignment="leading" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-titles">
+                                <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="4" layoutMarginsRelativeArrangement="YES" insetsLayoutMarginsFromSafeArea="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-plan-bar">
+                                        <rect key="frame" x="0.0" y="0.0" width="168" height="46"/>
+                                        <color key="backgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.78" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="168" id="COU-VC-002-pb-w"/>
+                                            <constraint firstAttribute="height" constant="46" id="COU-VC-002-pb-h"/>
+                                        </constraints>
+                                        <edgeInsets key="layoutMargins" top="4" left="4" bottom="4" right="4"/>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="14"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </stackView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 야외 액티비티 코스" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-title">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="34"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 · 시연 경로" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-credit">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="13"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="0.9" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-recenter">
+                                <rect key="frame" x="0.0" y="0.0" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="COU-VC-002-recenter-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="COU-VC-002-recenter-h"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="scope" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                                <accessibility key="accessibilityConfiguration" label="지도 중심으로"/>
+                            </button>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-sheet" customClass="FlowSheetView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="700" width="393" height="122"/>
+                                <subviews>
+                                    <scrollView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-sheet-scroll">
+                                        <rect key="frame" x="0.0" y="44" width="393" height="700"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-sheet-content">
+                                                <rect key="frame" x="20" y="4" width="353" height="0.0"/>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="COU-VC-002-sheet-content" firstAttribute="top" secondItem="COU-VC-002-sheet-scroll-content" secondAttribute="top" constant="4" id="COU-VC-002-sc-t"/>
+                                            <constraint firstItem="COU-VC-002-sheet-content" firstAttribute="leading" secondItem="COU-VC-002-sheet-scroll-content" secondAttribute="leading" constant="20" id="COU-VC-002-sc-l"/>
+                                            <constraint firstItem="COU-VC-002-sheet-scroll-content" firstAttribute="trailing" secondItem="COU-VC-002-sheet-content" secondAttribute="trailing" constant="20" id="COU-VC-002-sc-r"/>
+                                            <constraint firstItem="COU-VC-002-sheet-scroll-content" firstAttribute="bottom" secondItem="COU-VC-002-sheet-content" secondAttribute="bottom" constant="16" id="COU-VC-002-sc-b"/>
+                                            <constraint firstItem="COU-VC-002-sheet-scroll-frame" firstAttribute="width" secondItem="COU-VC-002-sheet-content" secondAttribute="width" constant="40" id="COU-VC-002-sc-w"/>
+                                        </constraints>
+                                        <viewLayoutGuide key="contentLayoutGuide" id="COU-VC-002-sheet-scroll-content"/>
+                                        <viewLayoutGuide key="frameLayoutGuide" id="COU-VC-002-sheet-scroll-frame"/>
+                                    </scrollView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-handle">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="44"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="COU-VC-002-hd-h"/>
+                                        </constraints>
+                                        <accessibility key="accessibilityConfiguration" label="옵션 펼치기"/>
+                                    </button>
+                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-grabber">
+                                        <rect key="frame" x="187" y="7" width="19" height="30"/>
+                                        <subviews>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-hint-top">
+                                                <rect key="frame" x="0" y="3.6666666666666665" width="19" height="11.333333333333334"/>
+                                            </imageView>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.4" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-hint-bottom">
+                                                <rect key="frame" x="0" y="14.666666666666666" width="19" height="11.333333333333334"/>
+                                            </imageView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="19" id="COU-VC-002-gr-w"/>
+                                            <constraint firstAttribute="height" constant="30" id="COU-VC-002-gr-h"/>
+                                        </constraints>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-footer">
+                                        <rect key="frame" x="14" y="54" width="365" height="56"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="56" id="COU-VC-002-ft-h"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" title="코스 저장" cornerStyle="large">
+                                            <color key="baseForegroundColor" red="0.0941" green="0.1608" blue="0.2471" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                            <color key="baseBackgroundColor" red="0.6627" green="0.8314" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="heart" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-footer-icon">
+                                        <rect key="frame" x="344" y="72" width="20" height="20"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="20" id="COU-VC-002-icon-w"/>
+                                            <constraint firstAttribute="height" constant="20" id="COU-VC-002-icon-h"/>
+                                        </constraints>
+                                    </imageView>
+                                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="COU-VC-002-tabnav">
+                                        <rect key="frame" x="10" y="118" width="373" height="0.0"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="0.0" id="COU-VC-002-tabnav-height"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <viewLayoutGuide key="safeArea" id="COU-VC-002-sheet-safe"/>
+                                <color key="backgroundColor" red="0.9333" green="0.9529" blue="0.9882" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstItem="COU-VC-002-handle" firstAttribute="top" secondItem="COU-VC-002-sheet" secondAttribute="top" id="COU-VC-002-s-h-t"/>
+                                    <constraint firstItem="COU-VC-002-handle" firstAttribute="leading" secondItem="COU-VC-002-sheet" secondAttribute="leading" id="COU-VC-002-s-h-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-handle" secondAttribute="trailing" id="COU-VC-002-s-h-r"/>
+                                    <constraint firstItem="COU-VC-002-grabber" firstAttribute="centerX" secondItem="COU-VC-002-sheet" secondAttribute="centerX" id="COU-VC-002-s-g-x"/>
+                                    <constraint firstItem="COU-VC-002-grabber" firstAttribute="centerY" secondItem="COU-VC-002-handle" secondAttribute="centerY" id="COU-VC-002-s-g-t"/>
+                                    <constraint firstItem="COU-VC-002-footer" firstAttribute="trailing" secondItem="COU-VC-002-footer-icon" secondAttribute="trailing" constant="15" id="COU-VC-002-icon-r"/>
+                                    <constraint firstItem="COU-VC-002-footer-icon" firstAttribute="centerY" secondItem="COU-VC-002-footer" secondAttribute="centerY" id="COU-VC-002-icon-y"/>
+                                    <constraint firstItem="COU-VC-002-footer" firstAttribute="leading" secondItem="COU-VC-002-sheet" secondAttribute="leading" constant="14" id="COU-VC-002-s-f-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-footer" secondAttribute="trailing" constant="14" id="COU-VC-002-s-f-r"/>
+                                    <constraint firstItem="COU-VC-002-tabnav" firstAttribute="top" secondItem="COU-VC-002-footer" secondAttribute="bottom" constant="8" id="COU-VC-002-s-f-b"/>
+                                    <constraint firstItem="COU-VC-002-tabnav" firstAttribute="leading" secondItem="COU-VC-002-sheet" secondAttribute="leading" constant="10" id="COU-VC-002-s-tn-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-tabnav" secondAttribute="trailing" constant="10" id="COU-VC-002-s-tn-r"/>
+                                    <constraint firstItem="COU-VC-002-sheet-safe" firstAttribute="bottom" secondItem="COU-VC-002-tabnav" secondAttribute="bottom" constant="4" id="COU-VC-002-s-tn-b"/>
+                                    <constraint firstItem="COU-VC-002-sheet-scroll" firstAttribute="top" secondItem="COU-VC-002-handle" secondAttribute="bottom" id="COU-VC-002-s-sc-t"/>
+                                    <constraint firstItem="COU-VC-002-sheet-scroll" firstAttribute="leading" secondItem="COU-VC-002-sheet" secondAttribute="leading" id="COU-VC-002-s-sc-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="COU-VC-002-sheet-scroll" secondAttribute="trailing" id="COU-VC-002-s-sc-r"/>
+                                    <constraint firstItem="COU-VC-002-footer" firstAttribute="top" secondItem="COU-VC-002-sheet-scroll" secondAttribute="bottom" constant="10" id="COU-VC-002-s-sc-b"/>
+                                    <constraint firstAttribute="height" constant="122" id="COU-VC-002-sheet-height"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="28"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <outlet property="content" destination="COU-VC-002-sheet-content" id="COU-VC-002-o-content"/>
+                                    <outlet property="footerIcon" destination="COU-VC-002-footer-icon" id="COU-VC-002-o-footer-icon"/>
+                                    <outlet property="footerButton" destination="COU-VC-002-footer" id="COU-VC-002-o-footer"/>
+                                    <outlet property="grabber" destination="COU-VC-002-grabber" id="COU-VC-002-o-grabber"/>
+                                    <outlet property="handleButton" destination="COU-VC-002-handle" id="COU-VC-002-o-handle"/>
+                                    <outlet property="scrollView" destination="COU-VC-002-sheet-scroll" id="COU-VC-002-o-scroll"/>
+                                    <outlet property="tabNav" destination="COU-VC-002-tabnav" id="COU-VC-002-o-tabnav"/>
+                                    <outlet property="tabNavHeight" destination="COU-VC-002-tabnav-height" id="COU-VC-002-o-tabnav-h"/>
+                                </connections>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="COU-VC-002-safe"/>
+                        <color key="backgroundColor" red="0.0627" green="0.0941" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="COU-VC-002-bg" firstAttribute="top" secondItem="COU-VC-002-view" secondAttribute="top" id="COU-VC-002-bg-t"/>
+                            <constraint firstItem="COU-VC-002-bg" firstAttribute="leading" secondItem="COU-VC-002-view" secondAttribute="leading" id="COU-VC-002-bg-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-bg" secondAttribute="trailing" id="COU-VC-002-bg-r"/>
+                            <constraint firstAttribute="bottom" secondItem="COU-VC-002-bg" secondAttribute="bottom" id="COU-VC-002-bg-b"/>
+                            <constraint firstItem="COU-VC-002-back" firstAttribute="top" secondItem="COU-VC-002-safe" secondAttribute="top" constant="8" id="COU-VC-002-back-t"/>
+                            <constraint firstItem="COU-VC-002-back" firstAttribute="leading" secondItem="COU-VC-002-view" secondAttribute="leading" constant="20" id="COU-VC-002-back-l"/>
+                            <constraint firstItem="COU-VC-002-trailing" firstAttribute="centerY" secondItem="COU-VC-002-back" secondAttribute="centerY" id="COU-VC-002-tr-y"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-trailing" secondAttribute="trailing" constant="20" id="COU-VC-002-tr-r"/>
+                            <constraint firstItem="COU-VC-002-brand" firstAttribute="centerX" secondItem="COU-VC-002-view" secondAttribute="centerX" id="COU-VC-002-brand-x"/>
+                            <constraint firstItem="COU-VC-002-brand" firstAttribute="centerY" secondItem="COU-VC-002-back" secondAttribute="centerY" id="COU-VC-002-brand-y"/>
+                            <constraint firstItem="COU-VC-002-titles" firstAttribute="top" secondItem="COU-VC-002-back" secondAttribute="bottom" constant="14" id="COU-VC-002-titles-t"/>
+                            <constraint firstItem="COU-VC-002-titles" firstAttribute="leading" secondItem="COU-VC-002-view" secondAttribute="leading" constant="22" id="COU-VC-002-titles-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-titles" secondAttribute="trailing" constant="22" id="COU-VC-002-titles-r"/>
+                            <constraint firstItem="COU-VC-002-sheet" firstAttribute="leading" secondItem="COU-VC-002-view" secondAttribute="leading" id="COU-VC-002-sheet-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-sheet" secondAttribute="trailing" id="COU-VC-002-sheet-r"/>
+                            <constraint firstItem="COU-VC-002-safe" firstAttribute="bottom" secondItem="COU-VC-002-sheet" secondAttribute="bottom" id="COU-VC-002-sheet-b"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-recenter" secondAttribute="trailing" constant="20" id="COU-VC-002-rc-r"/>
+                            <constraint firstItem="COU-VC-002-sheet" firstAttribute="top" secondItem="COU-VC-002-recenter" secondAttribute="bottom" constant="14" id="COU-VC-002-rc-b"/>
+                            <constraint firstItem="COU-VC-002-map" firstAttribute="top" secondItem="COU-VC-002-safe" secondAttribute="top" constant="200" id="COU-VC-002-map-t"/>
+                            <constraint firstItem="COU-VC-002-safe" firstAttribute="bottom" secondItem="COU-VC-002-map" secondAttribute="bottom" constant="150" id="COU-VC-002-map-b"/>
+                            <constraint firstItem="COU-VC-002-map" firstAttribute="leading" secondItem="COU-VC-002-view" secondAttribute="leading" constant="20" id="COU-VC-002-map-l"/>
+                            <constraint firstAttribute="trailing" secondItem="COU-VC-002-map" secondAttribute="trailing" constant="20" id="COU-VC-002-map-r"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="COU-VC-002-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="COU-VC-002-back" id="COU-VC-002-out-backButton"/>
+                        <outlet property="backgroundContainer" destination="COU-VC-002-bg" id="COU-VC-002-out-backgroundContainer"/>
+                        <outlet property="backgroundImageView" destination="COU-VC-002-photo" id="COU-VC-002-out-backgroundImageView"/>
+                        <outlet property="sheet" destination="COU-VC-002-sheet" id="COU-VC-002-out-sheet"/>
+                        <outlet property="titleLabel" destination="COU-VC-002-title" id="COU-VC-002-out-titleLabel"/>
+                        <outlet property="titleStack" destination="COU-VC-002-titles" id="COU-VC-002-out-titleStack"/>
+                        <outlet property="trailingButton" destination="COU-VC-002-trailing" id="COU-VC-002-out-trailingButton"/>
+                        <outlet property="sheetHeight" destination="COU-VC-002-sheet-height" id="COU-VC-002-out-sheetHeight"/>
+                        <outlet property="sheetBottom" destination="COU-VC-002-sheet-b" id="COU-VC-002-out-sheetBottom"/>
+                        <outlet property="creditLabel" destination="COU-VC-002-credit" id="COU-VC-002-out-creditLabel"/>
+                        <outlet property="backgroundMap" destination="COU-VC-002-map" id="COU-VC-002-out-backgroundMap"/>
+                        <outlet property="recenterButton" destination="COU-VC-002-recenter" id="COU-VC-002-out-recenterButton"/>
+                        <outlet property="planBar" destination="COU-VC-002-plan-bar" id="COU-VC-002-out-planBar"/>
+                        <segue destination="COU-RF-004" kind="show" identifier="COU-VC-002-button-3-segue" id="COU-VC-002-button-3-segue"/>
+                        <segue destination="COU-RF-003" kind="custom" identifier="COU-VC-002-button-4-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="COU-VC-002-button-4-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="COU-VC-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-31.297709923664122" y="0.0"/>
+        </scene>
+        <!--localDetailNavigation-->
+        <scene sceneID="COU-RF-001-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="localDetailNavigation" id="COU-RF-001" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="COU-RF-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1781" y="1075"/>
+        </scene>
+        <!--장소 추가-->
+        <scene sceneID="CPP-list-scene">
+            <objects>
+                <viewController storyboardIdentifier="coursePlacePicker" id="CPP-list" customClass="CoursePlacePickerViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="CPP-list-view">
+                        <rect key="frame" x="-1217" y="1075" width="393" height="852"/>
+                        <subviews>
+                            <searchBar contentMode="redraw" searchBarStyle="minimal" placeholder="장소명, 카테고리 또는 주소 검색" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-search">
+                                <rect key="frame" x="12" y="103" width="369" height="56"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="56" id="CPP-search-height"/>
+                                </constraints>
+                                <textInputTraits key="textInputTraits" returnKeyType="search"/>
+                            </searchBar>
+                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="plain" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-table">
+                                <rect key="frame" x="0.0" y="159" width="393" height="659"/>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <prototypes>
+                                    <tableViewCell contentMode="scaleToFill" accessoryType="disclosureIndicator" reuseIdentifier="CoursePlaceCell" id="CPP-cell">
+                                        <rect key="frame" x="0.0" y="28" width="393" height="76"/>
+                                        <tableViewCellContentView key="contentView" opaque="NO" contentMode="center" tableViewCell="CPP-cell" id="CPP-cell-content">
+                                            <rect key="frame" x="-1217" y="1075" width="369" height="76"/>
+                                        </tableViewCellContentView>
+                                    </tableViewCell>
+                                </prototypes>
+                            </tableView>
+                            <label hidden="YES" userInteractionEnabled="NO" contentMode="left" text="검색 결과가 없어요" textAlignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-empty">
+                                <rect key="frame" x="120" y="478" width="153" height="21"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
+                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="CPP-list-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="CPP-search" firstAttribute="top" secondItem="CPP-list-safe" secondAttribute="top" id="CPP-search-top"/>
+                            <constraint firstItem="CPP-search" firstAttribute="leading" secondItem="CPP-list-safe" secondAttribute="leading" constant="12" id="CPP-search-lead"/>
+                            <constraint firstItem="CPP-list-safe" firstAttribute="trailing" secondItem="CPP-search" secondAttribute="trailing" constant="12" id="CPP-search-trail"/>
+                            <constraint firstItem="CPP-table" firstAttribute="top" secondItem="CPP-search" secondAttribute="bottom" id="CPP-table-top"/>
+                            <constraint firstItem="CPP-table" firstAttribute="leading" secondItem="CPP-list-safe" secondAttribute="leading" id="CPP-table-lead"/>
+                            <constraint firstItem="CPP-table" firstAttribute="trailing" secondItem="CPP-list-safe" secondAttribute="trailing" id="CPP-table-trail"/>
+                            <constraint firstItem="CPP-table" firstAttribute="bottom" secondItem="CPP-list-safe" secondAttribute="bottom" id="CPP-table-bottom"/>
+                            <constraint firstItem="CPP-empty" firstAttribute="centerX" secondItem="CPP-table" secondAttribute="centerX" id="CPP-empty-x"/>
+                            <constraint firstItem="CPP-empty" firstAttribute="centerY" secondItem="CPP-table" secondAttribute="centerY" id="CPP-empty-y"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="장소 추가" id="CPP-list-nav"/>
+                    <connections>
+                        <outlet property="searchBar" destination="CPP-search" id="CPP-search-out"/>
+                        <outlet property="tableView" destination="CPP-table" id="CPP-table-out"/>
+                        <outlet property="emptyLabel" destination="CPP-empty" id="CPP-empty-out"/>
+                        <segue destination="CPP-detail" kind="show" identifier="showCoursePlace" id="CPP-show-detail"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="CPP-list-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1217" y="1075"/>
+        </scene>
+        <!--장소 정보-->
+        <scene sceneID="CPP-detail-scene">
+            <objects>
+                <viewController id="CPP-detail" customClass="CoursePlaceDetailViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="CPP-detail-view">
+                        <rect key="frame" x="-1217" y="1075" width="393" height="852"/>
+                        <subviews>
+                            <scrollView clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-detail-scroll">
+                                <rect key="frame" x="0.0" y="103" width="393" height="645"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-detail-stack">
+                                        <rect key="frame" x="20" y="16" width="353" height="440"/>
+                                        <subviews>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-photo">
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="200" id="CPP-photo-height"/>
+                                                </constraints>
+                                            </imageView>
+                                            <label text="장소명" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-name">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleTitle1"/>
+                                                <accessibility key="accessibilityConfiguration">
+                                                    <accessibilityTraits key="traits" header="YES"/>
+                                                </accessibility>
+                                            </label>
+                                            <label text="카테고리" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-category">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleSubhead"/>
+                                                <color key="textColor" systemColor="secondaryLabelColor"/>
+                                            </label>
+                                            <label text="장소 소개" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-description">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                            </label>
+                                            <label text="주소" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-address-title">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                            </label>
+                                            <label text="제주시 애월읍" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-address">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                            </label>
+                                            <label text="운영시간" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-hours-title">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleHeadline"/>
+                                            </label>
+                                            <label text="운영시간 확인 필요" numberOfLines="0" adjustsFontForContentSizeCategory="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CPP-hours">
+                                                <fontDescription key="fontDescription" style="UICTFontTextStyleBody"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <viewLayoutGuide key="contentLayoutGuide" id="CPP-content-guide"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="CPP-frame-guide"/>
+                                <constraints>
+                                    <constraint firstItem="CPP-detail-stack" firstAttribute="top" secondItem="CPP-content-guide" secondAttribute="top" constant="16" id="CPP-stack-top"/>
+                                    <constraint firstItem="CPP-detail-stack" firstAttribute="leading" secondItem="CPP-content-guide" secondAttribute="leading" constant="20" id="CPP-stack-lead"/>
+                                    <constraint firstItem="CPP-content-guide" firstAttribute="trailing" secondItem="CPP-detail-stack" secondAttribute="trailing" constant="20" id="CPP-stack-trail"/>
+                                    <constraint firstItem="CPP-content-guide" firstAttribute="bottom" secondItem="CPP-detail-stack" secondAttribute="bottom" constant="24" id="CPP-stack-bottom"/>
+                                    <constraint firstItem="CPP-detail-stack" firstAttribute="width" secondItem="CPP-frame-guide" secondAttribute="width" constant="-40" id="CPP-stack-width"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="CPP-detail-safe"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="CPP-detail-scroll" firstAttribute="top" secondItem="CPP-detail-safe" secondAttribute="top" id="CPP-scroll-top"/>
+                            <constraint firstItem="CPP-detail-scroll" firstAttribute="bottom" secondItem="CPP-detail-safe" secondAttribute="bottom" id="CPP-scroll-bottom"/>
+                            <constraint firstItem="CPP-detail-scroll" firstAttribute="leading" secondItem="CPP-detail-safe" secondAttribute="leading" id="CPP-scroll-lead"/>
+                            <constraint firstItem="CPP-detail-scroll" firstAttribute="trailing" secondItem="CPP-detail-safe" secondAttribute="trailing" id="CPP-scroll-trail"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" title="장소 정보" id="CPP-detail-nav"/>
+                    <connections>
+                        <outlet property="photo" destination="CPP-photo" id="CPP-photo-out"/>
+                        <outlet property="nameLabel" destination="CPP-name" id="CPP-name-out"/>
+                        <outlet property="categoryLabel" destination="CPP-category" id="CPP-category-out"/>
+                        <outlet property="descriptionLabel" destination="CPP-description" id="CPP-description-out"/>
+                        <outlet property="addressLabel" destination="CPP-address" id="CPP-address-out"/>
+                        <outlet property="hoursLabel" destination="CPP-hours" id="CPP-hours-out"/>
+                        <outlet property="scrollView" destination="CPP-detail-scroll" id="CPP-add-out"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="CPP-detail-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-1217" y="2150"/>
+        </scene>
+        <!--saved-->
+        <scene sceneID="COU-RF-003-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Saved" referencedIdentifier="saved" id="COU-RF-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="COU-RF-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-467" y="1075"/>
+        </scene>
+        <!--rainyDetail-->
+        <scene sceneID="COU-RF-004-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Weather" referencedIdentifier="rainyDetail" id="COU-RF-004" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="COU-RF-004-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="73" y="1075"/>
+        </scene>
+        <!--코스 공통 장소 추가-->
+        <scene sceneID="add-place-scene">
+            <objects>
+                <viewController storyboardIdentifier="courseAddPlaces" id="add-place-vc" customClass="CourseAddPlacesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="add-place-root">
+                        <rect key="frame" x="0.0" y="0.0" width="353" height="112"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-stack">
+                                <rect key="frame" x="0.0" y="0.0" width="353" height="112"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-toggle" customClass="DashedButton" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="52"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="52" id="add-place-height"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" title="＋ 장소 추가"/>
+                                    </button>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-rows">
+                                        <rect key="frame" x="0.0" y="60" width="353" height="0.0"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-more">
+                                        <rect key="frame" x="0.0" y="68" width="353" height="44"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="add-more-height"/>
+                                        </constraints>
+                                        <state key="normal" title="내 취향의 로컬 발견 더 보기 ›"/>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="add-place-stack" firstAttribute="leading" secondItem="add-place-root" secondAttribute="leading" id="add-stack-l"/>
+                            <constraint firstItem="add-place-stack" firstAttribute="top" secondItem="add-place-root" secondAttribute="top" id="add-stack-t"/>
+                            <constraint firstAttribute="trailing" secondItem="add-place-stack" secondAttribute="trailing" id="add-stack-r"/>
+                            <constraint firstAttribute="bottom" secondItem="add-place-stack" secondAttribute="bottom" id="add-stack-b"/>
+                        </constraints>
+                    </view>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                    <connections>
+                        <outlet property="toggle" destination="add-place-toggle" id="add-out-toggle"/>
+                        <outlet property="rows" destination="add-place-rows" id="add-out-rows"/>
+                        <outlet property="more" destination="add-place-more" id="add-out-more"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="add-place-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2400" y="1400"/>
+        </scene>
+    </scenes>
+    <inferredMetricsTieBreakers>
+        <segue reference="COU-VC-001-button-3-segue"/>
+    </inferredMetricsTieBreakers>
+    <resources>
+        <image name="arrow.right" catalog="system" width="128" height="95"/>
+        <image name="ArtTerrain" width="1100" height="1100"/>
+        <image name="chevron.left" width="128" height="128"/>
+        <image name="heart" width="128" height="128"/>
+        <image name="heart" catalog="system" width="128" height="111"/>
+        <image name="scope" width="128" height="128"/>
+        <systemColor name="secondaryLabelColor">
+            <color red="0.235" green="0.235" blue="0.263" alpha="0.6" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+        <image name="chevron.up" width="128" height="76"/>
+    </resources>
+</document>

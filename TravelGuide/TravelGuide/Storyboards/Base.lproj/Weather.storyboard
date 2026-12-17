@@ -1,0 +1,671 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--날씨 지도-->
+        <scene sceneID="WEA-VC-001-scene">
+            <objects>
+                <viewController restorationIdentifier="weather" storyboardIdentifier="weather" title="날씨 지도" id="WEA-VC-001" customClass="WeatherFlowViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="WEA-VC-001-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-bg">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                <subviews>
+                                    <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ArtCoast" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-photo">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                    </imageView>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-effects" customClass="WeatherEffectView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                                    </view>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-scrim-top" customClass="TopScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="260"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="260" id="WEA-VC-001-st-h"/>
+                                        </constraints>
+                                    </view>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-scrim-bottom" customClass="BottomScrimView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="492" width="393" height="360"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="360" id="WEA-VC-001-sb-h"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <color key="backgroundColor" red="0.062700000000000006" green="0.094100000000000003" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-001-effects" secondAttribute="bottom" id="WEA-VC-001-effects-e-b"/>
+                                    <constraint firstItem="WEA-VC-001-effects" firstAttribute="leading" secondItem="WEA-VC-001-bg" secondAttribute="leading" id="WEA-VC-001-effects-e-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-effects" secondAttribute="trailing" id="WEA-VC-001-effects-e-r"/>
+                                    <constraint firstItem="WEA-VC-001-effects" firstAttribute="top" secondItem="WEA-VC-001-bg" secondAttribute="top" id="WEA-VC-001-effects-e-t"/>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-001-photo" secondAttribute="bottom" id="WEA-VC-001-photo-e-b"/>
+                                    <constraint firstItem="WEA-VC-001-photo" firstAttribute="leading" secondItem="WEA-VC-001-bg" secondAttribute="leading" id="WEA-VC-001-photo-e-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-photo" secondAttribute="trailing" id="WEA-VC-001-photo-e-r"/>
+                                    <constraint firstItem="WEA-VC-001-photo" firstAttribute="top" secondItem="WEA-VC-001-bg" secondAttribute="top" id="WEA-VC-001-photo-e-t"/>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-001-scrim-bottom" secondAttribute="bottom" id="WEA-VC-001-sb-b"/>
+                                    <constraint firstItem="WEA-VC-001-scrim-bottom" firstAttribute="leading" secondItem="WEA-VC-001-bg" secondAttribute="leading" id="WEA-VC-001-sb-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-scrim-bottom" secondAttribute="trailing" id="WEA-VC-001-sb-r"/>
+                                    <constraint firstItem="WEA-VC-001-scrim-top" firstAttribute="leading" secondItem="WEA-VC-001-bg" secondAttribute="leading" id="WEA-VC-001-st-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-scrim-top" secondAttribute="trailing" id="WEA-VC-001-st-r"/>
+                                    <constraint firstItem="WEA-VC-001-scrim-top" firstAttribute="top" secondItem="WEA-VC-001-bg" secondAttribute="top" id="WEA-VC-001-st-t"/>
+                                </constraints>
+                            </view>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-back">
+                                <rect key="frame" x="20" y="67" width="44" height="44"/>
+                                <accessibility key="accessibilityConfiguration" label="뒤로"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="WEA-VC-001-back-h"/>
+                                    <constraint firstAttribute="width" constant="44" id="WEA-VC-001-back-w"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-trailing">
+                                <rect key="frame" x="329" y="67" width="44" height="44"/>
+                                <accessibility key="accessibilityConfiguration" label="시연 날씨 전환"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="44" id="WEA-VC-001-trailing-h"/>
+                                    <constraint firstAttribute="width" constant="44" id="WEA-VC-001-trailing-w"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
+                                </buttonConfiguration>
+                            </button>
+                            <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-brand">
+                                <rect key="frame" x="143" y="74" width="107.33333333333331" height="30"/>
+                                <subviews>
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="30" id="WEA-VC-001-bm-h"/>
+                                            <constraint firstAttribute="width" constant="30" id="WEA-VC-001-bm-w"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-brand-label">
+                                        <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-titles">
+                                <rect key="frame" x="22" y="124.99999999999999" width="349" height="61.333333333333329"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="날씨 지도 · 제주 현지 위치 기반" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-eyebrow">
+                                        <rect key="frame" x="0.0" y="0.0" width="349" height="17"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="0.90000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="지금 여기는 비" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-title">
+                                        <rect key="frame" x="0.0" y="23.000000000000004" width="349" height="38.333333333333343"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="32"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-info">
+                                <rect key="frame" x="26" y="627.66666666666663" width="341" height="50.333333333333371"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="14°C · 비와 강풍" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-reading">
+                                        <rect key="frame" x="0.0" y="0.0" width="341" height="31.333333333333332"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="26"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="날씨 미리보기" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-reading-sub">
+                                        <rect key="frame" x="0.0" y="33.333333333333371" width="341" height="17"/>
+                                        <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                                        <color key="textColor" red="1" green="1" blue="1" alpha="0.90000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-sheet" customClass="FlowSheetView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="696" width="393" height="122"/>
+                                <subviews>
+                                    <scrollView clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-sheet-scroll">
+                                        <rect key="frame" x="0.0" y="44" width="393" height="700"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-sheet-content">
+                                                <rect key="frame" x="20" y="4" width="353" height="0.0"/>
+                                            </stackView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstItem="WEA-VC-001-sheet-scroll-content" firstAttribute="bottom" secondItem="WEA-VC-001-sheet-content" secondAttribute="bottom" constant="16" id="WEA-VC-001-sc-b"/>
+                                            <constraint firstItem="WEA-VC-001-sheet-content" firstAttribute="leading" secondItem="WEA-VC-001-sheet-scroll-content" secondAttribute="leading" constant="20" id="WEA-VC-001-sc-l"/>
+                                            <constraint firstItem="WEA-VC-001-sheet-scroll-content" firstAttribute="trailing" secondItem="WEA-VC-001-sheet-content" secondAttribute="trailing" constant="20" id="WEA-VC-001-sc-r"/>
+                                            <constraint firstItem="WEA-VC-001-sheet-content" firstAttribute="top" secondItem="WEA-VC-001-sheet-scroll-content" secondAttribute="top" constant="4" id="WEA-VC-001-sc-t"/>
+                                            <constraint firstItem="WEA-VC-001-sheet-scroll-frame" firstAttribute="width" secondItem="WEA-VC-001-sheet-content" secondAttribute="width" constant="40" id="WEA-VC-001-sc-w"/>
+                                        </constraints>
+                                        <viewLayoutGuide key="contentLayoutGuide" id="WEA-VC-001-sheet-scroll-content"/>
+                                        <viewLayoutGuide key="frameLayoutGuide" id="WEA-VC-001-sheet-scroll-frame"/>
+                                    </scrollView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-handle">
+                                        <rect key="frame" x="0.0" y="0.0" width="393" height="44"/>
+                                        <accessibility key="accessibilityConfiguration" label="옵션 펼치기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="WEA-VC-001-hd-h"/>
+                                        </constraints>
+                                    </button>
+                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-grabber">
+                                        <rect key="frame" x="187" y="7" width="19" height="30"/>
+                                        <subviews>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-hint-top">
+                                                <rect key="frame" x="0.0" y="4.3333333333333295" width="19" height="9.6666666666666679"/>
+                                            </imageView>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.40000000000000002" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-hint-bottom">
+                                                <rect key="frame" x="0.0" y="15.333333333333329" width="19" height="9.6666666666666714"/>
+                                            </imageView>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="30" id="WEA-VC-001-gr-h"/>
+                                            <constraint firstAttribute="width" constant="19" id="WEA-VC-001-gr-w"/>
+                                        </constraints>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-footer">
+                                        <rect key="frame" x="14" y="54" width="365" height="56"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="56" id="WEA-VC-001-ft-h"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="filled" title="지금 날씨 맞춤 코스 보기" cornerStyle="large">
+                                            <color key="baseForegroundColor" red="0.094100000000000003" green="0.1608" blue="0.24709999999999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                            <color key="baseBackgroundColor" red="0.66269999999999996" green="0.83140000000000003" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                    </button>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="arrow.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-footer-icon">
+                                        <rect key="frame" x="344" y="74.666666666666671" width="20" height="15"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="20" id="WEA-VC-001-icon-h"/>
+                                            <constraint firstAttribute="width" constant="20" id="WEA-VC-001-icon-w"/>
+                                        </constraints>
+                                    </imageView>
+                                    <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-001-tabnav">
+                                        <rect key="frame" x="10" y="118" width="373" height="0.0"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" id="WEA-VC-001-tabnav-height"/>
+                                        </constraints>
+                                    </view>
+                                </subviews>
+                                <viewLayoutGuide key="safeArea" id="WEA-VC-001-sheet-safe"/>
+                                <color key="backgroundColor" red="0.93330000000000002" green="0.95289999999999997" blue="0.98819999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <constraints>
+                                    <constraint firstItem="WEA-VC-001-footer" firstAttribute="trailing" secondItem="WEA-VC-001-footer-icon" secondAttribute="trailing" constant="15" id="WEA-VC-001-icon-r"/>
+                                    <constraint firstItem="WEA-VC-001-footer-icon" firstAttribute="centerY" secondItem="WEA-VC-001-footer" secondAttribute="centerY" id="WEA-VC-001-icon-y"/>
+                                    <constraint firstItem="WEA-VC-001-tabnav" firstAttribute="top" secondItem="WEA-VC-001-footer" secondAttribute="bottom" constant="8" id="WEA-VC-001-s-f-b"/>
+                                    <constraint firstItem="WEA-VC-001-footer" firstAttribute="leading" secondItem="WEA-VC-001-sheet" secondAttribute="leading" constant="14" id="WEA-VC-001-s-f-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-footer" secondAttribute="trailing" constant="14" id="WEA-VC-001-s-f-r"/>
+                                    <constraint firstItem="WEA-VC-001-grabber" firstAttribute="centerY" secondItem="WEA-VC-001-handle" secondAttribute="centerY" id="WEA-VC-001-s-g-t"/>
+                                    <constraint firstItem="WEA-VC-001-grabber" firstAttribute="centerX" secondItem="WEA-VC-001-sheet" secondAttribute="centerX" id="WEA-VC-001-s-g-x"/>
+                                    <constraint firstItem="WEA-VC-001-handle" firstAttribute="leading" secondItem="WEA-VC-001-sheet" secondAttribute="leading" id="WEA-VC-001-s-h-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-handle" secondAttribute="trailing" id="WEA-VC-001-s-h-r"/>
+                                    <constraint firstItem="WEA-VC-001-handle" firstAttribute="top" secondItem="WEA-VC-001-sheet" secondAttribute="top" id="WEA-VC-001-s-h-t"/>
+                                    <constraint firstItem="WEA-VC-001-footer" firstAttribute="top" secondItem="WEA-VC-001-sheet-scroll" secondAttribute="bottom" constant="10" id="WEA-VC-001-s-sc-b"/>
+                                    <constraint firstItem="WEA-VC-001-sheet-scroll" firstAttribute="leading" secondItem="WEA-VC-001-sheet" secondAttribute="leading" id="WEA-VC-001-s-sc-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-sheet-scroll" secondAttribute="trailing" id="WEA-VC-001-s-sc-r"/>
+                                    <constraint firstItem="WEA-VC-001-sheet-scroll" firstAttribute="top" secondItem="WEA-VC-001-handle" secondAttribute="bottom" id="WEA-VC-001-s-sc-t"/>
+                                    <constraint firstItem="WEA-VC-001-sheet-safe" firstAttribute="bottom" secondItem="WEA-VC-001-tabnav" secondAttribute="bottom" constant="4" id="WEA-VC-001-s-tn-b"/>
+                                    <constraint firstItem="WEA-VC-001-tabnav" firstAttribute="leading" secondItem="WEA-VC-001-sheet" secondAttribute="leading" constant="10" id="WEA-VC-001-s-tn-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-001-tabnav" secondAttribute="trailing" constant="10" id="WEA-VC-001-s-tn-r"/>
+                                    <constraint firstAttribute="height" constant="122" id="WEA-VC-001-sheet-height"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <integer key="value" value="28"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                                <connections>
+                                    <outlet property="content" destination="WEA-VC-001-sheet-content" id="WEA-VC-001-o-content"/>
+                                    <outlet property="footerButton" destination="WEA-VC-001-footer" id="WEA-VC-001-o-footer"/>
+                                    <outlet property="footerIcon" destination="WEA-VC-001-footer-icon" id="WEA-VC-001-o-footer-icon"/>
+                                    <outlet property="grabber" destination="WEA-VC-001-grabber" id="WEA-VC-001-o-grabber"/>
+                                    <outlet property="handleButton" destination="WEA-VC-001-handle" id="WEA-VC-001-o-handle"/>
+                                    <outlet property="scrollView" destination="WEA-VC-001-sheet-scroll" id="WEA-VC-001-o-scroll"/>
+                                    <outlet property="tabNav" destination="WEA-VC-001-tabnav" id="WEA-VC-001-o-tabnav"/>
+                                    <outlet property="tabNavHeight" destination="WEA-VC-001-tabnav-height" id="WEA-VC-001-o-tabnav-h"/>
+                                </connections>
+                            </view>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="WEA-VC-001-safe"/>
+                        <color key="backgroundColor" red="0.062700000000000006" green="0.094100000000000003" blue="0.1255" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="WEA-VC-001-back" firstAttribute="leading" secondItem="WEA-VC-001-view" secondAttribute="leading" constant="20" id="WEA-VC-001-back-l"/>
+                            <constraint firstItem="WEA-VC-001-back" firstAttribute="top" secondItem="WEA-VC-001-safe" secondAttribute="top" constant="8" id="WEA-VC-001-back-t"/>
+                            <constraint firstAttribute="bottom" secondItem="WEA-VC-001-bg" secondAttribute="bottom" id="WEA-VC-001-bg-b"/>
+                            <constraint firstItem="WEA-VC-001-bg" firstAttribute="leading" secondItem="WEA-VC-001-view" secondAttribute="leading" id="WEA-VC-001-bg-l"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-001-bg" secondAttribute="trailing" id="WEA-VC-001-bg-r"/>
+                            <constraint firstItem="WEA-VC-001-bg" firstAttribute="top" secondItem="WEA-VC-001-view" secondAttribute="top" id="WEA-VC-001-bg-t"/>
+                            <constraint firstItem="WEA-VC-001-brand" firstAttribute="centerX" secondItem="WEA-VC-001-view" secondAttribute="centerX" id="WEA-VC-001-brand-x"/>
+                            <constraint firstItem="WEA-VC-001-brand" firstAttribute="centerY" secondItem="WEA-VC-001-back" secondAttribute="centerY" id="WEA-VC-001-brand-y"/>
+                            <constraint firstItem="WEA-VC-001-sheet" firstAttribute="top" secondItem="WEA-VC-001-info" secondAttribute="bottom" constant="18" id="WEA-VC-001-info-b"/>
+                            <constraint firstItem="WEA-VC-001-info" firstAttribute="leading" secondItem="WEA-VC-001-view" secondAttribute="leading" constant="26" id="WEA-VC-001-info-l"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-001-info" secondAttribute="trailing" constant="26" id="WEA-VC-001-info-r"/>
+                            <constraint firstItem="WEA-VC-001-safe" firstAttribute="bottom" secondItem="WEA-VC-001-sheet" secondAttribute="bottom" id="WEA-VC-001-sheet-b"/>
+                            <constraint firstItem="WEA-VC-001-sheet" firstAttribute="leading" secondItem="WEA-VC-001-view" secondAttribute="leading" id="WEA-VC-001-sheet-l"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-001-sheet" secondAttribute="trailing" id="WEA-VC-001-sheet-r"/>
+                            <constraint firstItem="WEA-VC-001-titles" firstAttribute="leading" secondItem="WEA-VC-001-view" secondAttribute="leading" constant="22" id="WEA-VC-001-titles-l"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-001-titles" secondAttribute="trailing" constant="22" id="WEA-VC-001-titles-r"/>
+                            <constraint firstItem="WEA-VC-001-titles" firstAttribute="top" secondItem="WEA-VC-001-back" secondAttribute="bottom" constant="14" id="WEA-VC-001-titles-t"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-001-trailing" secondAttribute="trailing" constant="20" id="WEA-VC-001-tr-r"/>
+                            <constraint firstItem="WEA-VC-001-trailing" firstAttribute="centerY" secondItem="WEA-VC-001-back" secondAttribute="centerY" id="WEA-VC-001-tr-y"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="WEA-VC-001-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="WEA-VC-001-back" id="WEA-VC-001-out-backButton"/>
+                        <outlet property="backgroundContainer" destination="WEA-VC-001-bg" id="WEA-VC-001-out-backgroundContainer"/>
+                        <outlet property="backgroundImageView" destination="WEA-VC-001-photo" id="WEA-VC-001-out-backgroundImageView"/>
+                        <outlet property="effects" destination="WEA-VC-001-effects" id="WEA-VC-001-out-effects"/>
+                        <outlet property="eyebrowLabel" destination="WEA-VC-001-eyebrow" id="WEA-VC-001-out-eyebrowLabel"/>
+                        <outlet property="readingLabel" destination="WEA-VC-001-reading" id="WEA-VC-001-out-readingLabel"/>
+                        <outlet property="readingStack" destination="WEA-VC-001-info" id="WEA-VC-001-out-readingStack"/>
+                        <outlet property="sheet" destination="WEA-VC-001-sheet" id="WEA-VC-001-out-sheet"/>
+                        <outlet property="sheetBottom" destination="WEA-VC-001-sheet-b" id="WEA-VC-001-out-sheetBottom"/>
+                        <outlet property="sheetHeight" destination="WEA-VC-001-sheet-height" id="WEA-VC-001-out-sheetHeight"/>
+                        <outlet property="titleLabel" destination="WEA-VC-001-title" id="WEA-VC-001-out-titleLabel"/>
+                        <outlet property="titleStack" destination="WEA-VC-001-titles" id="WEA-VC-001-out-titleStack"/>
+                        <outlet property="trailingButton" destination="WEA-VC-001-trailing" id="WEA-VC-001-out-trailingButton"/>
+                        <segue destination="WEA-RF-001" kind="custom" identifier="plan-a" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-1-segue"/>
+                        <segue destination="WEA-RF-001" kind="custom" identifier="plan-b" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-2-segue"/>
+                        <segue destination="WEA-VC-002" kind="show" identifier="WEA-VC-001-button-3-segue" id="WEA-VC-001-button-3-segue"/>
+                        <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 즐기기" id="WEA-VC-001-button-4-segue"/>
+                        <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 쉬기" id="WEA-VC-001-button-5-segue"/>
+                        <segue destination="WEA-RF-002" kind="custom" identifier="WEA-VC-001-button-6-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-6-segue"/>
+                        <segue destination="WEA-RF-003" kind="show" identifier="WEA-VC-001-discover" id="WEA-VC-001-discover"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-950" y="-142"/>
+        </scene>
+        <!--비 피하기-->
+        <scene sceneID="WEA-VC-002-scene">
+            <objects>
+                <viewController restorationIdentifier="avoid" storyboardIdentifier="avoid" title="비 피하기" id="WEA-VC-002" customClass="AvoidViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="WEA-VC-002-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-header">
+                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-brand">
+                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="WEA-VC-002-bm-h"/>
+                                                    <constraint firstAttribute="width" constant="30" id="WEA-VC-002-bm-w"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-brand-label">
+                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-back">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="WEA-VC-002-back-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="WEA-VC-002-back-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="WEA-VC-002-back" firstAttribute="centerY" secondItem="WEA-VC-002-header" secondAttribute="centerY" id="WEA-VC-002-hd-bc"/>
+                                    <constraint firstItem="WEA-VC-002-back" firstAttribute="leading" secondItem="WEA-VC-002-header" secondAttribute="leading" constant="20" id="WEA-VC-002-hd-bl"/>
+                                    <constraint firstItem="WEA-VC-002-brand" firstAttribute="centerX" secondItem="WEA-VC-002-header" secondAttribute="centerX" id="WEA-VC-002-hd-bx"/>
+                                    <constraint firstItem="WEA-VC-002-brand" firstAttribute="centerY" secondItem="WEA-VC-002-header" secondAttribute="centerY" id="WEA-VC-002-hd-by"/>
+                                    <constraint firstAttribute="height" constant="48" id="WEA-VC-002-hd-h"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-scroll">
+                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="40"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-002-content" secondAttribute="bottom" constant="32" id="WEA-VC-002-c-b"/>
+                                    <constraint firstItem="WEA-VC-002-content" firstAttribute="leading" secondItem="WEA-VC-002-scroll" secondAttribute="leading" constant="20" id="WEA-VC-002-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-002-content" secondAttribute="trailing" constant="20" id="WEA-VC-002-c-r"/>
+                                    <constraint firstItem="WEA-VC-002-content" firstAttribute="top" secondItem="WEA-VC-002-scroll" secondAttribute="top" constant="12" id="WEA-VC-002-c-t"/>
+                                    <constraint firstItem="WEA-VC-002-content" firstAttribute="width" secondItem="WEA-VC-002-scroll" secondAttribute="width" constant="-40" id="WEA-VC-002-c-w"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="WEA-VC-002-safe"/>
+                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="WEA-VC-002-header" firstAttribute="leading" secondItem="WEA-VC-002-view" secondAttribute="leading" id="WEA-VC-002-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-002-header" secondAttribute="trailing" id="WEA-VC-002-r-hr"/>
+                            <constraint firstItem="WEA-VC-002-header" firstAttribute="top" secondItem="WEA-VC-002-safe" secondAttribute="top" constant="6" id="WEA-VC-002-r-ht"/>
+                            <constraint firstItem="WEA-VC-002-safe" firstAttribute="bottom" secondItem="WEA-VC-002-scroll" secondAttribute="bottom" id="WEA-VC-002-r-sb"/>
+                            <constraint firstItem="WEA-VC-002-scroll" firstAttribute="leading" secondItem="WEA-VC-002-view" secondAttribute="leading" id="WEA-VC-002-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-002-scroll" secondAttribute="trailing" id="WEA-VC-002-r-sr"/>
+                            <constraint firstItem="WEA-VC-002-scroll" firstAttribute="top" secondItem="WEA-VC-002-header" secondAttribute="bottom" id="WEA-VC-002-r-st"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="WEA-VC-002-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="WEA-VC-002-back" id="WEA-VC-002-o-backButton"/>
+                        <outlet property="content" destination="WEA-VC-002-content" id="WEA-VC-002-o-content"/>
+                        <outlet property="scrollView" destination="WEA-VC-002-scroll" id="WEA-VC-002-o-scrollView"/>
+                        <segue destination="WEA-VC-003" kind="show" identifier="WEA-VC-002-button-1-segue" id="WEA-VC-002-button-1-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="146" y="-687"/>
+        </scene>
+        <!--비 오는 날 갈 곳-->
+        <scene sceneID="WEA-VC-003-scene">
+            <objects>
+                <viewController restorationIdentifier="rainyPlaces" storyboardIdentifier="rainyPlaces" title="비 오는 날 갈 곳" id="WEA-VC-003" customClass="RainyPlacesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="WEA-VC-003-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-header">
+                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-brand">
+                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="WEA-VC-003-bm-h"/>
+                                                    <constraint firstAttribute="width" constant="30" id="WEA-VC-003-bm-w"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-brand-label">
+                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-back">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="WEA-VC-003-back-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="WEA-VC-003-back-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="WEA-VC-003-back" firstAttribute="centerY" secondItem="WEA-VC-003-header" secondAttribute="centerY" id="WEA-VC-003-hd-bc"/>
+                                    <constraint firstItem="WEA-VC-003-back" firstAttribute="leading" secondItem="WEA-VC-003-header" secondAttribute="leading" constant="20" id="WEA-VC-003-hd-bl"/>
+                                    <constraint firstItem="WEA-VC-003-brand" firstAttribute="centerX" secondItem="WEA-VC-003-header" secondAttribute="centerX" id="WEA-VC-003-hd-bx"/>
+                                    <constraint firstItem="WEA-VC-003-brand" firstAttribute="centerY" secondItem="WEA-VC-003-header" secondAttribute="centerY" id="WEA-VC-003-hd-by"/>
+                                    <constraint firstAttribute="height" constant="48" id="WEA-VC-003-hd-h"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-scroll">
+                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="40"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-003-content" secondAttribute="bottom" constant="32" id="WEA-VC-003-c-b"/>
+                                    <constraint firstItem="WEA-VC-003-content" firstAttribute="leading" secondItem="WEA-VC-003-scroll" secondAttribute="leading" constant="20" id="WEA-VC-003-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-003-content" secondAttribute="trailing" constant="20" id="WEA-VC-003-c-r"/>
+                                    <constraint firstItem="WEA-VC-003-content" firstAttribute="top" secondItem="WEA-VC-003-scroll" secondAttribute="top" constant="12" id="WEA-VC-003-c-t"/>
+                                    <constraint firstItem="WEA-VC-003-content" firstAttribute="width" secondItem="WEA-VC-003-scroll" secondAttribute="width" constant="-40" id="WEA-VC-003-c-w"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="WEA-VC-003-safe"/>
+                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="WEA-VC-003-header" firstAttribute="leading" secondItem="WEA-VC-003-view" secondAttribute="leading" id="WEA-VC-003-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-003-header" secondAttribute="trailing" id="WEA-VC-003-r-hr"/>
+                            <constraint firstItem="WEA-VC-003-header" firstAttribute="top" secondItem="WEA-VC-003-safe" secondAttribute="top" constant="6" id="WEA-VC-003-r-ht"/>
+                            <constraint firstItem="WEA-VC-003-safe" firstAttribute="bottom" secondItem="WEA-VC-003-scroll" secondAttribute="bottom" id="WEA-VC-003-r-sb"/>
+                            <constraint firstItem="WEA-VC-003-scroll" firstAttribute="leading" secondItem="WEA-VC-003-view" secondAttribute="leading" id="WEA-VC-003-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-003-scroll" secondAttribute="trailing" id="WEA-VC-003-r-sr"/>
+                            <constraint firstItem="WEA-VC-003-scroll" firstAttribute="top" secondItem="WEA-VC-003-header" secondAttribute="bottom" id="WEA-VC-003-r-st"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="WEA-VC-003-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="WEA-VC-003-back" id="WEA-VC-003-o-backButton"/>
+                        <outlet property="content" destination="WEA-VC-003-content" id="WEA-VC-003-o-content"/>
+                        <outlet property="scrollView" destination="WEA-VC-003-scroll" id="WEA-VC-003-o-scrollView"/>
+                        <segue destination="WEA-VC-004" kind="show" identifier="WEA-VC-003-button-1-segue" id="WEA-VC-003-button-1-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1505" y="-142"/>
+        </scene>
+        <!--장소 상세-->
+        <scene sceneID="WEA-VC-004-scene">
+            <objects>
+                <viewController restorationIdentifier="rainyDetail" storyboardIdentifier="rainyDetail" title="장소 상세" id="WEA-VC-004" customClass="RainyDetailViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="WEA-VC-004-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-header">
+                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-brand">
+                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="WEA-VC-004-bm-h"/>
+                                                    <constraint firstAttribute="width" constant="30" id="WEA-VC-004-bm-w"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-brand-label">
+                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-back">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="WEA-VC-004-back-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="WEA-VC-004-back-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="WEA-VC-004-back" firstAttribute="centerY" secondItem="WEA-VC-004-header" secondAttribute="centerY" id="WEA-VC-004-hd-bc"/>
+                                    <constraint firstItem="WEA-VC-004-back" firstAttribute="leading" secondItem="WEA-VC-004-header" secondAttribute="leading" constant="20" id="WEA-VC-004-hd-bl"/>
+                                    <constraint firstItem="WEA-VC-004-brand" firstAttribute="centerX" secondItem="WEA-VC-004-header" secondAttribute="centerX" id="WEA-VC-004-hd-bx"/>
+                                    <constraint firstItem="WEA-VC-004-brand" firstAttribute="centerY" secondItem="WEA-VC-004-header" secondAttribute="centerY" id="WEA-VC-004-hd-by"/>
+                                    <constraint firstAttribute="height" constant="48" id="WEA-VC-004-hd-h"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-scroll">
+                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="4355"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-photo-group">
+                                                <rect key="frame" x="0.0" y="0.0" width="353" height="220.33333333333334"/>
+                                                <subviews>
+                                                    <imageView clipsSubviews="YES" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-photo">
+                                                        <rect key="frame" x="0.0" y="0.0" width="353" height="200"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" constant="200" id="WEA-VC-004-photo-height"/>
+                                                        </constraints>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                <integer key="value" value="18"/>
+                                                            </userDefinedRuntimeAttribute>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </imageView>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="장소 분위기를 담은 예시 이미지" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-photo-caption">
+                                                        <rect key="frame" x="0.0" y="206" width="353" height="14.333333333333343"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-title-group">
+                                                <rect key="frame" x="0.0" y="236.33333333333329" width="353" height="54.666666666666657"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="장소 이름" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-place-name">
+                                                        <rect key="frame" x="0.0" y="0.0" width="353" height="33.666666666666664"/>
+                                                        <accessibility key="accessibilityConfiguration">
+                                                            <accessibilityTraits key="traits" header="YES"/>
+                                                        </accessibility>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="권역 · 거리" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-location">
+                                                        <rect key="frame" x="0.0" y="37.666666666666686" width="353" height="17"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-recommendation">
+                                                <rect key="frame" x="0.0" y="307" width="353" height="1000"/>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-visit-details">
+                                                <rect key="frame" x="0.0" y="1323" width="353" height="1000"/>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="WEA-VC-004-content" secondAttribute="bottom" constant="32" id="WEA-VC-004-c-b"/>
+                                    <constraint firstItem="WEA-VC-004-content" firstAttribute="leading" secondItem="WEA-VC-004-scroll" secondAttribute="leading" constant="20" id="WEA-VC-004-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="WEA-VC-004-content" secondAttribute="trailing" constant="20" id="WEA-VC-004-c-r"/>
+                                    <constraint firstItem="WEA-VC-004-content" firstAttribute="top" secondItem="WEA-VC-004-scroll" secondAttribute="top" constant="12" id="WEA-VC-004-c-t"/>
+                                    <constraint firstItem="WEA-VC-004-content" firstAttribute="width" secondItem="WEA-VC-004-scroll" secondAttribute="width" constant="-40" id="WEA-VC-004-c-w"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="WEA-VC-004-safe"/>
+                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="WEA-VC-004-header" firstAttribute="leading" secondItem="WEA-VC-004-view" secondAttribute="leading" id="WEA-VC-004-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-004-header" secondAttribute="trailing" id="WEA-VC-004-r-hr"/>
+                            <constraint firstItem="WEA-VC-004-header" firstAttribute="top" secondItem="WEA-VC-004-safe" secondAttribute="top" constant="6" id="WEA-VC-004-r-ht"/>
+                            <constraint firstItem="WEA-VC-004-safe" firstAttribute="bottom" secondItem="WEA-VC-004-scroll" secondAttribute="bottom" id="WEA-VC-004-r-sb"/>
+                            <constraint firstItem="WEA-VC-004-scroll" firstAttribute="leading" secondItem="WEA-VC-004-view" secondAttribute="leading" id="WEA-VC-004-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="WEA-VC-004-scroll" secondAttribute="trailing" id="WEA-VC-004-r-sr"/>
+                            <constraint firstItem="WEA-VC-004-scroll" firstAttribute="top" secondItem="WEA-VC-004-header" secondAttribute="bottom" id="WEA-VC-004-r-st"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="WEA-VC-004-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="WEA-VC-004-back" id="WEA-VC-004-o-backButton"/>
+                        <outlet property="content" destination="WEA-VC-004-content" id="WEA-VC-004-o-content"/>
+                        <outlet property="locationLabel" destination="WEA-VC-004-location" id="WEA-VC-004-o-location"/>
+                        <outlet property="photo" destination="WEA-VC-004-photo" id="WEA-VC-004-o-photo"/>
+                        <outlet property="photoCaption" destination="WEA-VC-004-photo-caption" id="WEA-VC-004-o-photo-caption"/>
+                        <outlet property="placeName" destination="WEA-VC-004-place-name" id="WEA-VC-004-o-place-name"/>
+                        <outlet property="recommendation" destination="WEA-VC-004-recommendation" id="WEA-VC-004-o-recommendation"/>
+                        <outlet property="scrollView" destination="WEA-VC-004-scroll" id="WEA-VC-004-o-scrollView"/>
+                        <outlet property="visitDetails" destination="WEA-VC-004-visit-details" id="WEA-VC-004-o-visit-details"/>
+                        <segue destination="WEA-RF-001" kind="custom" identifier="WEA-VC-004-button-1-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-004-button-1-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-004-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2848" y="-142"/>
+        </scene>
+        <!--weatherCourse-->
+        <scene sceneID="WEA-RF-001-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Course" referencedIdentifier="weatherCourse" id="WEA-RF-001" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="352" y="581"/>
+        </scene>
+        <!--themes-->
+        <scene sceneID="WEA-RF-002-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Home" referencedIdentifier="themes" id="WEA-RF-002" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-97" y="-82"/>
+        </scene>
+        <!--discover-->
+        <scene sceneID="WEA-RF-003-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="WEA-RF-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="352" y="710"/>
+        </scene>
+    </scenes>
+    <inferredMetricsTieBreakers>
+        <segue reference="WEA-VC-001-button-2-segue"/>
+        <segue reference="WEA-VC-001-button-5-segue"/>
+    </inferredMetricsTieBreakers>
+    <resources>
+        <image name="ArtCoast" width="1280" height="854"/>
+        <image name="arrow.clockwise" width="128" height="128"/>
+        <image name="arrow.right" catalog="system" width="128" height="99"/>
+        <image name="chevron.left" width="128" height="128"/>
+        <image name="chevron.up" catalog="system" width="128" height="75"/>
+    </resources>
+</document>

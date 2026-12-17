@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25509" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25507"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -63,19 +63,19 @@
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-trailing">
                                 <rect key="frame" x="329" y="67" width="44" height="44"/>
+                                <accessibility key="accessibilityConfiguration" label="다음 한라산 코스"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="44" id="HAL-VC-001-trailing-w"/>
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-001-trailing-h"/>
+                                    <constraint firstAttribute="width" constant="44" id="HAL-VC-001-trailing-w"/>
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="filled" image="arrow.right" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
-                                    <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                    <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                    <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
                                 </buttonConfiguration>
-                                <accessibility key="accessibilityConfiguration" label="다음 한라산 코스"/>
                             </button>
                             <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-brand">
-                                <rect key="frame" x="152.66666666666666" y="77" width="87.666666666666657" height="24"/>
+                                <rect key="frame" x="143" y="74" width="107.33333333333331" height="30"/>
                                 <subviews>
                                     <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
@@ -86,7 +86,7 @@
                                         </constraints>
                                     </view>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-brand-label">
-                                        <rect key="frame" x="31.999999999999996" y="2.3333333333333286" width="55.666666666666657" height="19.333333333333332"/>
+                                        <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
@@ -102,7 +102,7 @@
                                         <color key="textColor" red="1" green="1" blue="1" alpha="0.90000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="파도 소리 따라 걷는 해안길" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-title">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="구름 위로 오르는 한라산" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-title">
                                         <rect key="frame" x="0.0" y="23.000000000000004" width="349" height="38.333333333333343"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="32"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -111,9 +111,9 @@
                                 </subviews>
                             </stackView>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-info">
-                                <rect key="frame" x="26" y="640.33333333333337" width="341" height="47.666666666666629"/>
+                                <rect key="frame" x="26" y="630.33333333333337" width="341" height="47.666666666666629"/>
                                 <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 해안 산책" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-info-name">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="한라산 탐방로" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-info-name">
                                         <rect key="frame" x="0.0" y="0.0" width="341" height="28.666666666666668"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="24"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -128,12 +128,12 @@
                                 </subviews>
                             </stackView>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-sheet" customClass="FlowSheetView" customModule="TravelGuide" customModuleProvider="target">
-                                <rect key="frame" x="0.0" y="706" width="393" height="122"/>
+                                <rect key="frame" x="0.0" y="696" width="393" height="122"/>
                                 <subviews>
                                     <scrollView clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-sheet-scroll">
                                         <rect key="frame" x="0.0" y="44" width="393" height="700"/>
                                         <subviews>
-                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-sheet-content">
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-sheet-content">
                                                 <rect key="frame" x="20" y="4" width="353" height="0.0"/>
                                             </stackView>
                                         </subviews>
@@ -154,21 +154,34 @@
                                             <constraint firstAttribute="height" constant="44" id="HAL-VC-001-hd-h"/>
                                         </constraints>
                                     </button>
-                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-grabber">
+                                    <stackView hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-grabber">
                                         <rect key="frame" x="187" y="7" width="19" height="30"/>
                                         <subviews>
                                             <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-hint-top">
-                                                <rect key="frame" x="0" y="3.6666666666666665" width="19" height="11.333333333333334"/>
+                                                <rect key="frame" x="0.0" y="4.3333333333333295" width="19" height="9.6666666666666679"/>
                                             </imageView>
-                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.4" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-hint-bottom">
-                                                <rect key="frame" x="0" y="14.666666666666666" width="19" height="11.333333333333334"/>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.40000000000000002" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-hint-bottom">
+                                                <rect key="frame" x="0.0" y="15.333333333333329" width="19" height="9.6666666666666714"/>
                                             </imageView>
                                         </subviews>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="19" id="HAL-VC-001-gr-w"/>
                                             <constraint firstAttribute="height" constant="30" id="HAL-VC-001-gr-h"/>
+                                            <constraint firstAttribute="width" constant="19" id="HAL-VC-001-gr-w"/>
                                         </constraints>
                                     </stackView>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-001-handle-bar">
+                                        <rect key="frame" x="180.66666666666666" y="20" width="32" height="4"/>
+                                        <color key="backgroundColor" white="0.57999999999999996" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="4" id="HAL-001-bar-height"/>
+                                            <constraint firstAttribute="width" constant="32" id="HAL-001-bar-width"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="2"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-footer">
                                         <rect key="frame" x="14" y="54" width="365" height="56"/>
                                         <constraints>
@@ -179,11 +192,11 @@
                                             <color key="baseBackgroundColor" red="0.72160000000000002" green="0.29020000000000001" blue="0.078399999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         </buttonConfiguration>
                                     </button>
-                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="arrow.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-footer-icon">
-                                        <rect key="frame" x="344" y="72" width="20" height="20"/>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" tag="170" contentMode="scaleAspectFit" image="arrow.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-footer-icon">
+                                        <rect key="frame" x="344" y="74.666666666666671" width="20" height="15"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="20" id="HAL-VC-001-icon-w"/>
                                             <constraint firstAttribute="height" constant="20" id="HAL-VC-001-icon-h"/>
+                                            <constraint firstAttribute="width" constant="20" id="HAL-VC-001-icon-w"/>
                                         </constraints>
                                     </imageView>
                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-001-tabnav">
@@ -196,9 +209,11 @@
                                 <viewLayoutGuide key="safeArea" id="HAL-VC-001-sheet-safe"/>
                                 <color key="backgroundColor" red="1" green="0.98040000000000005" blue="0.94120000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
-                                    <constraint firstItem="HAL-VC-001-tabnav" firstAttribute="top" secondItem="HAL-VC-001-footer" secondAttribute="bottom" constant="8" id="HAL-VC-001-s-f-b"/>
+                                    <constraint firstItem="HAL-001-handle-bar" firstAttribute="centerX" secondItem="HAL-VC-001-handle" secondAttribute="centerX" id="HAL-001-bar-centerX"/>
+                                    <constraint firstItem="HAL-001-handle-bar" firstAttribute="centerY" secondItem="HAL-VC-001-handle" secondAttribute="centerY" id="HAL-001-bar-centerY"/>
                                     <constraint firstItem="HAL-VC-001-footer" firstAttribute="trailing" secondItem="HAL-VC-001-footer-icon" secondAttribute="trailing" constant="15" id="HAL-VC-001-icon-r"/>
                                     <constraint firstItem="HAL-VC-001-footer-icon" firstAttribute="centerY" secondItem="HAL-VC-001-footer" secondAttribute="centerY" id="HAL-VC-001-icon-y"/>
+                                    <constraint firstItem="HAL-VC-001-tabnav" firstAttribute="top" secondItem="HAL-VC-001-footer" secondAttribute="bottom" constant="8" id="HAL-VC-001-s-f-b"/>
                                     <constraint firstItem="HAL-VC-001-footer" firstAttribute="leading" secondItem="HAL-VC-001-sheet" secondAttribute="leading" constant="14" id="HAL-VC-001-s-f-l"/>
                                     <constraint firstAttribute="trailing" secondItem="HAL-VC-001-footer" secondAttribute="trailing" constant="14" id="HAL-VC-001-s-f-r"/>
                                     <constraint firstItem="HAL-VC-001-grabber" firstAttribute="centerY" secondItem="HAL-VC-001-handle" secondAttribute="centerY" id="HAL-VC-001-s-g-t"/>
@@ -222,8 +237,8 @@
                                 </userDefinedRuntimeAttributes>
                                 <connections>
                                     <outlet property="content" destination="HAL-VC-001-sheet-content" id="HAL-VC-001-o-content"/>
-                                    <outlet property="footerIcon" destination="HAL-VC-001-footer-icon" id="HAL-VC-001-o-footer-icon"/>
                                     <outlet property="footerButton" destination="HAL-VC-001-footer" id="HAL-VC-001-o-footer"/>
+                                    <outlet property="footerIcon" destination="HAL-VC-001-footer-icon" id="HAL-VC-001-o-footer-icon"/>
                                     <outlet property="grabber" destination="HAL-VC-001-grabber" id="HAL-VC-001-o-grabber"/>
                                     <outlet property="handleButton" destination="HAL-VC-001-handle" id="HAL-VC-001-o-handle"/>
                                     <outlet property="scrollView" destination="HAL-VC-001-sheet-scroll" id="HAL-VC-001-o-scroll"/>
@@ -271,8 +286,8 @@
                         <outlet property="titleLabel" destination="HAL-VC-001-title" id="HAL-VC-001-out-titleLabel"/>
                         <outlet property="titleStack" destination="HAL-VC-001-titles" id="HAL-VC-001-out-titleStack"/>
                         <outlet property="trailingButton" destination="HAL-VC-001-trailing" id="HAL-VC-001-out-trailingButton"/>
-                        <segue destination="HAL-RF-001" kind="custom" identifier="HAL-VC-001-button-1-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="HAL-VC-001-button-1-segue"/>
-                        <segue destination="HAL-RF-002" kind="presentation" identifier="HAL-VC-001-button-2-segue" id="HAL-VC-001-button-2-segue"/>
+                        <segue destination="HAL-PLACES-DIS-VC-003" kind="show" identifier="HAL-VC-001-button-1-segue" id="HAL-VC-001-button-1-segue"/>
+                        <segue destination="HAL-DETAIL-DIS-REC-000" kind="presentation" identifier="HAL-VC-001-button-2-segue" id="HAL-VC-001-button-2-segue"/>
                         <segue destination="HAL-VC-002" kind="show" identifier="HAL-VC-001-button-3-segue" id="HAL-VC-001-button-3-segue"/>
                     </connections>
                 </viewController>
@@ -351,7 +366,7 @@
                                 </buttonConfiguration>
                             </button>
                             <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-brand">
-                                <rect key="frame" x="152.66666666666666" y="77" width="87.666666666666657" height="24"/>
+                                <rect key="frame" x="143" y="74" width="107.33333333333331" height="30"/>
                                 <subviews>
                                     <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
@@ -362,7 +377,7 @@
                                         </constraints>
                                     </view>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-brand-label">
-                                        <rect key="frame" x="31.999999999999996" y="2.3333333333333286" width="55.666666666666657" height="19.333333333333332"/>
+                                        <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
@@ -372,13 +387,13 @@
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-titles">
                                 <rect key="frame" x="22" y="124.99999999999999" width="349" height="62.333333333333329"/>
                                 <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 맞춤 코스" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-title">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="한라산 코스" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-title">
                                         <rect key="frame" x="0.0" y="0.0" width="349" height="40.666666666666664"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="34"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 · 시연 경로" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-credit">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="한라산 · 카탈로그 등록 위치" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-credit">
                                         <rect key="frame" x="0.0" y="46.666666666666657" width="349" height="15.666666666666664"/>
                                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="13"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="0.90000000000000002" colorSpace="custom" customColorSpace="sRGB"/>
@@ -387,7 +402,7 @@
                                 </subviews>
                             </stackView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-recenter">
-                                <rect key="frame" x="329" y="623" width="44" height="44"/>
+                                <rect key="frame" x="329" y="613" width="44" height="44"/>
                                 <accessibility key="accessibilityConfiguration" label="지도 중심으로"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-002-recenter-h"/>
@@ -400,12 +415,12 @@
                                 </buttonConfiguration>
                             </button>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-sheet" customClass="FlowSheetView" customModule="TravelGuide" customModuleProvider="target">
-                                <rect key="frame" x="0.0" y="681" width="393" height="122"/>
+                                <rect key="frame" x="0.0" y="671" width="393" height="122"/>
                                 <subviews>
                                     <scrollView clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-sheet-scroll">
                                         <rect key="frame" x="0.0" y="44" width="393" height="700"/>
                                         <subviews>
-                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="18" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-sheet-content">
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-sheet-content">
                                                 <rect key="frame" x="20" y="4" width="353" height="0.0"/>
                                             </stackView>
                                         </subviews>
@@ -426,21 +441,34 @@
                                             <constraint firstAttribute="height" constant="44" id="HAL-VC-002-hd-h"/>
                                         </constraints>
                                     </button>
-                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-grabber">
+                                    <stackView hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-grabber">
                                         <rect key="frame" x="187" y="7" width="19" height="30"/>
                                         <subviews>
                                             <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-hint-top">
-                                                <rect key="frame" x="0" y="3.6666666666666665" width="19" height="11.333333333333334"/>
+                                                <rect key="frame" x="0.0" y="4.3333333333333295" width="19" height="9.6666666666666679"/>
                                             </imageView>
-                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.4" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-hint-bottom">
-                                                <rect key="frame" x="0" y="14.666666666666666" width="19" height="11.333333333333334"/>
+                                            <imageView opaque="NO" userInteractionEnabled="NO" alpha="0.40000000000000002" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-hint-bottom">
+                                                <rect key="frame" x="0.0" y="15.333333333333329" width="19" height="9.6666666666666714"/>
                                             </imageView>
                                         </subviews>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="19" id="HAL-VC-002-gr-w"/>
                                             <constraint firstAttribute="height" constant="30" id="HAL-VC-002-gr-h"/>
+                                            <constraint firstAttribute="width" constant="19" id="HAL-VC-002-gr-w"/>
                                         </constraints>
                                     </stackView>
+                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-002-handle-bar">
+                                        <rect key="frame" x="180.66666666666666" y="18" width="32" height="4"/>
+                                        <color key="backgroundColor" white="0.57999999999999996" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="4" id="HAL-002-bar-height"/>
+                                            <constraint firstAttribute="width" constant="32" id="HAL-002-bar-width"/>
+                                        </constraints>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <real key="value" value="2"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </view>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-footer">
                                         <rect key="frame" x="14" y="54" width="365" height="56"/>
                                         <constraints>
@@ -451,11 +479,11 @@
                                             <color key="baseBackgroundColor" red="0.72160000000000002" green="0.29020000000000001" blue="0.078399999999999997" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         </buttonConfiguration>
                                     </button>
-                                    <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="heart" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-footer-icon">
-                                        <rect key="frame" x="344" y="72" width="20" height="20"/>
+                                    <imageView opaque="NO" userInteractionEnabled="NO" tag="170" contentMode="scaleAspectFit" image="heart" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-footer-icon">
+                                        <rect key="frame" x="344" y="73.666666666666657" width="20" height="17.666666666666671"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="20" id="HAL-VC-002-icon-w"/>
                                             <constraint firstAttribute="height" constant="20" id="HAL-VC-002-icon-h"/>
+                                            <constraint firstAttribute="width" constant="20" id="HAL-VC-002-icon-w"/>
                                         </constraints>
                                     </imageView>
                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-tabnav">
@@ -468,9 +496,11 @@
                                 <viewLayoutGuide key="safeArea" id="HAL-VC-002-sheet-safe"/>
                                 <color key="backgroundColor" red="1" green="0.98040000000000005" blue="0.94120000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
-                                    <constraint firstItem="HAL-VC-002-tabnav" firstAttribute="top" secondItem="HAL-VC-002-footer" secondAttribute="bottom" constant="8" id="HAL-VC-002-s-f-b"/>
+                                    <constraint firstItem="HAL-002-handle-bar" firstAttribute="centerX" secondItem="HAL-VC-002-handle" secondAttribute="centerX" id="HAL-002-bar-centerX"/>
+                                    <constraint firstItem="HAL-002-handle-bar" firstAttribute="centerY" secondItem="HAL-VC-002-handle" secondAttribute="centerY" id="HAL-002-bar-centerY"/>
                                     <constraint firstItem="HAL-VC-002-footer" firstAttribute="trailing" secondItem="HAL-VC-002-footer-icon" secondAttribute="trailing" constant="15" id="HAL-VC-002-icon-r"/>
                                     <constraint firstItem="HAL-VC-002-footer-icon" firstAttribute="centerY" secondItem="HAL-VC-002-footer" secondAttribute="centerY" id="HAL-VC-002-icon-y"/>
+                                    <constraint firstItem="HAL-VC-002-tabnav" firstAttribute="top" secondItem="HAL-VC-002-footer" secondAttribute="bottom" constant="8" id="HAL-VC-002-s-f-b"/>
                                     <constraint firstItem="HAL-VC-002-footer" firstAttribute="leading" secondItem="HAL-VC-002-sheet" secondAttribute="leading" constant="14" id="HAL-VC-002-s-f-l"/>
                                     <constraint firstAttribute="trailing" secondItem="HAL-VC-002-footer" secondAttribute="trailing" constant="14" id="HAL-VC-002-s-f-r"/>
                                     <constraint firstItem="HAL-VC-002-grabber" firstAttribute="centerY" secondItem="HAL-VC-002-handle" secondAttribute="centerY" id="HAL-VC-002-s-g-t"/>
@@ -494,8 +524,8 @@
                                 </userDefinedRuntimeAttributes>
                                 <connections>
                                     <outlet property="content" destination="HAL-VC-002-sheet-content" id="HAL-VC-002-o-content"/>
-                                    <outlet property="footerIcon" destination="HAL-VC-002-footer-icon" id="HAL-VC-002-o-footer-icon"/>
                                     <outlet property="footerButton" destination="HAL-VC-002-footer" id="HAL-VC-002-o-footer"/>
+                                    <outlet property="footerIcon" destination="HAL-VC-002-footer-icon" id="HAL-VC-002-o-footer-icon"/>
                                     <outlet property="grabber" destination="HAL-VC-002-grabber" id="HAL-VC-002-o-grabber"/>
                                     <outlet property="handleButton" destination="HAL-VC-002-handle" id="HAL-VC-002-o-handle"/>
                                     <outlet property="scrollView" destination="HAL-VC-002-sheet-scroll" id="HAL-VC-002-o-scroll"/>
@@ -552,22 +582,6 @@
             </objects>
             <point key="canvasLocation" x="-1215" y="0.0"/>
         </scene>
-        <!--discover-->
-        <scene sceneID="HAL-RF-001-scene">
-            <objects>
-                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="HAL-RF-001" sceneMemberID="viewController"/>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-RF-001-firstResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="-2748" y="623"/>
-        </scene>
-        <!--localDetailNavigation-->
-        <scene sceneID="HAL-RF-002-scene">
-            <objects>
-                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="localDetailNavigation" id="HAL-RF-002" sceneMemberID="viewController"/>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-RF-002-firstResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="-2074" y="623"/>
-        </scene>
         <!--saved-->
         <scene sceneID="HAL-RF-003-scene">
             <objects>
@@ -576,14 +590,1138 @@
             </objects>
             <point key="canvasLocation" x="-1215" y="1100"/>
         </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-20">
+            <objects>
+                <viewController storyboardIdentifier="hallaPlanCard" id="HAL-design-21" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-14" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-15">
+                                <rect key="frame" x="14" y="14" width="312" height="152"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-5">
+                                        <rect key="frame" x="0.0" y="0.0" width="312" height="28"/>
+                                        <subviews>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" tag="112" contentMode="scaleAspectFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-1">
+                                                <rect key="frame" x="0.0" y="0.0" width="28" height="28"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="28" id="HAL-design-2"/>
+                                                    <constraint firstAttribute="height" constant="28" id="HAL-design-3"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </imageView>
+                                            <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-4">
+                                                <rect key="frame" x="36" y="14" width="276" height="0.0"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="22"/>
+                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-6">
+                                        <rect key="frame" x="0.0" y="36" width="312" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                        <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" alignment="center" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-13">
+                                        <rect key="frame" x="0.0" y="44" width="312" height="108"/>
+                                        <subviews>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="121" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-7" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="43" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-8"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="122" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-9" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="5" y="43" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-10"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="123" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-11" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="10" y="43" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-12"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <view contentMode="scaleToFill" horizontalHuggingPriority="1" horizontalCompressionResistancePriority="1" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-7-spacer">
+                                                <rect key="frame" x="15" y="0.0" width="297" height="108"/>
+                                            </view>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="EsY-Vj-KgR"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-15" firstAttribute="top" secondItem="HAL-design-14" secondAttribute="top" constant="14" id="HAL-design-16"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-15" secondAttribute="bottom" constant="14" id="HAL-design-17"/>
+                            <constraint firstItem="HAL-design-15" firstAttribute="leading" secondItem="HAL-design-14" secondAttribute="leading" constant="14" id="HAL-design-18"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-15" secondAttribute="trailing" constant="14" id="HAL-design-19"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="19"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-22" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-47">
+            <objects>
+                <viewController storyboardIdentifier="hallaConditionCard" id="HAL-design-48" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-41" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-42">
+                                <rect key="frame" x="14" y="14" width="312" height="152"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" ambiguous="YES" text="오늘의 목표" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-23">
+                                        <rect key="frame" x="0.0" y="0.0" width="312" height="18"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="15"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-30">
+                                        <rect key="frame" x="0.0" y="26.000000000000004" width="312" height="52.333333333333343"/>
+                                        <subviews>
+                                            <button opaque="NO" tag="211" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-24">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="52.333333333333336"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-25"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="정상(백록담) 도전" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" tag="212" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-26">
+                                                <rect key="frame" x="106" y="0.0" width="100" height="52.333333333333336"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-27"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="능선·남벽 탐방" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" tag="213" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-28">
+                                                <rect key="frame" x="212" y="0.0" width="100" height="52.333333333333336"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-29"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="가벼운 산책" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" ambiguous="YES" text="산행 출발 예정 시각" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-31">
+                                        <rect key="frame" x="0.0" y="86.333333333333329" width="312" height="13.666666666666671"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-40">
+                                        <rect key="frame" x="0.0" y="108" width="312" height="44"/>
+                                        <subviews>
+                                            <button opaque="NO" tag="221" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-32">
+                                                <rect key="frame" x="0.0" y="0.0" width="73.666666666666671" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-33"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="05:00" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" tag="222" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-34">
+                                                <rect key="frame" x="79.666666666666686" y="0.0" width="73.333333333333314" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-35"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="07:00" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" tag="223" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-36">
+                                                <rect key="frame" x="159" y="0.0" width="73.666666666666686" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-37"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="09:00" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                            <button opaque="NO" tag="224" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-38">
+                                                <rect key="frame" x="238.66666666666666" y="0.0" width="73.333333333333343" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-39"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="filled" title="11:00" cornerStyle="capsule">
+                                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                                </buttonConfiguration>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="neU-3y-XeA"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-42" firstAttribute="top" secondItem="HAL-design-41" secondAttribute="top" constant="14" id="HAL-design-43"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-42" secondAttribute="bottom" constant="14" id="HAL-design-44"/>
+                            <constraint firstItem="HAL-design-42" firstAttribute="leading" secondItem="HAL-design-41" secondAttribute="leading" constant="14" id="HAL-design-45"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-42" secondAttribute="trailing" constant="14" id="HAL-design-46"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="19"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-49" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-59">
+            <objects>
+                <viewController storyboardIdentifier="hallaStartOptions" id="HAL-design-60" sceneMemberID="viewController">
+                    <stackView key="view" opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" id="HAL-design-58">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <button opaque="NO" tag="221" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-50">
+                                <rect key="frame" x="0.0" y="0.0" width="80.666666666666671" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-51"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="05:00" cornerStyle="capsule">
+                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" tag="222" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-52">
+                                <rect key="frame" x="86.666666666666686" y="0.0" width="80.333333333333314" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-53"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="07:00" cornerStyle="capsule">
+                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" tag="223" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-54">
+                                <rect key="frame" x="173" y="0.0" width="80.666666666666686" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-55"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="09:00" cornerStyle="capsule">
+                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                </buttonConfiguration>
+                            </button>
+                            <button opaque="NO" tag="224" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-56">
+                                <rect key="frame" x="259.66666666666669" y="0.0" width="80.333333333333314" height="180"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-design-57"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="11:00" cornerStyle="capsule">
+                                    <directionalEdgeInsets key="contentInsets" top="6" leading="8" bottom="6" trailing="8"/>
+                                </buttonConfiguration>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Tbw-uh-ItE"/>
+                    </stackView>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-61" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-67">
+            <objects>
+                <viewController storyboardIdentifier="hallaCourseHeading" id="HAL-design-68" sceneMemberID="viewController">
+                    <stackView key="view" opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" id="HAL-design-66">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" tag="112" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-62">
+                                <rect key="frame" x="0.0" y="76" width="28" height="28"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="28" id="HAL-design-63"/>
+                                    <constraint firstAttribute="height" constant="28" id="HAL-design-64"/>
+                                </constraints>
+                                <userDefinedRuntimeAttributes>
+                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                        <real key="value" value="8"/>
+                                    </userDefinedRuntimeAttribute>
+                                </userDefinedRuntimeAttributes>
+                            </imageView>
+                            <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-65">
+                                <rect key="frame" x="36" y="90" width="304" height="0.0"/>
+                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="26"/>
+                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </label>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="how-A9-kJT"/>
+                    </stackView>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-69" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-93">
+            <objects>
+                <viewController storyboardIdentifier="hallaCourseCard" id="HAL-design-94" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-87" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-88">
+                                <rect key="frame" x="14" y="14" width="312" height="152"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-76">
+                                        <rect key="frame" x="0.0" y="0.0" width="312" height="28"/>
+                                        <subviews>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" tag="112" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-70">
+                                                <rect key="frame" x="0.0" y="0.0" width="28" height="28"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="28" id="HAL-design-71"/>
+                                                    <constraint firstAttribute="height" constant="28" id="HAL-design-72"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </imageView>
+                                            <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-73">
+                                                <rect key="frame" x="35.999999999999986" y="14" width="248.66666666666663" height="0.0"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="17"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="114" contentMode="left" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" text="추천" textAlignment="center" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-74" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="292.66666666666669" y="3" width="19.333333333333314" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-75"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="11"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="2" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-77">
+                                        <rect key="frame" x="0.0" y="36" width="312" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="115" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-78">
+                                        <rect key="frame" x="0.0" y="44" width="312" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="11"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" tag="116" contentMode="scaleToFill" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-course-recommendation-reason">
+                                        <rect key="frame" x="0.0" y="48" width="312" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-85">
+                                        <rect key="frame" x="0.0" y="52" width="312" height="42"/>
+                                        <subviews>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="121" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-79" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="10" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-80"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="122" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-81" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="5" y="10" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-82"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="123" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-83" customClass="HallaFactLabel" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="10" y="10" width="0.0" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-84"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="10"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <view contentMode="scaleToFill" horizontalHuggingPriority="1" horizontalCompressionResistancePriority="1" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-79-spacer">
+                                                <rect key="frame" x="15" y="0.0" width="297" height="42"/>
+                                            </view>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView opaque="NO" tag="130" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-86">
+                                        <rect key="frame" x="0.0" y="102" width="312" height="50"/>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="acS-Si-CFP"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-88" firstAttribute="top" secondItem="HAL-design-87" secondAttribute="top" constant="14" id="HAL-design-89"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-88" secondAttribute="bottom" constant="14" id="HAL-design-90"/>
+                            <constraint firstItem="HAL-design-88" firstAttribute="leading" secondItem="HAL-design-87" secondAttribute="leading" constant="14" id="HAL-design-91"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-88" secondAttribute="trailing" constant="14" id="HAL-design-92"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="18"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-95" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-107">
+            <objects>
+                <viewController storyboardIdentifier="hallaParkingRow" id="HAL-design-108" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-101" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-102">
+                                <rect key="frame" x="12" y="12" width="316" height="156"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-96">
+                                        <rect key="frame" x="0.0" y="0.0" width="316" height="124"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13.5"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-97">
+                                        <rect key="frame" x="0.0" y="132" width="316" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="114" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-98">
+                                        <rect key="frame" x="0.0" y="140" width="316" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="115" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-99">
+                                        <rect key="frame" x="0.0" y="148" width="316" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" tag="116" contentMode="left" ambiguous="YES" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-100">
+                                        <rect key="frame" x="0.0" y="156" width="316" height="0.0"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="YMH-fd-gqw"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-102" firstAttribute="top" secondItem="HAL-design-101" secondAttribute="top" constant="12" id="HAL-design-103"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-102" secondAttribute="bottom" constant="12" id="HAL-design-104"/>
+                            <constraint firstItem="HAL-design-102" firstAttribute="leading" secondItem="HAL-design-101" secondAttribute="leading" constant="12" id="HAL-design-105"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-102" secondAttribute="trailing" constant="12" id="HAL-design-106"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="12"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-109" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-125">
+            <objects>
+                <viewController storyboardIdentifier="hallaFacilityRow" id="HAL-design-126" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-119" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-120">
+                                <rect key="frame" x="10" y="10" width="320" height="160"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-118">
+                                        <rect key="frame" x="0.0" y="0.0" width="320" height="160"/>
+                                        <subviews>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" tag="112" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-110">
+                                                <rect key="frame" x="0.0" y="54" width="52" height="52"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="52" id="HAL-design-111"/>
+                                                    <constraint firstAttribute="height" constant="52" id="HAL-design-112"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </imageView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-116">
+                                                <rect key="frame" x="60" y="72" width="240" height="16"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-113">
+                                                        <rect key="frame" x="0.0" y="0.0" width="240" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13.5"/>
+                                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-114">
+                                                        <rect key="frame" x="0.0" y="8" width="240" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </label>
+                                                    <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="114" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-115">
+                                                        <rect key="frame" x="0.0" y="16" width="240" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="11"/>
+                                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <label opaque="NO" userInteractionEnabled="NO" tag="115" contentMode="right" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" text="›" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-117">
+                                                <rect key="frame" x="308" y="68" width="12" height="24"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="12" id="HAL-facility-chevron-width"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                            </label>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="M4x-Z7-pyu"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-120" firstAttribute="top" secondItem="HAL-design-119" secondAttribute="top" constant="10" id="HAL-design-121"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-120" secondAttribute="bottom" constant="10" id="HAL-design-122"/>
+                            <constraint firstItem="HAL-design-120" firstAttribute="leading" secondItem="HAL-design-119" secondAttribute="leading" constant="10" id="HAL-design-123"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-120" secondAttribute="trailing" constant="10" id="HAL-design-124"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="12"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-127" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-144">
+            <objects>
+                <viewController storyboardIdentifier="hallaStageRow" id="HAL-design-145" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="HAL-design-138" customClass="CourseStopRow" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-139">
+                                <rect key="frame" x="8" y="8" width="324" height="164"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-137">
+                                        <rect key="frame" x="0.0" y="0.0" width="324" height="164"/>
+                                        <subviews>
+                                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" tag="141" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-128">
+                                                <rect key="frame" x="0.0" y="71" width="22" height="22"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="HAL-design-129"/>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="22" id="HAL-design-130"/>
+                                                </constraints>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="12"/>
+                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </label>
+                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" tag="112" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-131">
+                                                <rect key="frame" x="30" y="62" width="40" height="40"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="40" id="HAL-design-132"/>
+                                                    <constraint firstAttribute="height" constant="40" id="HAL-design-133"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="8"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </imageView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-136">
+                                                <rect key="frame" x="78" y="78" width="246" height="8"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-134">
+                                                        <rect key="frame" x="0.0" y="0.0" width="246" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="13"/>
+                                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-135">
+                                                        <rect key="frame" x="0.0" y="8" width="246" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="11.5"/>
+                                                        <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                    </label>
+                                                    <label hidden="YES" opaque="NO" userInteractionEnabled="NO" tag="142" contentMode="scaleToFill" text="" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-stage-difficulty-label">
+                                                        <rect key="frame" x="0.0" y="8" width="246" height="0.0"/>
+                                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="11"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="E5o-HF-04V"/>
+                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <constraints>
+                            <constraint firstItem="HAL-design-139" firstAttribute="top" secondItem="HAL-design-138" secondAttribute="top" constant="8" id="HAL-design-140"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-139" secondAttribute="bottom" constant="8" id="HAL-design-141"/>
+                            <constraint firstItem="HAL-design-139" firstAttribute="leading" secondItem="HAL-design-138" secondAttribute="leading" constant="8" id="HAL-design-142"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-139" secondAttribute="trailing" constant="8" id="HAL-design-143"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="0.0"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-146" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-design-163">
+            <objects>
+                <viewController storyboardIdentifier="hallaEmbeddedMap" id="HAL-design-164" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" id="HAL-design-147">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view tag="151" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-148" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
+                            </view>
+                            <label opaque="NO" userInteractionEnabled="NO" tag="152" contentMode="scaleToFill" ambiguous="YES" text="한라산 · 등록 위치" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-149">
+                                <rect key="frame" x="8" y="160" width="72.666666666666671" height="12"/>
+                                <color key="backgroundColor" white="1" alpha="0.92000000000000004" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="10"/>
+                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </label>
+                            <button opaque="NO" tag="153" contentMode="scaleToFill" ambiguous="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-150">
+                                <rect key="frame" x="288" y="128" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="HAL-design-161"/>
+                                    <constraint firstAttribute="height" constant="44" id="HAL-design-162"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="◎" cornerStyle="capsule">
+                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseBackgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </buttonConfiguration>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="YdJ-Ue-Dz8"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="210" id="HAL-design-151"/>
+                            <constraint firstItem="HAL-design-148" firstAttribute="top" secondItem="HAL-design-147" secondAttribute="top" id="HAL-design-152"/>
+                            <constraint firstItem="HAL-design-148" firstAttribute="bottom" secondItem="HAL-design-147" secondAttribute="bottom" id="HAL-design-153"/>
+                            <constraint firstItem="HAL-design-148" firstAttribute="leading" secondItem="HAL-design-147" secondAttribute="leading" id="HAL-design-154"/>
+                            <constraint firstItem="HAL-design-148" firstAttribute="trailing" secondItem="HAL-design-147" secondAttribute="trailing" id="HAL-design-155"/>
+                            <constraint firstItem="HAL-design-149" firstAttribute="leading" secondItem="HAL-design-147" secondAttribute="leading" constant="8" id="HAL-design-156"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-149" secondAttribute="bottom" constant="8" id="HAL-design-157"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-design-150" secondAttribute="trailing" constant="8" id="HAL-design-158"/>
+                            <constraint firstAttribute="bottom" secondItem="HAL-design-150" secondAttribute="bottom" constant="8" id="HAL-design-159"/>
+                            <constraint firstItem="HAL-design-150" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="HAL-design-149" secondAttribute="trailing" constant="8" id="HAL-design-160"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="18"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="180"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-165" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3150" y="-791"/>
+        </scene>
+        <!--한라산 장소 상세-->
+        <scene sceneID="DIS-REC-scene">
+            <objects>
+                <viewController restorationIdentifier="hallaPlaceDetail" storyboardIdentifier="hallaPlaceDetail" title="한라산 장소 상세" id="HAL-DETAIL-DIS-REC-000" customClass="HallaPlaceDetailViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="HAL-DETAIL-DIS-REC-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-002">
+                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-003">
+                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-004" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="HAL-DETAIL-DIS-REC-005"/>
+                                                    <constraint firstAttribute="width" constant="30" id="HAL-DETAIL-DIS-REC-006"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-007">
+                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-008">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="HAL-DETAIL-DIS-REC-009"/>
+                                            <constraint firstAttribute="width" constant="44" id="HAL-DETAIL-DIS-REC-010"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-008" firstAttribute="centerY" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="centerY" id="HAL-DETAIL-DIS-REC-011"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-008" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="leading" constant="20" id="HAL-DETAIL-DIS-REC-012"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-003" firstAttribute="centerX" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="centerX" id="HAL-DETAIL-DIS-REC-013"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-003" firstAttribute="centerY" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="centerY" id="HAL-DETAIL-DIS-REC-014"/>
+                                    <constraint firstAttribute="height" constant="48" id="HAL-DETAIL-DIS-REC-015"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-016">
+                                <rect key="frame" x="0.0" y="113" width="393" height="705"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-017">
+                                        <rect key="frame" x="20" y="12" width="353" height="479.33333333333331"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-photo-group">
+                                                <rect key="frame" x="0.0" y="0.0" width="353" height="220.33333333333334"/>
+                                                <subviews>
+                                                    <imageView clipsSubviews="YES" contentMode="scaleAspectFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-photo">
+                                                        <rect key="frame" x="0.0" y="0.0" width="353" height="200"/>
+                                                        <constraints>
+                                                            <constraint firstAttribute="height" constant="200" id="HAL-DETAIL-DIS-REC-photo-height"/>
+                                                        </constraints>
+                                                        <userDefinedRuntimeAttributes>
+                                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                                <integer key="value" value="18"/>
+                                                            </userDefinedRuntimeAttribute>
+                                                        </userDefinedRuntimeAttributes>
+                                                    </imageView>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="장소 분위기를 담은 예시 이미지" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-photo-caption">
+                                                        <rect key="frame" x="0.0" y="206" width="353" height="14.333333333333343"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="12"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-title-group">
+                                                <rect key="frame" x="0.0" y="236.33333333333329" width="353" height="54.666666666666657"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="장소 이름" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-place-name">
+                                                        <rect key="frame" x="0.0" y="0.0" width="353" height="33.666666666666664"/>
+                                                        <accessibility key="accessibilityConfiguration">
+                                                            <accessibilityTraits key="traits" header="YES"/>
+                                                        </accessibility>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="권역 · 거리" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-location">
+                                                        <rect key="frame" x="0.0" y="37.666666666666686" width="353" height="17"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-recommendation">
+                                                <rect key="frame" x="0.0" y="307" width="353" height="76.333333333333314"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="왜 오늘 가면 좋을까?" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-why-title">
+                                                        <rect key="frame" x="16" y="15.999999999999998" width="321" height="19.333333333333329"/>
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="16"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="추천 이유" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-why-text">
+                                                        <rect key="frame" x="16" y="43.333333333333314" width="321" height="17"/>
+                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                        <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                    </label>
+                                                </subviews>
+                                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <integer key="value" value="18"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </stackView>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-details">
+                                                <rect key="frame" x="0.0" y="399.33333333333337" width="353" height="80"/>
+                                            </stackView>
+                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-map-links-container">
+                                                <rect key="frame" x="0.0" y="479.33333333333337" width="353" height="0.0"/>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="HAL-DETAIL-DIS-REC-017" secondAttribute="bottom" constant="32" id="HAL-DETAIL-DIS-REC-018"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-017" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-016" secondAttribute="leading" constant="20" id="HAL-DETAIL-DIS-REC-019"/>
+                                    <constraint firstAttribute="trailing" secondItem="HAL-DETAIL-DIS-REC-017" secondAttribute="trailing" constant="20" id="HAL-DETAIL-DIS-REC-020"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-017" firstAttribute="top" secondItem="HAL-DETAIL-DIS-REC-016" secondAttribute="top" constant="12" id="HAL-DETAIL-DIS-REC-021"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-017" firstAttribute="width" secondItem="HAL-DETAIL-DIS-REC-016" secondAttribute="width" constant="-40" id="HAL-DETAIL-DIS-REC-022"/>
+                                </constraints>
+                            </scrollView>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-actions" customClass="PlaceActionBar" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="20" y="735" width="353" height="48"/>
+                                <subviews>
+                                    <stackView contentMode="scaleToFill" distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-buttons">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="48"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="48" id="HAL-DETAIL-DIS-REC-actions-h"/>
+                                    <constraint firstAttribute="bottom" secondItem="HAL-DETAIL-DIS-REC-buttons" secondAttribute="bottom" id="HAL-DETAIL-DIS-REC-buttons-b"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-buttons" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-actions" secondAttribute="leading" id="HAL-DETAIL-DIS-REC-buttons-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="HAL-DETAIL-DIS-REC-buttons" secondAttribute="trailing" id="HAL-DETAIL-DIS-REC-buttons-r"/>
+                                    <constraint firstItem="HAL-DETAIL-DIS-REC-buttons" firstAttribute="top" secondItem="HAL-DETAIL-DIS-REC-actions" secondAttribute="top" id="HAL-DETAIL-DIS-REC-buttons-t"/>
+                                </constraints>
+                                <connections>
+                                    <outlet property="buttons" destination="HAL-DETAIL-DIS-REC-buttons" id="HAL-DETAIL-DIS-REC-out-buttons"/>
+                                </connections>
+                            </view>
+                            <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-toast">
+                                <rect key="frame" x="153" y="665" width="87.333333333333314" height="48"/>
+                                <buttonConfiguration key="configuration" style="filled" title="코스 보기" cornerStyle="capsule"/>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="HAL-DETAIL-DIS-REC-023"/>
+                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-002" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-001" secondAttribute="leading" id="HAL-DETAIL-DIS-REC-024"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="trailing" id="HAL-DETAIL-DIS-REC-025"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-002" firstAttribute="top" secondItem="HAL-DETAIL-DIS-REC-023" secondAttribute="top" constant="6" id="HAL-DETAIL-DIS-REC-026"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-actions" firstAttribute="top" secondItem="HAL-DETAIL-DIS-REC-016" secondAttribute="bottom" constant="10" id="HAL-DETAIL-DIS-REC-027"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-016" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-001" secondAttribute="leading" id="HAL-DETAIL-DIS-REC-028"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-DETAIL-DIS-REC-016" secondAttribute="trailing" id="HAL-DETAIL-DIS-REC-029"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-016" firstAttribute="top" secondItem="HAL-DETAIL-DIS-REC-002" secondAttribute="bottom" id="HAL-DETAIL-DIS-REC-030"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-023" firstAttribute="bottom" secondItem="HAL-DETAIL-DIS-REC-actions" secondAttribute="bottom" constant="10" id="HAL-DETAIL-DIS-REC-actions-b"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-actions" firstAttribute="leading" secondItem="HAL-DETAIL-DIS-REC-023" secondAttribute="leading" constant="20" id="HAL-DETAIL-DIS-REC-actions-l"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-023" firstAttribute="trailing" secondItem="HAL-DETAIL-DIS-REC-actions" secondAttribute="trailing" constant="20" id="HAL-DETAIL-DIS-REC-actions-r"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-023" firstAttribute="bottom" secondItem="HAL-DETAIL-DIS-REC-toast" secondAttribute="bottom" constant="80" id="HAL-DETAIL-DIS-REC-toast-b"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-toast" firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="HAL-DETAIL-DIS-REC-toast-h"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-toast" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="HAL-DETAIL-DIS-REC-023" secondAttribute="leading" constant="12" id="HAL-DETAIL-DIS-REC-toast-l"/>
+                            <constraint firstItem="HAL-DETAIL-DIS-REC-toast" firstAttribute="centerX" secondItem="HAL-DETAIL-DIS-REC-001" secondAttribute="centerX" id="HAL-DETAIL-DIS-REC-toast-x"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="HAL-DETAIL-DIS-REC-031"/>
+                    <connections>
+                        <outlet property="actions" destination="HAL-DETAIL-DIS-REC-actions" id="HAL-DETAIL-DIS-REC-out-actions"/>
+                        <outlet property="backButton" destination="HAL-DETAIL-DIS-REC-008" id="HAL-DETAIL-DIS-REC-032"/>
+                        <outlet property="content" destination="HAL-DETAIL-DIS-REC-017" id="HAL-DETAIL-DIS-REC-033"/>
+                        <outlet property="hallaMapLinksContainer" destination="HAL-DETAIL-DIS-REC-map-links-container" id="HAL-DETAIL-DIS-REC-halla-map-links-outlet"/>
+                        <outlet property="locationLabel" destination="HAL-DETAIL-DIS-REC-location" id="HAL-DETAIL-DIS-REC-out-location"/>
+                        <outlet property="photo" destination="HAL-DETAIL-DIS-REC-photo" id="HAL-DETAIL-DIS-REC-out-photo"/>
+                        <outlet property="photoCaption" destination="HAL-DETAIL-DIS-REC-photo-caption" id="HAL-DETAIL-DIS-REC-out-photo-caption"/>
+                        <outlet property="placeName" destination="HAL-DETAIL-DIS-REC-place-name" id="HAL-DETAIL-DIS-REC-out-place-name"/>
+                        <outlet property="reasonText" destination="HAL-DETAIL-DIS-REC-why-text" id="HAL-DETAIL-DIS-REC-out-text"/>
+                        <outlet property="reasonTitle" destination="HAL-DETAIL-DIS-REC-why-title" id="HAL-DETAIL-DIS-REC-out-title"/>
+                        <outlet property="recommendation" destination="HAL-DETAIL-DIS-REC-recommendation" id="HAL-DETAIL-DIS-REC-out-recommendation"/>
+                        <outlet property="scrollView" destination="HAL-DETAIL-DIS-REC-016" id="HAL-DETAIL-DIS-REC-034"/>
+                        <outlet property="visitDetails" destination="HAL-DETAIL-DIS-REC-visit-details" id="HAL-DETAIL-DIS-REC-out-visit-details"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-DETAIL-DIS-REC-035" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2300" y="1500"/>
+        </scene>
+        <!--내 취향의 로컬 발견-->
+        <scene sceneID="DIS-VC-003-scene">
+            <objects>
+                <viewController restorationIdentifier="hallaLocalPlaces" storyboardIdentifier="hallaLocalPlaces" title="내 취향의 로컬 발견" id="HAL-PLACES-DIS-VC-003" customClass="HallaLocalPlacesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="HAL-PLACES-DIS-VC-003-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-header">
+                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand">
+                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="HAL-PLACES-DIS-VC-003-bm-h"/>
+                                                    <constraint firstAttribute="width" constant="30" id="HAL-PLACES-DIS-VC-003-bm-w"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand-label">
+                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-back">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="HAL-PLACES-DIS-VC-003-back-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="HAL-PLACES-DIS-VC-003-back-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-back" firstAttribute="centerY" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerY" id="HAL-PLACES-DIS-VC-003-hd-bc"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-back" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="leading" constant="20" id="HAL-PLACES-DIS-VC-003-hd-bl"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-brand" firstAttribute="centerX" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerX" id="HAL-PLACES-DIS-VC-003-hd-bx"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-brand" firstAttribute="centerY" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerY" id="HAL-PLACES-DIS-VC-003-hd-by"/>
+                                    <constraint firstAttribute="height" constant="48" id="HAL-PLACES-DIS-VC-003-hd-h"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-scroll">
+                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="40"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="HAL-PLACES-DIS-VC-003-content" secondAttribute="bottom" constant="32" id="HAL-PLACES-DIS-VC-003-c-b"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="leading" constant="20" id="HAL-PLACES-DIS-VC-003-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-content" secondAttribute="trailing" constant="20" id="HAL-PLACES-DIS-VC-003-c-r"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="top" constant="12" id="HAL-PLACES-DIS-VC-003-c-t"/>
+                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="width" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="width" constant="-40" id="HAL-PLACES-DIS-VC-003-c-w"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="HAL-PLACES-DIS-VC-003-safe"/>
+                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="HAL-PLACES-DIS-VC-003-header" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-view" secondAttribute="leading" id="HAL-PLACES-DIS-VC-003-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="trailing" id="HAL-PLACES-DIS-VC-003-r-hr"/>
+                            <constraint firstItem="HAL-PLACES-DIS-VC-003-header" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-safe" secondAttribute="top" constant="6" id="HAL-PLACES-DIS-VC-003-r-ht"/>
+                            <constraint firstItem="HAL-PLACES-DIS-VC-003-safe" firstAttribute="bottom" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="bottom" id="HAL-PLACES-DIS-VC-003-r-sb"/>
+                            <constraint firstItem="HAL-PLACES-DIS-VC-003-scroll" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-view" secondAttribute="leading" id="HAL-PLACES-DIS-VC-003-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="trailing" id="HAL-PLACES-DIS-VC-003-r-sr"/>
+                            <constraint firstItem="HAL-PLACES-DIS-VC-003-scroll" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="bottom" id="HAL-PLACES-DIS-VC-003-r-st"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="HAL-PLACES-DIS-VC-003-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="HAL-PLACES-DIS-VC-003-back" id="HAL-PLACES-DIS-VC-003-o-backButton"/>
+                        <outlet property="content" destination="HAL-PLACES-DIS-VC-003-content" id="HAL-PLACES-DIS-VC-003-o-content"/>
+                        <outlet property="scrollView" destination="HAL-PLACES-DIS-VC-003-scroll" id="HAL-PLACES-DIS-VC-003-o-scrollView"/>
+                        <segue destination="HAL-DETAIL-DIS-REC-000" kind="presentation" identifier="HAL-LOCAL-place-detail" modalPresentationStyle="formSheet" id="HAL-LOCAL-place-detail-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-PLACES-DIS-VC-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="611" y="-351"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="DIS-HALLA-MAPS-scene">
+            <objects>
+                <viewController storyboardIdentifier="hallaPlaceMapLinks" id="DIS-HALLA-MAPS-controller" sceneMemberID="viewController">
+                    <stackView key="view" hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-map-links" customClass="HallaPlaceMapLinksView" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="353" height="114"/>
+                        <subviews>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-kakao">
+                                <rect key="frame" x="0.0" y="0.0" width="353" height="52"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-kakao-height"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="카카오맵 길찾기" cornerStyle="large"/>
+                                <connections>
+                                    <action selector="openKakao:" destination="DIS-REC-halla-map-links" eventType="touchUpInside" id="DIS-REC-halla-kakao-action"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-naver">
+                                <rect key="frame" x="0.0" y="62" width="353" height="52"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-naver-height"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="plain" title="네이버지도 열기" cornerStyle="large"/>
+                                <connections>
+                                    <action selector="openNaver:" destination="DIS-REC-halla-map-links" eventType="touchUpInside" id="DIS-REC-halla-naver-action"/>
+                                </connections>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="mDl-Ba-OqC"/>
+                        <connections>
+                            <outlet property="kakaoButton" destination="DIS-REC-halla-kakao" id="DIS-REC-halla-kakao-outlet"/>
+                            <outlet property="naverButton" destination="DIS-REC-halla-naver" id="DIS-REC-halla-naver-outlet"/>
+                        </connections>
+                    </stackView>
+                    <size key="freeformSize" width="353" height="114"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="DIS-HALLA-MAPS-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3315" y="-221"/>
+        </scene>
+        <!--View Controller-->
+        <scene sceneID="HAL-entry-details-scene">
+            <objects>
+                <viewController storyboardIdentifier="hallaEntryDetails" id="HAL-entry-details-vc" sceneMemberID="viewController">
+                    <view key="view" opaque="NO" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-entry-details-root" customClass="HallaDesignCard" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="80"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-stack">
+                                <rect key="frame" x="14" y="12" width="312" height="56"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-header">
+                                        <rect key="frame" x="0.0" y="0.0" width="312" height="56"/>
+                                        <subviews>
+                                            <stackView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="249" axis="vertical" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-titles">
+                                                <rect key="frame" x="0.0" y="10" width="246.33333333333334" height="36.333333333333336"/>
+                                                <subviews>
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="탐방 시간 안내" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-title">
+                                                        <rect key="frame" x="0.0" y="0.0" width="246.33333333333334" height="17"/>
+                                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
+                                                    </label>
+                                                    <label opaque="NO" userInteractionEnabled="NO" tag="111" contentMode="left" text="예상 마감 여유" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-summary">
+                                                        <rect key="frame" x="0.0" y="22" width="246.33333333333334" height="14.333333333333336"/>
+                                                        <fontDescription key="fontDescription" type="system" weight="medium" pointSize="12"/>
+                                                    </label>
+                                                </subviews>
+                                            </stackView>
+                                            <button opaque="NO" tag="131" contentMode="scaleToFill" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-button">
+                                                <rect key="frame" x="258.33333333333331" y="6" width="53.666666666666686" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-entry-details-button-height"/>
+                                                </constraints>
+                                                <buttonConfiguration key="configuration" style="plain" title="상세" cornerStyle="capsule"/>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                    <stackView hidden="YES" opaque="NO" tag="130" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-entry-details-content">
+                                        <rect key="frame" x="0.0" y="0.0" width="312" height="0.0"/>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="rbJ-wv-Ep5"/>
+                        <constraints>
+                            <constraint firstAttribute="bottom" secondItem="HAL-entry-details-stack" secondAttribute="bottom" constant="12" id="HAL-entry-details-bottom"/>
+                            <constraint firstItem="HAL-entry-details-stack" firstAttribute="leading" secondItem="HAL-entry-details-root" secondAttribute="leading" constant="14" id="HAL-entry-details-leading"/>
+                            <constraint firstItem="HAL-entry-details-stack" firstAttribute="top" secondItem="HAL-entry-details-root" secondAttribute="top" constant="12" id="HAL-entry-details-top"/>
+                            <constraint firstAttribute="trailing" secondItem="HAL-entry-details-stack" secondAttribute="trailing" constant="14" id="HAL-entry-details-trailing"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="16"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="80"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-entry-details-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3316" y="-80"/>
+        </scene>
     </scenes>
+    <inferredMetricsTieBreakers>
+        <segue reference="HAL-VC-001-button-2-segue"/>
+    </inferredMetricsTieBreakers>
     <resources>
         <image name="ArtFalls" width="1000" height="666"/>
         <image name="ArtTerrain" width="1100" height="1100"/>
         <image name="arrow.right" width="128" height="128"/>
+        <image name="arrow.right" catalog="system" width="128" height="99"/>
         <image name="chevron.left" width="128" height="128"/>
+        <image name="chevron.up" catalog="system" width="128" height="75"/>
         <image name="heart" width="128" height="128"/>
+        <image name="heart" catalog="system" width="128" height="111"/>
         <image name="scope" width="128" height="128"/>
-        <image name="chevron.up" width="128" height="76"/>
     </resources>
 </document>

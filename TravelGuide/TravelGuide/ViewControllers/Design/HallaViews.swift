@@ -32,30 +32,33 @@ enum HallaUI {
     /// 선택한 출발 시각을 카탈로그의 계절별 통제 시각과 비교한다.
     static func entryBanners(_ planner: HallaPlanner, course: HallaCourse) -> UIView {
         let entry = planner.entry(for: course)
-        let season = course.season(on: planner.date)
-        let cutoff = course.checkpointName == nil ? "입산 마감" : "\(entry.gateName) 통과 마감"
         var lines: [(String, Tone)] = []
-        if entry.early {
-            lines.append(("입산 시작 전 · \(course.access.opensAt)부터 입산", .closed))
-        } else if entry.afterCutoff {
-            lines.append(("선택한 출발 시각으로는 \(cutoff) \(entry.gate) 이후 도착", .closed))
-        } else if let left = entry.left, left <= 60 {
-            lines.append(("\(cutoff) \(entry.gate) · 예상 시간 기준 \(HallaPlanner.duration(left)) 여유", .tight))
-        } else {
-            lines.append(("\(season.name) · 입산 시작 \(course.access.opensAt) · \(cutoff) \(entry.gate)", .ok))
+        if entry.early { lines.append(("입산 시작 전 · \(course.access.opensAt)부터 입산", .closed)) }
+        for check in entry.checks {
+            let timing = check.usesUpperBound ? "전체 편도 시간 기준" : "예상 \(HallaPlanner.clock(check.arrival))"
+            let slack = check.remaining > 0 ? " · \(HallaPlanner.duration(check.remaining)) 여유" : " · 마감 내 통과 불가"
+            let tone: Tone = check.remaining <= 0 ? .closed : (check.remaining <= 60 ? .tight : .ok)
+            lines.append(("\(check.name) 마감 \(check.cutoff) · \(timing)\(slack)", tone))
         }
-        if let cutoff = course.access.southWallCutoff {
-            lines.append(("\(cutoff.name) 통과 마감 \(course.descentTime(cutoff, in: season))", .ok))
-        }
-        for point in course.access.descentPoints {
-            let time = course.descentTime(point, in: season)
-            if entry.lateDescent, point.name == course.descent?.name, let estimate = entry.descentEstimate {
-                lines.append(("\(point.name) 예상 도착 \(estimate) · 하산 시작 마감 \(time)", .tight))
-            } else {
-                lines.append(("\(point.name) 하산 시작 마감 \(time)", .ok))
-            }
-        }
+        lines.append(contentsOf: entry.missingChecks.map { ("\($0) 확인 필요 · 추천 제외", .tight) })
         return JejuUI.stack(.vertical, spacing: 6, lines.map { banner($0.0, tone: $0.1) })
+    }
+
+    /// 코스 목록에는 모든 검증 조건 중 가장 중요한 결과만 표시한다.
+    static func compactEntryBanner(_ planner: HallaPlanner, course: HallaCourse) -> UIView {
+        let summary = entrySummary(planner, course: course)
+        return banner(summary.text, tone: summary.tone)
+    }
+
+    static func entrySummary(_ planner: HallaPlanner, course: HallaCourse) -> (text: String, tone: Tone) {
+        let entry = planner.entry(for: course)
+        if entry.early { return ("입산 시작 전 · \(course.access.opensAt)부터 입산", .closed) }
+        if let failed = entry.checks.first(where: { $0.remaining <= 0 }) {
+            return ("\(failed.name) 마감 \(failed.cutoff) 내 통과 불가", .closed)
+        }
+        if let missing = entry.missingChecks.first { return ("\(missing) 확인 필요", .tight) }
+        let slack = entry.minimumSlack ?? 0
+        return ("예상 마감 여유 최소 \(HallaPlanner.duration(slack))", slack <= 60 ? .tight : .ok)
     }
 
     /// 코스의 표시용 태그(코스 종류, 편도 거리, 왕복 시간, 예약 여부).
@@ -78,15 +81,29 @@ enum HallaUI {
     }
 
     static func sectionDifficulty(for course: HallaCourse, palette: FlowPalette) -> UIView? {
-        let names = ["A": "어려움", "B": "보통", "C": "쉬움"]
-        let rows = course.difficultySections.compactMap { section -> UIView? in
-            guard let name = names[section.difficulty] else { return nil }
-            return JejuUI.label("\(section.from) → \(section.to) · \(section.difficulty) \(name)",
-                                size: 13, color: palette.ink, lines: 0)
-        }
-        guard !rows.isEmpty else { return nil }
         let title = JejuUI.label("공식 구간 난이도", size: 15, weight: .heavy, color: palette.ink)
-        return JejuUI.stack(.vertical, spacing: 5, [title] + rows)
+        var rows: [UIView] = [title]
+        if course.difficultySections.isEmpty {
+            rows.append(JejuUI.label("구간별 공식 난이도는 확인이 필요해요. 아래 공식 탐방로 안내를 참고해 주세요.",
+                                    size: 13, color: palette.muted, lines: 0))
+        } else {
+            rows.append(contentsOf: course.difficultySections.map { section in
+                JejuUI.label("\(section.from) → \(section.to) · \(section.difficultyLabel ?? "난이도 확인 필요")",
+                             size: 13, color: palette.ink, lines: 0)
+            })
+        }
+        if let source = course.difficultySourceURL {
+            var config = UIButton.Configuration.plain()
+            config.title = "공식 탐방로 안내 보기"
+            config.baseForegroundColor = palette.accent
+            config.contentInsets = .init(top: 10, leading: 0, bottom: 10, trailing: 0)
+            let link = UIButton(configuration: config)
+            link.contentHorizontalAlignment = .leading
+            link.accessibilityTraits.insert(.link)
+            link.addAction(UIAction { _ in UIApplication.shared.open(source) }, for: .touchUpInside)
+            rows.append(link)
+        }
+        return JejuUI.stack(.vertical, spacing: 5, rows)
     }
 }
 
@@ -103,13 +120,15 @@ final class HallaCoursePreviewViewController: UIViewController {
     private let planner: HallaPlanner
     private let palette: FlowPalette
     private let isChosen: Bool
+    private let isSelectable: Bool
     private let onChoose: () -> Void
 
-    init(course: HallaCourse, planner: HallaPlanner, palette: FlowPalette, isChosen: Bool, onChoose: @escaping () -> Void) {
+    init(course: HallaCourse, planner: HallaPlanner, palette: FlowPalette, isChosen: Bool, isSelectable: Bool = true, onChoose: @escaping () -> Void) {
         self.course = course
         self.planner = planner
         self.palette = palette
         self.isChosen = isChosen
+        self.isSelectable = isSelectable
         self.onChoose = onChoose
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .pageSheet
@@ -137,13 +156,15 @@ final class HallaCoursePreviewViewController: UIViewController {
         config.baseForegroundColor = palette.ctaText
         config.cornerStyle = .large
         config.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 18, bottom: 14, trailing: 18)
-        var text = AttributedString(isChosen ? "선택된 코스" : "이 코스로 선택")
+        var text = AttributedString(isChosen ? "선택된 코스" : (isSelectable ? "이 코스로 선택" : "출발 시각·시간 정보 확인 필요"))
         text.font = .systemFont(ofSize: 17, weight: .heavy)
         config.attributedTitle = text
         let choose = UIButton(configuration: config)
-        choose.isEnabled = !isChosen
+        choose.isEnabled = !isChosen && isSelectable
         choose.addAction(UIAction { [weak self] _ in
-            self?.dismiss(animated: true) { self?.onChoose() }
+            guard let self else { return }
+            let onChoose = self.onChoose
+            self.dismiss(animated: true, completion: onChoose)
         }, for: .touchUpInside)
 
         var rows: [UIView] = [title, map, credit, summary, HallaUI.tags(for: course), HallaUI.entryBanners(planner, course: course)]

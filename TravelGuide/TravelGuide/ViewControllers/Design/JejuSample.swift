@@ -211,10 +211,24 @@ enum JejuSample {
         return ids
     }
 
-    static let transports: [(name: String, factor: Double)] = [("자동차", 1), ("버스", 1.7), ("도보", 3.4), ("자전거", 2.2)]
+    static let transports = ["자동차", "버스", "도보", "자전거"]
+    static let cyclingSpeedKmh = 15
 
-    static func factor(_ transport: String) -> Double {
-        transports.first { $0.name == transport }?.factor ?? 1
+    /// ODsay는 출발지와 도착지 사이가 700m 이내면 경로 대신 -98을 반환한다.
+    static func walksInsteadOfBus(_ transport: String, meters: Double) -> Bool {
+        transport == "버스" && meters > 0 && meters <= 700
+    }
+
+    static func estimatedMinutes(meters: Double, transport: String) -> Int {
+        let minutes: Double
+        switch transport {
+        case "자전거": minutes = meters * 60 / (Double(cyclingSpeedKmh) * 1000)
+        case "버스" where walksInsteadOfBus(transport, meters: meters): minutes = meters * 60 / 4500
+        case "버스": minutes = meters / 500 * 1.7
+        case "도보": minutes = meters / 500 * 3.4
+        default: minutes = meters / 500
+        }
+        return Int(ceil(minutes))
     }
 
     static func clockText(_ minutes: Int) -> String {
@@ -263,7 +277,7 @@ enum JejuSample {
         let originLocation = origin?.location
         let stops = PlaceCatalog.shared.resolve(ids).enumerated().map { index, place in
             let meters = previous?.distance(to: place) ?? originLocation.map { place.distance(from: $0) } ?? 0
-            let travel = legMinutes[index] ?? Int(ceil(meters / 500 * factor(transport)))
+            let travel = legMinutes[index] ?? estimatedMinutes(meters: meters, transport: transport)
             let stay = place.courseVisitMinutes ?? 55
             let stop = Stop(place: place, travel: travel, stay: stay, arrive: clock + travel)
             previous = place

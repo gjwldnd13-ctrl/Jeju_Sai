@@ -4,7 +4,7 @@ import Foundation
 /// 번들의 장소 원본은 복제하지 않고, 사용자가 고른 순서와 장소 ID만 기기에 저장한다.
 final class JourneyStore {
     static let shared = JourneyStore()
-    enum Kind: String { case favorite, itinerary, course }
+    enum Kind: String { case favorite, itinerary, course, rainyLiked, rainyDisliked }
 
     private let container = NSPersistentContainer(name: "Journey")
     private var context: NSManagedObjectContext { container.viewContext }
@@ -41,6 +41,30 @@ final class JourneyStore {
     func ids(_ kind: Kind) -> [String] {
         items[kind, default: []].compactMap { $0.value(forKey: "itemID") as? String }
             .filter { PlaceCatalog.shared.byID[$0] != nil }
+    }
+
+    private func rainyVoteItem(_ kind: Kind, id: String) -> NSManagedObject? {
+        items[kind]?.first { $0.value(forKey: "itemID") as? String == id }
+    }
+
+    func rainyVote(for id: String) -> Bool? {
+        if rainyVoteItem(.rainyLiked, id: id) != nil { return true }
+        if rainyVoteItem(.rainyDisliked, id: id) != nil { return false }
+        return nil
+    }
+
+    func recordRainyVote(_ liked: Bool, for id: String) {
+        guard errorMessage == nil, rainyVote(for: id) != liked else { return }
+        let kind: Kind = liked ? .rainyLiked : .rainyDisliked
+        let previous: Kind = liked ? .rainyDisliked : .rainyLiked
+        let oldItem = rainyVoteItem(previous, id: id)
+        do {
+            if let oldItem { context.delete(oldItem) }
+            let item = try insert(kind, id: id)
+            try context.save()
+            if let oldItem { items[previous]?.removeAll { $0 === oldItem } }
+            items[kind, default: []].append(item)
+        } catch { handle(error) }
     }
 
     private func isAvailable(_ course: SavedCourse) -> Bool {

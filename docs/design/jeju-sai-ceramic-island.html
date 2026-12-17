@@ -1212,6 +1212,11 @@ body[data-atlas-theme="dark"] .av-page{--av-moss:#8b9dff;--av-sea:#1f2c3a;--av-l
 .av-card dd{margin:0;font-weight:600}
 .av-link{display:inline-block;margin-top:10px;font-size:13px;font-weight:700;color:var(--av-moss)}
 .av-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.av-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.av-actions .av-go{padding:0 8px;text-align:center;background:#2b60d8}
+.av-actions .av-go.line{border:1px solid var(--av-ink);background:transparent;color:var(--av-ink)}
+.av-feedback h2{margin:0 0 8px;font-size:16px}
+.av-feedback .av-seg button[aria-pressed="true"]{background:#2b60d8}
 .av-note{margin:0;text-align:center;font-size:12px;color:var(--av-sub)}
 .dc-empty{padding:30px 18px;border:1px dashed var(--journey-line);border-radius:18px;text-align:center;font-size:13px;line-height:1.6;color:var(--journey-muted)}
 .dc-micro{margin:17px 0 0;font-size:10.5px;color:var(--journey-muted)}
@@ -1342,6 +1347,9 @@ const I18N_ROWS = [
 ["※ 공식 장소 정보를 바탕으로 한 예시 추천입니다. 출발 전 운영 여부를 확인해 주세요.","※ Sample recommendations based on official place info. Please check opening status before you go.","※ 公式の場所情報に基づくサンプル推薦です。出発前に営業状況をご確認ください。"],
 ["· 날씨 기반 예시 장소","· Weather-based sample places","· 天気に基づくサンプル場所"],["· 취향·상황 기반 예시 장소","· Taste & context-based sample places","· 好みと状況に基づくサンプル場所"],
 ["왜 오늘 가면 좋을까?","Why go today?","なぜ今日行くとよい?"],
+["다녀와 보니 어땠어요?","How was it?","行ってみてどうでしたか?"],["다녀온 뒤 한 번 눌러 주세요.","Tap once after your visit.","行った後に一度押してください。"],["이 브라우저에 평가를 기록했어요.","Your rating is saved in this browser.","評価をこのブラウザに記録しました。"],
+["좋았어요","It was great","良かった"],["별로였어요","Not great","いまいち"],["물이 없었어요","There was no water","水がありませんでした"],
+["카카오맵 길찾기","Directions in KakaoMap","カカオマップで道案内"],["네이버지도 열기","Open NAVER Map","NAVERマップを開く"],
 ["공식 장소 정보","Official place info","公式の場所情報"],["엉또폭포 CCTV 보기","View Eongttto Falls CCTV","オントポクポ CCTVを見る"],
 ["권역 예보만으로 폭포 물줄기를 확인할 수 없어요.","The regional forecast alone can't tell if the falls are flowing.","地域予報だけでは滝の水量は確認できません。"],
 ["주소","Address","住所"],["카테고리","Category","カテゴリー"],["운영시간","Hours","営業時間"],["걷기","Walking","徒歩"],["요금","Fee","料金"],["주차","Parking","駐車"],["준비물","What to bring","持ち物"],["운영","Open","営業"],["운영 시간","Opening hours","営業時間"],
@@ -3060,6 +3068,8 @@ rainSpots.forEach(spot=>{
   places["rs-"+spot.id]={name:spot.name,point:[clamp((spot.lng-126.15)/.85*100,8,92),clamp((33.56-spot.lat)/.36*100,12,88)],minutes:Math.max(8,Math.round(km*.9)),photo:spot.kind==="rest"?"gallery":"falls",time:`체류 ${spot.stay}분`,stay:spot.stay};
 });
 let rainSpotId = 0;
+const rainVotesKey = "jejuopseo-rain-votes";
+let rainVotes = read(rainVotesKey, {});
 const avoidRegions = {
   jeju:{name:"제주시",x:48,y:34,outline:"20% 34%, 25% 24%, 38% 12%, 47% 7%, 59% 4%, 91% 4%, 89% 8%, 84% 19%, 72% 24%, 69% 31%, 66% 39%, 61% 43%, 56% 39%, 51% 38%, 47% 42%, 43% 46%, 37% 50%, 33% 52%, 32% 47%, 29% 42%, 26% 39%, 24% 33%, 20% 34%"},
   seogwipo:{name:"서귀포",x:52,y:69,outline:"5% 85%, 10% 79%, 14% 75%, 23% 74%, 28% 71%, 32% 64%, 36% 60%, 42% 63%, 48% 59%, 54% 60%, 60% 61%, 65% 59%, 70% 57%, 74% 59%, 78% 63%, 84% 67%, 80% 72%, 74% 76%, 65% 83%, 58% 84%, 49% 87%, 42% 91%, 32% 94%, 20% 96%, 10% 98%, 4% 96%, 5% 85%"},
@@ -3193,6 +3203,9 @@ function toggleRainCourse(id) {
 function renderRainPlace() {
   const spot=rainSpots[rainSpotId] ?? rainSpots[0];
   const [open,close,last]=spot.hours;
+  const query=encodeURIComponent(spot.name);
+  const vote=rainVotes[spot.id];
+  const feedback=["좋았어요",spot.id===0?"물이 없었어요":"별로였어요"];
   return `<section class="journey-page av-page">
     ${topBar()}
     <img class="av-photo" src="${rainPicture(spot)}" alt="장소 분위기를 표현한 이미지">
@@ -3205,6 +3218,15 @@ function renderRainPlace() {
       <dt>걷기</dt><dd>${spot.walk||"현장 확인"}</dd><dt>요금</dt><dd>${spot.fee}</dd>
       <dt>주차</dt><dd>${spot.park||"공식 안내 확인"}</dd><dt>준비물</dt><dd>${spot.note||"공식 안내 확인"}</dd></dl>
       <a class="av-link" href="${spot.source}" target="_blank" rel="noopener">공식 장소 정보</a></article>
+    <div class="av-actions">
+      <a class="av-go" href="https://map.kakao.com/link/to/${query},${spot.lat},${spot.lng}" target="_blank" rel="noopener">카카오맵 길찾기</a>
+      <a class="av-go line" href="https://map.naver.com/p/search/${query}" target="_blank" rel="noopener">네이버지도 열기</a>
+    </div>
+    <article class="av-card av-feedback" aria-labelledby="av-feedback-heading">
+      <h2 id="av-feedback-heading">다녀와 보니 어땠어요?</h2>
+      <p class="av-sub">${vote?"이 브라우저에 평가를 기록했어요.":"다녀온 뒤 한 번 눌러 주세요."}</p>
+      <div class="av-seg" role="group" aria-labelledby="av-feedback-heading">${feedback.map(label=>`<button type="button" data-action="rain-vote" data-key="${label}" aria-pressed="${vote===label}">${label}</button>`).join("")}</div>
+    </article>
   </section>`;
 }
 
@@ -4156,6 +4178,12 @@ app.addEventListener("click",event=>{
   }
   if(action==="rain-add"){toggleRainCourse(Number(button.dataset.key));return;}
   if(action==="rain-spot"){rainSpotId=Number(button.dataset.key);location.hash="place";return;}
+  if(action==="rain-vote"){
+    rainVotes={...rainVotes,[rainSpotId]:button.dataset.key};
+    persist(rainVotesKey,rainVotes);
+    render({key:"key",value:button.dataset.key});
+    return;
+  }
   if(action==="dc-filter"){discoverFilter=button.dataset.key;render({key:"key",value:button.dataset.key});return;}
   if(action==="dc-fav"){toggleDiscoverFavorite(button.dataset.id);return;}
   if(action==="dc-why"){openDiscoverDialog(button.dataset.id);return;}

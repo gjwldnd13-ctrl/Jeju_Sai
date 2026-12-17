@@ -14,6 +14,14 @@ final class RainyDetailViewController: PageViewController {
     @IBOutlet private weak var locationLabel: UILabel!
     @IBOutlet private weak var recommendation: UIStackView!
     @IBOutlet private weak var visitDetails: UIStackView!
+    @IBOutlet private weak var kakaoButton: UIButton!
+    @IBOutlet private weak var naverButton: UIButton!
+    @IBOutlet private weak var feedbackCard: UIStackView!
+    @IBOutlet private weak var feedbackTitle: UILabel!
+    @IBOutlet private weak var feedbackMessage: UILabel!
+    @IBOutlet private weak var voteOptions: UIStackView!
+    @IBOutlet private weak var positiveVote: UIButton!
+    @IBOutlet private weak var negativeVote: UIButton!
     weak var sourceCourse: WeatherCourseViewController?
     private lazy var actions = PlaceActionBar(in: self, scroll: scrollView)
 
@@ -48,22 +56,76 @@ final class RainyDetailViewController: PageViewController {
         }
         replaceContent(in: recommendation, with: [detailCard(JejuUI.stack(.vertical, spacing: 8, reason))])
         replaceContent(in: visitDetails, with: [rainyVisitCard(for: place)])
+        updateDirections()
+        updateFeedback(for: place)
 
-        let route = sourceCourse ?? weatherCourse
-        let added = route?.ids.contains(place.id) ?? Itinerary.contains(place.id)
-        actions.update(id: place.id, added: added, canToggle: !(added && route?.ids.count == 1), course: { [weak self, weak route] in
-            guard let self else { return }
-            if let route {
-                route.togglePlace(place.id)
-                if self.sourceCourse != nil { self.goBack(); return }
-            } else {
-                Itinerary.toggle(place.id)
-            }
-            self.reload()
-            if !added && (route?.ids.contains(place.id) ?? Itinerary.contains(place.id)) {
-                self.go("WEA-VC-004-button-1-segue")
-            }
+        guard let route = sourceCourse else { return }
+        let added = route.ids.contains(place.id)
+        actions.update(id: place.id, added: added, canToggle: !(added && route.ids.count == 1), course: { [weak self, weak route] in
+            guard let self, let route else { return }
+            route.togglePlace(place.id)
+            self.goBack()
         }, favoriteChanged: { [weak self] in self?.reload() })
+    }
+
+    private func updateDirections() {
+        var kakao = JejuUI.actionStyle("카카오맵 길찾기", primary: true, size: 16)
+        kakao.baseBackgroundColor = PagePalette.cream.accent
+        kakaoButton.configuration = kakao
+        kakaoButton.accessibilityTraits.insert(.link)
+
+        var naver = JejuUI.actionStyle("네이버지도 열기", primary: false, size: 16)
+        naver.baseBackgroundColor = .clear
+        naver.baseForegroundColor = pagePalette.ink
+        naver.background.strokeColor = pagePalette.ink
+        naver.background.strokeWidth = 1.5
+        naverButton.configuration = naver
+        naverButton.accessibilityTraits.insert(.link)
+    }
+
+    @IBAction private func openKakaoMap(_ sender: UIButton) {
+        guard let place, let name = encodedMapName(for: place),
+              let url = URL(string: "https://map.kakao.com/link/to/\(name),\(place.latitude),\(place.longitude)") else { return }
+        UIApplication.shared.open(url)
+    }
+
+    @IBAction private func openNaverMap(_ sender: UIButton) {
+        guard let place, let name = encodedMapName(for: place),
+              let url = URL(string: "https://map.naver.com/p/search/\(name)") else { return }
+        UIApplication.shared.open(url)
+    }
+
+    private func encodedMapName(for place: Place) -> String? {
+        place.name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~")))
+    }
+
+    @IBAction private func recordVote(_ sender: UIButton) {
+        guard let place else { return }
+        JourneyStore.shared.recordRainyVote(sender === positiveVote, for: place.id)
+        updateFeedback(for: place)
+    }
+
+    private func updateFeedback(for place: Place) {
+        let store = JourneyStore.shared
+        let vote = store.rainyVote(for: place.id)
+        feedbackCard.backgroundColor = cardFill
+        feedbackCard.layer.cornerRadius = 16
+        feedbackTitle.textColor = pagePalette.ink
+        feedbackMessage.textColor = pagePalette.muted
+        feedbackMessage.text = store.errorMessage ?? (vote == nil ? "다녀온 뒤 한 번 눌러 주세요." : "이 기기에 평가를 기록했어요.")
+        voteOptions.backgroundColor = UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49))
+        voteOptions.layer.cornerRadius = 14
+        styleVote(positiveVote, title: "좋았어요", selected: vote == true)
+        styleVote(negativeVote, title: "별로였어요", selected: vote == false)
+    }
+
+    private func styleVote(_ button: UIButton, title: String, selected: Bool) {
+        var config = JejuUI.actionStyle(title, primary: selected)
+        config.baseBackgroundColor = selected ? PagePalette.cream.accent : .clear
+        config.background.strokeWidth = 0
+        button.configuration = config
+        button.isSelected = selected
+        button.accessibilityTraits = selected ? [.button, .selected] : .button
     }
 
     private func recommendationText(for place: Place) -> String {

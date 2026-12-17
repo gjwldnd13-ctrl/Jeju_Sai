@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25509" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25507"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--저장한 코스-->
+        <scene sceneID="SAV-VC-001-scene">
+            <objects>
+                <viewController restorationIdentifier="saved" storyboardIdentifier="saved" title="저장한 코스" id="SAV-VC-001" customClass="SavedViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="SAV-VC-001-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-header">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="48"/>
+                                <subviews>
+                                    <stackView isAccessibilityElement="YES" opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-brand">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" constant="30" id="SAV-VC-001-bm-h"/>
+                                                    <constraint firstAttribute="width" constant="30" id="SAV-VC-001-bm-w"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-brand-label">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-back">
+                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
+                                        <color key="backgroundColor" red="1" green="0.99219999999999997" blue="0.96079999999999999" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="SAV-VC-001-back-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="SAV-VC-001-back-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain">
+                                            <color key="baseForegroundColor" red="0.090200000000000002" green="0.1961" blue="0.23139999999999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        </buttonConfiguration>
+                                        <userDefinedRuntimeAttributes>
+                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                <integer key="value" value="22"/>
+                                            </userDefinedRuntimeAttribute>
+                                        </userDefinedRuntimeAttributes>
+                                    </button>
+                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="saved-sort">
+                                        <rect key="frame" x="329" y="2" width="44" height="44"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="44" id="sort-h"/>
+                                            <constraint firstAttribute="width" constant="44" id="sort-w"/>
+                                        </constraints>
+                                        <buttonConfiguration key="configuration" style="plain" image="arrow.up.arrow.down" catalog="system"/>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="SAV-VC-001-back" firstAttribute="centerY" secondItem="SAV-VC-001-header" secondAttribute="centerY" id="SAV-VC-001-hd-bc"/>
+                                    <constraint firstItem="SAV-VC-001-back" firstAttribute="leading" secondItem="SAV-VC-001-header" secondAttribute="leading" constant="20" id="SAV-VC-001-hd-bl"/>
+                                    <constraint firstItem="SAV-VC-001-brand" firstAttribute="centerX" secondItem="SAV-VC-001-header" secondAttribute="centerX" id="SAV-VC-001-hd-bx"/>
+                                    <constraint firstItem="SAV-VC-001-brand" firstAttribute="centerY" secondItem="SAV-VC-001-header" secondAttribute="centerY" id="SAV-VC-001-hd-by"/>
+                                    <constraint firstAttribute="height" constant="48" id="SAV-VC-001-hd-h"/>
+                                    <constraint firstItem="saved-sort" firstAttribute="centerY" secondItem="SAV-VC-001-header" secondAttribute="centerY" id="sort-center"/>
+                                    <constraint firstAttribute="trailing" secondItem="saved-sort" secondAttribute="trailing" constant="20" id="sort-right"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-scroll">
+                                <rect key="frame" x="0.0" y="113" width="393" height="705"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="SAV-VC-001-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="84.666666666666671"/>
+                                        <subviews>
+                                            <stackView opaque="NO" tag="1414" contentMode="scaleToFill" axis="vertical" alignment="center" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="61U-cR-t9R">
+                                                <rect key="frame" x="0.0" y="0.0" width="353" height="84.666666666666671"/>
+                                                <subviews>
+                                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="8V2-ln-jmS">
+                                                        <rect key="frame" x="133" y="0.0" width="87.333333333333314" height="34.333333333333336"/>
+                                                        <buttonConfiguration key="configuration" style="filled" title="전체 보기" cornerStyle="capsule"/>
+                                                    </button>
+                                                    <button contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ts0-ae-cd8">
+                                                        <rect key="frame" x="133" y="50.333333333333343" width="87.333333333333314" height="34.333333333333343"/>
+                                                        <buttonConfiguration key="configuration" style="filled" title="발견 보기" cornerStyle="capsule"/>
+                                                    </button>
+                                                </subviews>
+                                            </stackView>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="bottom" secondItem="SAV-VC-001-content" secondAttribute="bottom" constant="32" id="SAV-VC-001-c-b"/>
+                                    <constraint firstItem="SAV-VC-001-content" firstAttribute="leading" secondItem="SAV-VC-001-scroll" secondAttribute="leading" constant="20" id="SAV-VC-001-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="SAV-VC-001-content" secondAttribute="trailing" constant="20" id="SAV-VC-001-c-r"/>
+                                    <constraint firstItem="SAV-VC-001-content" firstAttribute="top" secondItem="SAV-VC-001-scroll" secondAttribute="top" constant="12" id="SAV-VC-001-c-t"/>
+                                    <constraint firstItem="SAV-VC-001-content" firstAttribute="width" secondItem="SAV-VC-001-scroll" secondAttribute="width" constant="-40" id="SAV-VC-001-c-w"/>
+                                </constraints>
+                            </scrollView>
+                            <button hidden="YES" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="saved-toast">
+                                <rect key="frame" x="111.66666666666667" y="690" width="169.66666666666663" height="48"/>
+                                <buttonConfiguration key="configuration" style="filled" title="삭제했어요 · 되돌리기" cornerStyle="capsule"/>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="SAV-VC-001-safe"/>
+                        <color key="backgroundColor" red="0.91369999999999996" green="0.95689999999999997" blue="0.96860000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="SAV-VC-001-header" firstAttribute="leading" secondItem="SAV-VC-001-view" secondAttribute="leading" id="SAV-VC-001-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="SAV-VC-001-header" secondAttribute="trailing" id="SAV-VC-001-r-hr"/>
+                            <constraint firstItem="SAV-VC-001-header" firstAttribute="top" secondItem="SAV-VC-001-safe" secondAttribute="top" constant="6" id="SAV-VC-001-r-ht"/>
+                            <constraint firstItem="SAV-VC-001-safe" firstAttribute="bottom" secondItem="SAV-VC-001-scroll" secondAttribute="bottom" id="SAV-VC-001-r-sb"/>
+                            <constraint firstItem="SAV-VC-001-scroll" firstAttribute="leading" secondItem="SAV-VC-001-view" secondAttribute="leading" id="SAV-VC-001-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="SAV-VC-001-scroll" secondAttribute="trailing" id="SAV-VC-001-r-sr"/>
+                            <constraint firstItem="SAV-VC-001-scroll" firstAttribute="top" secondItem="SAV-VC-001-header" secondAttribute="bottom" id="SAV-VC-001-r-st"/>
+                            <constraint firstItem="SAV-VC-001-safe" firstAttribute="bottom" secondItem="saved-toast" secondAttribute="bottom" constant="80" id="toast-bottom"/>
+                            <constraint firstItem="saved-toast" firstAttribute="centerX" secondItem="SAV-VC-001-safe" secondAttribute="centerX" id="toast-center"/>
+                            <constraint firstItem="saved-toast" firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="toast-height"/>
+                            <constraint firstItem="saved-toast" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="SAV-VC-001-safe" secondAttribute="leading" constant="16" id="toast-left"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="SAV-VC-001-navigationItem"/>
+                    <connections>
+                        <outlet property="backButton" destination="SAV-VC-001-back" id="SAV-VC-001-o-backButton"/>
+                        <outlet property="content" destination="SAV-VC-001-content" id="SAV-VC-001-o-content"/>
+                        <outlet property="scrollView" destination="SAV-VC-001-scroll" id="SAV-VC-001-o-scrollView"/>
+                        <outlet property="sortButton" destination="saved-sort" id="saved-sort-out"/>
+                        <outlet property="toast" destination="saved-toast" id="saved-toast-out"/>
+                        <segue destination="SAV-RF-001" kind="custom" identifier="SAV-VC-001-button-1-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="SAV-VC-001-button-1-segue"/>
+                        <segue destination="SAV-RF-002" kind="custom" identifier="SAV-VC-001-button-2-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="SAV-VC-001-button-2-segue"/>
+                        <segue destination="SAV-RF-003" kind="custom" identifier="SAV-VC-001-discover" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="SAV-VC-001-discover"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SAV-VC-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+        <!--themes-->
+        <scene sceneID="SAV-RF-001-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Home" referencedIdentifier="themes" id="SAV-RF-001" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SAV-RF-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-309" y="680"/>
+        </scene>
+        <!--home-->
+        <scene sceneID="SAV-RF-002-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Home" referencedIdentifier="home" id="SAV-RF-002" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SAV-RF-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="330" y="680"/>
+        </scene>
+        <!--discover-->
+        <scene sceneID="SAV-RF-003-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="SAV-RF-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="SAV-RF-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="920" y="680"/>
+        </scene>
+    </scenes>
+    <resources>
+        <image name="arrow.up.arrow.down" catalog="system" width="14" height="17"/>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "ArtCoast.jpg",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}

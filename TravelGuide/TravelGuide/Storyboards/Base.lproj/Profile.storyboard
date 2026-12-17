@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25408" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+    <device id="retina6_12" orientation="portrait" appearance="light"/>
+    <dependencies>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25407"/>
+        <capability name="Safe area layout guides" minToolsVersion="9.0"/>
+        <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+    </dependencies>
+    <scenes>
+        <!--My-->
+        <scene sceneID="PRO-VC-001-scene">
+            <objects>
+                <viewController restorationIdentifier="profile" storyboardIdentifier="profile" title="My" id="PRO-VC-001" customClass="ProfileViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="PRO-VC-001-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-header">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="48"/>
+                                <subviews>
+                                    <stackView isAccessibilityElement="YES" opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="8" alignment="center" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-brand">
+                                        <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
+                                        <subviews>
+                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="30" id="PRO-VC-001-bm-w"/>
+                                                    <constraint firstAttribute="height" constant="30" id="PRO-VC-001-bm-h"/>
+                                                </constraints>
+                                            </view>
+                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-brand-label">
+                                                <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
+                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                                <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <nil key="highlightedColor"/>
+                                            </label>
+                                        </subviews>
+                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="48" id="PRO-VC-001-hd-h"/>
+                                    <constraint firstItem="PRO-VC-001-brand" firstAttribute="centerX" secondItem="PRO-VC-001-header" secondAttribute="centerX" id="PRO-VC-001-hd-bx"/>
+                                    <constraint firstItem="PRO-VC-001-brand" firstAttribute="centerY" secondItem="PRO-VC-001-header" secondAttribute="centerY" id="PRO-VC-001-hd-by"/>
+                                </constraints>
+                            </view>
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-scroll">
+                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="PRO-VC-001-content">
+                                        <rect key="frame" x="20" y="12" width="353" height="40"/>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="PRO-VC-001-content" firstAttribute="top" secondItem="PRO-VC-001-scroll" secondAttribute="top" constant="12" id="PRO-VC-001-c-t"/>
+                                    <constraint firstItem="PRO-VC-001-content" firstAttribute="leading" secondItem="PRO-VC-001-scroll" secondAttribute="leading" constant="20" id="PRO-VC-001-c-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="PRO-VC-001-content" secondAttribute="trailing" constant="20" id="PRO-VC-001-c-r"/>
+                                    <constraint firstAttribute="bottom" secondItem="PRO-VC-001-content" secondAttribute="bottom" constant="32" id="PRO-VC-001-c-b"/>
+                                    <constraint firstItem="PRO-VC-001-content" firstAttribute="width" secondItem="PRO-VC-001-scroll" secondAttribute="width" constant="-40" id="PRO-VC-001-c-w"/>
+                                </constraints>
+                            </scrollView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="PRO-VC-001-safe"/>
+                        <color key="backgroundColor" red="0.9647" green="0.9412" blue="0.902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="PRO-VC-001-header" firstAttribute="top" secondItem="PRO-VC-001-safe" secondAttribute="top" constant="6" id="PRO-VC-001-r-ht"/>
+                            <constraint firstItem="PRO-VC-001-header" firstAttribute="leading" secondItem="PRO-VC-001-view" secondAttribute="leading" id="PRO-VC-001-r-hl"/>
+                            <constraint firstAttribute="trailing" secondItem="PRO-VC-001-header" secondAttribute="trailing" id="PRO-VC-001-r-hr"/>
+                            <constraint firstItem="PRO-VC-001-scroll" firstAttribute="top" secondItem="PRO-VC-001-header" secondAttribute="bottom" id="PRO-VC-001-r-st"/>
+                            <constraint firstItem="PRO-VC-001-scroll" firstAttribute="leading" secondItem="PRO-VC-001-view" secondAttribute="leading" id="PRO-VC-001-r-sl"/>
+                            <constraint firstAttribute="trailing" secondItem="PRO-VC-001-scroll" secondAttribute="trailing" id="PRO-VC-001-r-sr"/>
+                            <constraint firstItem="PRO-VC-001-safe" firstAttribute="bottom" secondItem="PRO-VC-001-scroll" secondAttribute="bottom" id="PRO-VC-001-r-sb"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="PRO-VC-001-navigationItem"/>
+                    <connections>
+                        <outlet property="scrollView" destination="PRO-VC-001-scroll" id="PRO-VC-001-o-scrollView"/>
+                        <outlet property="content" destination="PRO-VC-001-content" id="PRO-VC-001-o-content"/>
+                        <segue destination="PRO-RF-001" kind="presentation" modalPresentationStyle="fullScreen" identifier="PRO-VC-001-button-1-segue" id="PRO-VC-001-button-1-segue"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="PRO-VC-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="0.0" y="0.0"/>
+        </scene>
+        <!--onboardingNavigation-->
+        <scene sceneID="PRO-RF-001-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Onboarding" referencedIdentifier="onboardingNavigation" id="PRO-RF-001" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="PRO-RF-001-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-2" y="535"/>
+        </scene>
+    </scenes>
+    <resources>
+        <systemColor name="systemBackgroundColor">
+            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
+    </resources>
+</document>

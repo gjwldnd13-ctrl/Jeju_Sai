@@ -1,0 +1,141 @@
+import MapKit
+
+/// 확정된 코스만 구간별로 조회한다. 출발지가 없으면 첫 장소부터 시작한다.
+@MainActor
+final class CourseDirections {
+    private struct Leg: Hashable {
+        let from: SavedCourse.Origin
+        let to: SavedCourse.Origin
+        let transport: String
+
+        var request: MKDirections.Request {
+            let request = MKDirections.Request()
+            request.source = MKMapItem(location: from.location, address: nil)
+            request.destination = MKMapItem(location: to.location, address: nil)
+            switch transport {
+            case "도보": request.transportType = .walking
+            case "자전거": request.transportType = .cycling
+            case "버스": request.transportType = .transit
+            default: request.transportType = .automobile
+            }
+            return request
+        }
+    }
+
+    private struct Result {
+        let minutes: Int
+        let path: MKPolyline?
+        var bus: ODsayBus?
+        let fetched = Date()
+    }
+
+    private var cache: [Leg: Result] = [:]
+    private var legs: [Int: Leg] = [:]
+    private var task: Task<Void, Never>?
+    private var current: MKDirections?
+    private var busRequest: Task<ODsayBus?, Never>?
+    var loading: Bool { task != nil }
+    var minutes: [Int: Int] { legs.compactMapValues { cache[$0]?.minutes } }
+
+    func bus(at index: Int) -> ODsayBus? { legs[index].flatMap { cache[$0]?.bus } }
+    var usesODsay: Bool { legs.values.contains { cache[$0]?.bus != nil } }
+
+    var summary: String {
+        if legs.isEmpty { return "첫 장소에서 시작" }
+        if loading { return "경로 조회 중 · 임시 추정" }
+        if usesODsay {
+            let complete = legs.values.allSatisfy { cache[$0]?.bus?.lines.isEmpty == false }
+            return complete ? "버스 노선 · 점선은 도보 추정" : "버스 · 점선은 직선 표시"
+        }
+        if minutes.count < legs.count { return "점선 구간은 직선거리 추정" }
+        if legs.values.first?.transport == "버스" { return "대중교통 시간 · 직선 표시" }
+        return "지도 경로 기준"
+    }
+
+    var lines: [MKPolyline] {
+        legs.sorted { $0.key < $1.key }.flatMap { _, leg -> [MKPolyline] in
+            if let lines = cache[leg]?.bus?.lines, !lines.isEmpty { return lines }
+            if let path = cache[leg]?.path { return [path] }
+            let line = MKPolyline(coordinates: [leg.from.location.coordinate, leg.to.location.coordinate], count: 2)
+            line.subtitle = "직선"
+            return [line]
+        }
+    }
+
+    func cancel() {
+        task?.cancel()
+        task = nil
+        busRequest?.cancel()
+        busRequest = nil
+        current?.cancel()
+        current = nil
+    }
+
+    func update(places: [Place], origin: SavedCourse.Origin?, transport: String, isDragging: @escaping () -> Bool,
+                completed: @escaping () -> Void) {
+        cancel()
+        cache = cache.filter { Date().timeIntervalSince($0.value.fetched) < 300 }
+        legs.removeAll()
+        var previous = origin
+        for (index, place) in places.enumerated() {
+            let next = SavedCourse.Origin(latitude: place.latitude, longitude: place.longitude)
+            if let previous, previous != next { legs[index] = Leg(from: previous, to: next, transport: transport) }
+            previous = next
+        }
+        let pending = legs.keys.sorted().compactMap { legs[$0] }.filter { cache[$0] == nil }
+        guard !pending.isEmpty else { return }
+        task = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(250))
+            guard !Task.isCancelled else { return }
+            // 연결이 불안정해도 저장을 오래 막지 않고 남은 구간은 추정값을 쓴다.
+            let deadline = ContinuousClock.now + .seconds(12)
+            let timeout = Task { [weak self] in
+                do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+                self?.current?.cancel()
+                self?.busRequest?.cancel()
+            }
+            defer { timeout.cancel() }
+            for leg in pending where ContinuousClock.now < deadline {
+                guard !Task.isCancelled else { return }
+                if leg.transport == "버스" {
+                    let lookup = Task { await ODsayBus.route(from: leg.from, to: leg.to) }
+                    self?.busRequest = lookup
+                    let bus = await lookup.value
+                    guard !Task.isCancelled else { return }
+                    self?.busRequest = nil
+                    if let bus {
+                        self?.cache[leg] = Result(minutes: bus.minutes, path: nil, bus: bus)
+                        continue
+                    }
+                    if ContinuousClock.now >= deadline { break }
+                }
+                let directions = MKDirections(request: leg.request)
+                self?.current = directions
+                let result: Result?
+                if leg.transport == "버스" {
+                    // MapKit은 대중교통의 경로선 없이 예상 시간만 제공한다.
+                    result = (try? await directions.calculateETA()).map {
+                        Result(minutes: Int(ceil($0.expectedTravelTime / 60)), path: nil)
+                    }
+                } else {
+                    result = (try? await directions.calculate())?.routes.first.map {
+                        Result(minutes: Int(ceil($0.expectedTravelTime / 60)), path: $0.polyline)
+                    }
+                }
+                guard !Task.isCancelled else { return }
+                self?.cache[leg] = result
+                self?.current = nil
+            }
+            while isDragging() {
+                do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+            }
+            self?.task = nil
+            completed()
+        }
+    }
+
+    deinit {
+        task?.cancel()
+        busRequest?.cancel()
+    }
+}

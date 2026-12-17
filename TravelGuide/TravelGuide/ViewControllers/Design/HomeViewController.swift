@@ -17,7 +17,7 @@ final class HomeViewController: ViewController {
     @IBOutlet private weak var regionLabel: UILabel!
     @IBOutlet private weak var statusLabel: UILabel!
     @IBOutlet private weak var courseButton: UIButton!
-    /// 날씨 카드를 지도 아래(기본)나 위(세로로 긴 지도의 북부·한라산)에 붙이는 제약. iPhone 가로 배치에서는 둘 다 쓰지 않는다.
+    /// 날씨 카드를 지도 아래(기본)나 위(세로로 긴 지도에서 권역을 골랐을 때)에 붙이는 제약. iPhone 가로 배치에서는 둘 다 쓰지 않는다.
     @IBOutlet private weak var weatherBottomConstraint: NSLayoutConstraint!
     @IBOutlet private weak var weatherTopConstraint: NSLayoutConstraint!
 
@@ -222,11 +222,11 @@ final class HomeViewController: ViewController {
         }
     }
 
-    /// 화면설계서 SC-02: 북부·한라산은 지도 아래쪽에 볼 것이 있어 날씨 카드를 위로 올린다.
+    /// 제주전역은 날씨 카드를 지도 아래에, 권역을 고르면 지도를 크게 보여 주므로 카드를 위로 올린다.
     /// 지도가 가로로 넓을 때(iPad 가로)는 위쪽 카드가 고른 권역의 핀을 가리므로 아래에 둔다.
     private func updateWeatherCardPosition() {
         let mapIsTall = mapView.bounds.height >= mapView.bounds.width
-        let weatherOnTop = mapIsTall && (currentRegion == .north || currentRegion == .hallasan)
+        let weatherOnTop = mapIsTall && currentRegion != .overview
         let top = weatherOnTop ? UILayoutPriority(999) : UILayoutPriority(1)
         guard weatherTopConstraint.priority != top else { return }
         // 쓰지 않는 쪽은 우선순위를 1로 내려 카드가 늘어나지 않게 한다.

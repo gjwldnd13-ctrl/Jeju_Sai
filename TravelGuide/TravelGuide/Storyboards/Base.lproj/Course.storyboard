@@ -751,6 +751,13 @@
                                         </constraints>
                                         <buttonConfiguration key="configuration" style="plain" title="＋ 장소 추가"/>
                                     </button>
+                                    <segmentedControl hidden="YES" opaque="NO" contentMode="scaleToFill" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-source">
+                                        <rect key="frame" x="0.0" y="52" width="353" height="0.0"/>
+                                        <segments>
+                                            <segment title="추천 장소"/>
+                                            <segment title="내 저장 장소에서 추가"/>
+                                        </segments>
+                                    </segmentedControl>
                                     <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-rows">
                                         <rect key="frame" x="0.0" y="60" width="353" height="0.0"/>
                                     </stackView>
@@ -773,6 +780,7 @@
                     </view>
                     <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
                     <connections>
+                        <outlet property="source" destination="add-place-source" id="add-out-source"/>
                         <outlet property="toggle" destination="add-place-toggle" id="add-out-toggle"/>
                         <outlet property="rows" destination="add-place-rows" id="add-out-rows"/>
                         <outlet property="more" destination="add-place-more" id="add-out-more"/>

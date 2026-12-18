@@ -83,7 +83,7 @@
                                     <constraint firstAttribute="width" constant="44" id="DIS-VC-001-trailing-w"/>
                                     <constraint firstAttribute="height" constant="44" id="DIS-VC-001-trailing-h"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="arrow.right" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1.0" green="1.0" blue="1.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.1059" green="0.1451" blue="0.1882" alpha="0.72" colorSpace="custom" customColorSpace="sRGB"/>
@@ -795,7 +795,8 @@
     <resources>
         <image name="scope" catalog="system" width="128" height="128"/>
         <image name="ArtCoast" width="1280" height="854"/>
-        <image name="arrow.right" width="128" height="128"/>
+        <image name="arrow.clockwise" catalog="system" width="128" height="128"/>
+        <image name="arrow.right" catalog="system" width="128" height="99"/>
         <image name="chevron.left" width="128" height="128"/>
         <image name="chevron.up" width="128" height="76"/>
     </resources>

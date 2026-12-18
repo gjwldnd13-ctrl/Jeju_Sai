@@ -7,6 +7,7 @@ final class AvoidViewController: PageViewController {
     }
 
     private struct Area {
+        let region: Region
         let name: String
         let label: String
         let condition: Condition
@@ -17,34 +18,96 @@ final class AvoidViewController: PageViewController {
         let isMine: Bool
     }
 
-    private static let showsPlaces = "WEA-VC-002-button-1-segue"
+    weak var editingCourse: WeatherCourseViewController?
 
-    private let areas: [Area] = [
-        Area(name: "제주시", label: "제주시 · 비", condition: .rain, detail: "차로 약 35분 · 16시쯤 그쳐요", point: CGPoint(x: 0.39, y: 0.30), isRecommended: false, isMine: false),
-        Area(name: "서귀포", label: "서귀포 · 맑음", condition: .clear, detail: "차로 약 50분 · 저녁까지 맑음", point: CGPoint(x: 0.42, y: 0.69), isRecommended: true, isMine: false),
-        Area(name: "성산", label: "성산 · 흐림", condition: .cloud, detail: "차로 약 1시간 20분 · 비는 안 와요", point: CGPoint(x: 0.69, y: 0.39), isRecommended: false, isMine: false),
-        Area(name: "애월", label: "애월 · 비 (내 위치)", condition: .rain, detail: "16시쯤 그쳐요", point: CGPoint(x: 0.13, y: 0.59), isRecommended: false, isMine: true),
-    ]
+    // 지도상의 시내 권역과 읍을 구분한다. 서로 겹치는 시 전체나 주소 문자열로 추정하지 않는다.
+    private enum Region {
+        case jeju, seogwipo, seongsan, aewol
 
-    private var selected = 1
-
-    override func buildContent() -> [UIView] {
-        let area = areas[selected]
-        var views: [UIView] = [
-            heading("지금 맑은 쪽은\n\(area.name)\(josa(area.name))", size: 32),
-            mapView(),
-        ]
-        views.append(contentsOf: areas.enumerated().map { areaRow(index: $0.offset, area: $0.element) })
-        views.append(largeButton("\(area.name) 갈 곳 보기", filled: true, symbol: nil) { [weak self] in
-            self?.go(Self.showsPlaces)
-        })
-        return views
+        func contains(_ place: Place) -> Bool {
+            switch self {
+            case .jeju: place.region == "jejuCity" && place.area == "north"
+            case .seogwipo: place.region == "seogwipoCity" && place.area == "south"
+            case .seongsan: place.region == "seogwipoCity" && place.district == "성산읍"
+            case .aewol: place.region == "jejuCity" && place.district == "애월읍"
+            }
+        }
     }
 
-    /// "예요" 또는 "이에요"를 받침에 맞춰 붙인다.
-    private func josa(_ name: String) -> String {
-        guard let last = name.unicodeScalars.last?.value, last >= 0xAC00, last <= 0xD7A3 else { return "예요" }
-        return (last - 0xAC00) % 28 > 0 ? "이에요" : "예요"
+    private let areas: [Area] = [
+        Area(region: .jeju, name: "제주시", label: "제주시 · 비", condition: .rain, detail: "차로 약 35분 · 16시쯤 그쳐요", point: CGPoint(x: 0.39, y: 0.30), isRecommended: false, isMine: false),
+        Area(region: .seogwipo, name: "서귀포", label: "서귀포 · 맑음", condition: .clear, detail: "차로 약 50분 · 저녁까지 맑음", point: CGPoint(x: 0.42, y: 0.69), isRecommended: true, isMine: false),
+        Area(region: .seongsan, name: "성산", label: "성산 · 흐림", condition: .cloud, detail: "차로 약 1시간 20분 · 비는 안 와요", point: CGPoint(x: 0.69, y: 0.39), isRecommended: false, isMine: false),
+        Area(region: .aewol, name: "애월", label: "애월 · 비 (내 위치)", condition: .rain, detail: "16시쯤 그쳐요", point: CGPoint(x: 0.13, y: 0.59), isRecommended: false, isMine: true),
+    ]
+
+    private lazy var selected = areas.firstIndex(where: \.isRecommended)
+    private var ranking: (region: Region, revision: UUID, preferences: Set<TravelPreference>, ids: [String])?
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(catalogUpdated),
+                                               name: PlaceCatalog.didChange, object: nil)
+    }
+
+    @objc private func catalogUpdated() {
+        if view.window != nil { reload() }
+    }
+
+    private func selectArea(_ index: Int) {
+        guard selected != index else { return }
+        selected = index
+        reload()
+        scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
+    }
+
+    private func candidates(in region: Region, excluding included: Set<String>) -> [Place] {
+        let catalog = PlaceCatalog.shared
+        let preferences = TravelPreference.selected
+        if ranking?.region != region || ranking?.revision != catalog.revision || ranking?.preferences != preferences {
+            let places = catalog.places.filter {
+                region.contains($0) && $0.area != "central" && $0.category != "lodging"
+                    && !["편의시설", "교통·주차"].contains($0.filter)
+            }
+            let ranked = TravelPreference.ranked(places, by: preferences)
+            ranking = (region, catalog.revision, preferences, ranked.map(\.id))
+        }
+        let ids = (ranking?.ids ?? []).lazy.filter { !included.contains($0) }.prefix(5)
+        return ids.compactMap { catalog.byID[$0] }
+    }
+
+    override func buildContent() -> [UIView] {
+        let area = selected.map { areas[$0] }
+        var views: [UIView] = [
+            heading(area.map { "\($0.name)에서 갈 곳" } ?? "지역을 선택해 주세요", size: 28),
+            mapView()
+        ]
+        if let area, let course = editingCourse {
+            let plan = course.plan
+            let category = JejuSample.categoryIndex
+            views.append(bodyText("\(area.label) · 예시 날씨"))
+            views.append(heading("현재 플랜 \(plan)에 추가 · \(course.ids.count)곳 선택됨", size: 18))
+            let places = candidates(in: area.region, excluding: Set(course.ids))
+            if places.isEmpty {
+                views.append(bodyText("추가할 장소가 없어요. 지도에서 다른 지역을 선택해 보세요."))
+            }
+            for place in places {
+                let card = course.candidateCard(place: place) { [weak self, weak course] in
+                    guard let self, let course, let selected = self.selected,
+                          self.areas[selected].region == area.region,
+                          course.plan == plan, JejuSample.categoryIndex == category,
+                          !course.ids.contains(place.id),
+                          let current = PlaceCatalog.shared.byID[place.id], area.region.contains(current) else { return }
+                    course.replacePlaceIDs(with: course.ids + [place.id])
+                    self.reload()
+                    self.showToast("\(place.name) · 플랜 \(plan)에 추가했어요.", bottomOffset: 98, duration: 1.5)
+                }
+                card.accessibilityHint = "현재 플랜 \(plan)에 추가합니다"
+                views.append(card)
+            }
+        }
+        views.append(contentsOf: areas.enumerated().map { areaRow(index: $0.offset, area: $0.element) })
+        return views
     }
 
     private func dotColor(_ condition: Condition) -> UIColor {
@@ -90,12 +153,25 @@ final class AvoidViewController: PageViewController {
                 label.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 5),
                 label.centerYAnchor.constraint(equalTo: dot.centerYAnchor),
             ])
+            let target = UIControl()
+            target.translatesAutoresizingMaskIntoConstraints = false
+            target.isAccessibilityElement = true
+            target.accessibilityLabel = area.label
+            target.accessibilityTraits = index == selected ? [.button, .selected] : .button
+            target.addAction(UIAction { [weak self] _ in self?.selectArea(index) }, for: .touchUpInside)
+            container.addSubview(target)
+            NSLayoutConstraint.activate([
+                target.leadingAnchor.constraint(equalTo: dot.centerXAnchor, constant: -22),
+                target.trailingAnchor.constraint(greaterThanOrEqualTo: dot.centerXAnchor, constant: 22),
+                target.trailingAnchor.constraint(equalTo: label.trailingAnchor),
+                target.centerYAnchor.constraint(equalTo: dot.centerYAnchor),
+                target.heightAnchor.constraint(equalToConstant: 44)
+            ])
+            label.isAccessibilityElement = false
             if index == selected {
                 dot.transform = CGAffineTransform(scaleX: 1.25, y: 1.25)
             }
         }
-        container.isAccessibilityElement = true
-        container.accessibilityLabel = "제주 지도, " + areas.map(\.label).joined(separator: ", ")
         return container
     }
 
@@ -127,8 +203,7 @@ final class AvoidViewController: PageViewController {
         control.accessibilityLabel = "\(area.label), \(area.detail)" + (area.isRecommended ? ", 추천" : "")
         control.accessibilityTraits = isSelected ? [.button, .selected] : .button
         control.addAction(UIAction { [weak self] _ in
-            self?.selected = index
-            self?.reload()
+            self?.selectArea(index)
         }, for: .touchUpInside)
         return control
     }

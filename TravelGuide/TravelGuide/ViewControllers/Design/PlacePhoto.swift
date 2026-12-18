@@ -66,11 +66,11 @@ enum PlacePhoto {
 
     @discardableResult
     static func show(_ place: Place, in view: UIImageView, seed: Int = 0,
-                     onActual: (() -> Void)? = nil) -> Task<Void, Never>? {
+                     actualOnly: Bool = false, onActual: (() -> Void)? = nil) -> Task<Void, Never>? {
         let actual = actualURL(place)
-        let candidates = [actual].compactMap { $0 } + themeURLs(place, seed: seed)
-        view.image = place.image
-        view.accessibilityLabel = "분류 예시 이미지"
+        let candidates = [actual].compactMap { $0 } + (actualOnly ? [] : themeURLs(place, seed: seed))
+        view.image = actualOnly ? nil : place.image
+        view.accessibilityLabel = actualOnly ? place.name : "분류 예시 이미지"
         guard !candidates.isEmpty else { return nil }
         return Task { [weak view] in
             for address in candidates {

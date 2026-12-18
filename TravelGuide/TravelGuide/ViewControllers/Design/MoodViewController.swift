@@ -1,7 +1,7 @@
 import UIKit
 
 /// 발견 탭의 첫 화면. 큰 사진으로 오늘 어울리는 장소를 보여 주고, 시트에서 여행 조건과 맞춤 코스를 고른다.
-final class MoodViewController: ImmersiveFlowViewController {
+final class MoodViewController: DiscoverySheetViewController {
     private enum Segue {
         static let course = "DIS-VC-001-button-1-segue"
         static let discover = "DIS-VC-001-button-2-segue"
@@ -10,6 +10,8 @@ final class MoodViewController: ImmersiveFlowViewController {
     }
 
     private var featureIndex = 0
+    private var showsConditions = false
+    private var displayedProposal: (conditions: Conditions, ids: [String], revision: UUID)?
     private var photoTask: Task<Void, Never>?
     private var isActivePace: Bool {
         get { JourneyDefaults.isActive }
@@ -19,8 +21,10 @@ final class MoodViewController: ImmersiveFlowViewController {
         get { JourneyDefaults.hours }
         set { JourneyDefaults.hours = newValue }
     }
+    private var mapTransport: String?
     private var transport: String {
-        OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
+        if let mapTransport { return mapTransport }
+        return OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
     }
     private var origin: SavedCourse.Origin {
         let coordinate = TripStartStore.resolved.coordinate
@@ -43,8 +47,14 @@ final class MoodViewController: ImmersiveFlowViewController {
     private func proposedPlaceIDs(at departure: Date) -> [String] {
         if let editedCourse, editedCourse.conditions == conditions { return editedCourse.ids }
         editedCourse = nil
-        return JejuSample.proposal(active: isActivePace, hours: hours, transport: transport,
+        let revision = PlaceCatalog.shared.revision
+        if let displayedProposal, displayedProposal.conditions == conditions, displayedProposal.revision == revision {
+            return displayedProposal.ids
+        }
+        let ids = JejuSample.proposal(active: isActivePace, hours: hours, transport: transport,
                             preferences: TravelPreference.selected, origin: origin, departingAt: departure)
+        displayedProposal = (conditions, ids, revision)
+        return ids
     }
 
     @IBOutlet private weak var nameLabel: UILabel!
@@ -53,14 +63,13 @@ final class MoodViewController: ImmersiveFlowViewController {
 
     override var palette: FlowPalette { .warm }
     override var showsSheetTabBar: Bool { false }
-    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.right", "다른 추천 장소") }
-    override var primaryTitle: String { "지금 내 맞춤 코스 보기" }
+    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "다른 추천 장소 보기") }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        setSheetExpanded(false, animated: false)
+        if restoreDiscoveryIfNeeded() { return }
         applyFeature(animated: false)
-        reloadSheet()
+        showEditor()
     }
 
     // 서버의 같은 대분류에도 서로 다른 풍경이 있어 제목과 사진을 함께 고른다.
@@ -105,16 +114,36 @@ final class MoodViewController: ImmersiveFlowViewController {
     }
 
     override func trailingTapped() {
+        guard !JejuSample.moodFeature.isEmpty else { return }
         featureIndex += 1
         applyFeature(animated: true)
+        showToast("추천 장소 · " + (nameLabel.text ?? ""), bottomOffset: 110, duration: 2)
     }
 
     override func goBack() {
         if let tabs = tabBarController as? JourneyTabBarController, tabs.returnFromDiscoverToHallasan() { return }
-        go(Segue.themes)
+        super.goBack()
     }
 
-    override func primaryTapped() {
+    override func editStops(_ ids: [String]) {
+        editedCourse = (conditions, ids)
+        reloadSheet()
+    }
+
+    override func openMorePlaces() { go(Segue.discover) }
+    override func openStop(_ place: Place) { performSegue(withIdentifier: Segue.detail, sender: place) }
+
+    private var draft: SavedCourse {
+        let ids = proposedPlaceIDs(at: .now)
+        let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: origin)
+        return SavedCourse(key: UUID().uuidString, title: "제주 맞춤 코스", mode: "mood",
+                                       transport: transport, ids: ids, departureMinutes: SavedCourse.currentMinute,
+                                       travelMinutes: minutes, origin: origin)
+    }
+
+    override func primaryTapped() { saveRecommendation(draft) }
+
+    private func showMap() {
         let departure = Date()
         let ids = proposedPlaceIDs(at: departure)
         guard !ids.isEmpty else {
@@ -129,11 +158,12 @@ final class MoodViewController: ImmersiveFlowViewController {
         if let detail = segue.destination as? RainyDetailViewController, let place = sender as? Place {
             let current = conditions
             let ids = proposedPlaceIDs(at: .now)
+            openingDiscoveryDetail(detail)
             detail.place = place
             detail.draftIDs = ids
             detail.onDraftChange = { [weak self] updated in
                 self?.editedCourse = (current, updated)
-                self?.reloadSheet()
+                self?.reloadAfterDraftChange()
             }
             return
         }
@@ -150,6 +180,12 @@ final class MoodViewController: ImmersiveFlowViewController {
         guard segue.identifier == Segue.course,
               let course = segue.destination as? LocalCourseViewController,
               let draft = sender as? (ids: [String], departure: Date) else { return }
+        let current = conditions
+        course.onMoodEdit = { [weak self] ids, transport in
+            guard let self, self.origin == current.origin else { return }
+            self.mapTransport = transport
+            self.editedCourse = (self.conditions, ids)
+        }
         course.transport = transport
         course.origin = origin
         course.draftDeparture = draft.departure
@@ -164,18 +200,38 @@ final class MoodViewController: ImmersiveFlowViewController {
     // MARK: 시트 내용
 
     override func buildSheetContent() -> [UIView] {
-        let ids = proposedPlaceIDs(at: .now)
-        sheet.footerButton.isEnabled = !ids.isEmpty
-        let name = isActivePace ? "바람 따라 걷는 코스" : "천천히 머무는 코스"
-        return [
-            JejuUI.stack(.horizontal, [locationChip(themesSegue: Segue.themes), UIView()]),
-            JejuUI.label("내 위치 기준, 어디를 여행할까요?", size: 26, weight: .heavy, color: palette.ink, lines: 0),
-            conditionBox(),
-            sectionTitle("오늘의 맞춤 코스", hint: "취향 반영"),
-            coursePreview(name, ids: ids, transport: transport, emptyText: "남은 시간 안에 방문할 수 있는 장소가 없어요"),
-            sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
-            localDiscoveryCards(detailSegue: Segue.detail),
-        ]
+        let start = TripStartStore.resolved
+        let region = start.source == .gps ? "현재 위치" : start.region.placeName
+        let pace = isActivePace ? "활동적" : "여유롭게"
+        var views = [sectionTitle("제주 로컬 무드", linkTitle: showsConditions ? "조건 접기" : "조건 변경") { [weak self] in
+            self?.showsConditions.toggle()
+            self?.reloadSheet()
+        }, JejuUI.label("\(region) · \(pace) · \(hours)시간", size: 15, color: palette.muted, lines: 0)]
+        if showsConditions { views.append(conditionBox()) }
+        views.append(sectionTitle("오늘의 맞춤 코스", linkTitle: "지도·이동 시간 ›", link: { [weak self] in self?.showMap() }))
+        views += editorRows(course: draft)
+        views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
+        views.append(localDiscoveryCards(detailSegue: Segue.detail))
+        return views
+    }
+
+    private func changeConditions(active: Bool, hours: Int) {
+        guard active != isActivePace || hours != self.hours else { return }
+        let apply = { [weak self] in
+            guard let self else { return }
+            isActivePace = active
+            self.hours = hours
+            editedCourse = nil
+            reloadSheet()
+        }
+        guard let editedCourse, editedCourse.conditions == conditions else { apply(); return }
+        let next = JejuSample.proposal(active: active, hours: hours, transport: transport,
+                                       preferences: TravelPreference.selected, origin: origin, departingAt: .now)
+        guard next != editedCourse.ids else { apply(); return }
+        let alert = UIAlertController(title: "코스를 다시 추천할까요?", message: "직접 편집한 장소와 순서가 바뀌어요.", preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+        alert.addAction(UIAlertAction(title: "다시 추천", style: .destructive) { _ in apply() })
+        present(alert, animated: true)
     }
 
     private func conditionBox() -> UIView {
@@ -189,8 +245,8 @@ final class MoodViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: title, palette: palette, height: 44)
             button.isSelected = isActivePace == active
             button.addAction(UIAction { [weak self] _ in
-                self?.isActivePace = active
-                self?.reloadSheet()
+                guard let self else { return }
+                changeConditions(active: active, hours: hours)
             }, for: .touchUpInside)
             return button
         }
@@ -198,8 +254,8 @@ final class MoodViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: "\(value)시간", palette: palette, height: 44)
             button.isSelected = hours == value
             button.addAction(UIAction { [weak self] _ in
-                self?.hours = value
-                self?.reloadSheet()
+                guard let self else { return }
+                changeConditions(active: isActivePace, hours: value)
             }, for: .touchUpInside)
             return button
         }

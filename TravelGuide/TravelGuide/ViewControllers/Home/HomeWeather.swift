@@ -54,7 +54,7 @@ final class HomeWeatherLoader {
     }
 
     func reading(for region: JejuRegion) -> Reading {
-        let reading = region == .overview ? overviewReading : live[region].map(Self.reading)
+        let reading = region == .overview ? overviewReading : live[region].map { Self.reading(from: $0) }
         guard let reading else {
             return Reading(temperature: region.sampleTemperature, detail: region.sampleWeather,
                            sky: Self.forcedSky ?? .clear, isSample: true)
@@ -63,10 +63,12 @@ final class HomeWeatherLoader {
         return Reading(temperature: reading.temperature, detail: reading.detail, sky: forced, isSample: false)
     }
 
-    /// 제주전역은 다섯 권역의 평균이고, 하늘은 가장 많은 권역의 날씨를 따른다.
+    /// 제주전역은 해안 네 권역(서부·북부·동부·남부)의 평균이고, 하늘은 가장 많은 권역의 날씨를 따른다.
+    /// 한라산은 정상(해발 약 1,900m) 기온이라 여행자가 다니는 곳보다 훨씬 낮으므로 평균에서 뺀다.
     private var overviewReading: Reading? {
-        let readings = areas.compactMap { live[$0] }.map(Self.reading)
-        guard readings.count == areas.count, let windiest = readings.max(by: { $0.detail.gustSpeed < $1.detail.gustSpeed })
+        let coast = areas.filter { $0 != .hallasan }
+        let readings = coast.compactMap { live[$0] }.map { Self.reading(from: $0) }
+        guard readings.count == coast.count, let windiest = readings.max(by: { $0.detail.gustSpeed < $1.detail.gustSpeed })
         else { return nil }
         let count = Double(readings.count)
         let detail = SampleWeather(
@@ -120,7 +122,7 @@ final class CloudDriftView: UIView {
     private let layouts: [(x: CGFloat, y: CGFloat, width: CGFloat, seconds: Double, alpha: CGFloat)] = [
         (-0.10, 0.17, 0.36, 13, 0.88),
         (0.70, 0.13, 0.36, 16, 0.88),
-        (0.36, 0.84, 0.30, 18, 0.64),
+        (0.78, 0.84, 0.30, 18, 0.64), // 제주전역에서 가운데 아래 날씨 카드와 겹치지 않게 오른쪽 끝에 둔다.
     ]
     private var clouds: [UIImageView] = []
     private var isDrifting = false
@@ -160,6 +162,13 @@ final class CloudDriftView: UIView {
             addSubview(cloud)
             return cloud
         }
+        // 앱이 백그라운드로 가면 진행 중인 애니메이션이 지워지므로 돌아올 때 다시 건다.
+        NotificationCenter.default.addObserver(self, selector: #selector(appWillEnterForeground),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func appWillEnterForeground() {
+        restart()
     }
 
     override func layoutSubviews() {

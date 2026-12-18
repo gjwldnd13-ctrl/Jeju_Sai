@@ -5,9 +5,15 @@ import MapKit
 final class HallasanCourseViewController: ImmersiveFlowViewController {
     private let data: HallaDataSource = CatalogHallaData()
     private var planner: HallaPlanner
+    private let directions = CourseDirections()
+
+    private var transferTransport: String {
+        let selected = OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
+        return JejuSample.transports.contains(selected) ? selected : "자동차"
+    }
 
     @IBOutlet private weak var creditLabel: UILabel!
-    @IBOutlet private weak var backgroundMap: CourseMapView!
+    @IBOutlet private weak var backgroundMap: HallaCourseMapView!
     @IBOutlet private weak var recenterButton: UIButton!
 
     required init?(coder: NSCoder) {
@@ -99,7 +105,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         }
         creditLabel.numberOfLines = 0
         recenterButton.accessibilityLabel = "지도 중심으로"
-        recenterButton.addAction(UIAction { [weak self] _ in self?.backgroundMap.recenterOnCourse() }, for: .touchUpInside)
+        recenterButton.addAction(UIAction { [weak self] _ in self?.backgroundMap.recenterOnPlaces() }, for: .touchUpInside)
         refresh()
         NotificationCenter.default.addObserver(self, selector: #selector(catalogUpdated),
                                                name: PlaceCatalog.didChange, object: nil)
@@ -129,6 +135,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         stopReorder.cancel()
+        directions.cancel()
     }
 
     override func reloadSheet() {
@@ -147,13 +154,23 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         planner.date = Date()
         HallaDesign.configureRecommendations(&planner)
         titleLabel.text = course?.name ?? "한라산 탐방로"
-        creditLabel.text = course?.mapCredit
-        backgroundMap.showStops(course?.mapStops ?? [])
+        let points = course.map { mapPoints(for: $0) } ?? []
+        directions.update(places: points.map(\.place), origin: nil, transport: transferTransport,
+                          isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
+            self?.updateMapDisplay()
+            self?.reloadSheet()
+        }
+        updateMapDisplay()
         recenterButton.isEnabled = course != nil
         sheet.footerButton.isEnabled = course != nil
         trailingButton.isEnabled = course != nil
         updateSavedButton()
         reloadSheet()
+    }
+
+    private func updateMapDisplay() {
+        creditLabel.text = course.map { mapCredit(for: $0) }
+        backgroundMap.showPoints(course.map { mapPoints(for: $0) } ?? [], lines: directions.lines)
     }
 
     private func updateSavedButton() {
@@ -261,13 +278,42 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func embeddedMap(_ course: HallaCourse) -> UIView {
         let box = HallaDesign.view("hallaEmbeddedMap")
-        let map = box.viewWithTag(151) as! CourseMapView
-        map.showStops(course.mapStops)
-        HallaDesign.label(box, 152, course.mapCredit, color: UIColor(hex: 0x231F2B))
+        let map = box.viewWithTag(151) as! HallaCourseMapView
+        map.showPoints(mapPoints(for: course), lines: directions.lines)
+        HallaDesign.label(box, 152, mapCredit(for: course), color: UIColor(hex: 0x231F2B))
         let reset = box.viewWithTag(153) as! UIButton
         reset.accessibilityLabel = "지도 중심으로"
-        reset.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
+        reset.addAction(UIAction { [weak map] _ in map?.recenterOnPlaces() }, for: .touchUpInside)
         return box
+    }
+
+    private func mapPoints(for course: HallaCourse) -> [HallaCourseMapView.Point] {
+        let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
+        let after = afterIDs.filter { HallaExtras.resolve($0) != nil }
+        let places = PlaceCatalog.shared.byID
+        var points = before.enumerated().compactMap { index, id in
+            places[id].map { HallaCourseMapView.Point(place: $0, number: index + 1, role: .before) }
+        }
+        points.append(.init(place: course.place, number: before.count + 1, role: .trail))
+        let offset = before.count + planner.stages(for: course).count
+        points += after.enumerated().compactMap { index, id in
+            places[id].map { HallaCourseMapView.Point(place: $0, number: offset + index + 1, role: .after) }
+        }
+        return points
+    }
+
+    private func mapCredit(for course: HallaCourse) -> String {
+        let credits = mapPoints(for: course).compactMap { $0.place.coordinateCredit }
+        var lines = ["산행 전·하산 후 장소 및 탐방로 대표 위치"]
+        if mapPoints(for: course).count > 1 {
+            lines.append("산행 전후 \(transferTransport) 이동 · \(directions.summary)")
+            if directions.lines.contains(where: { $0.subtitle == "직선" }) {
+                lines.append("점선은 실제 길찾기 경로가 아닌 직선 연결입니다.")
+            }
+            if directions.usesODsay { lines.append("powered by www.ODsay.com") }
+        }
+        for credit in credits where !lines.contains(credit) { lines.append(credit) }
+        return lines.joined(separator: "\n")
     }
 
     private func startChips() -> UIView {

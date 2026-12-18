@@ -309,7 +309,7 @@
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ArtTerrain" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-photo">
                                         <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
                                     </imageView>
-                                    <mapView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-map" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                                    <mapView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" mapType="standard" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-map" customClass="HallaCourseMapView" customModule="TravelGuide" customModuleProvider="target">
                                         <rect key="frame" x="20" y="259" width="353" height="384"/>
                                     </mapView>
                                     <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-scrim-top" customClass="TopScrimView" customModule="TravelGuide" customModuleProvider="target">
@@ -1265,7 +1265,7 @@
                         <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <view tag="151" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-148" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                            <view tag="151" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-148" customClass="HallaCourseMapView" customModule="TravelGuide" customModuleProvider="target">
                                 <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
                             </view>
                             <label opaque="NO" userInteractionEnabled="NO" tag="152" contentMode="scaleToFill" ambiguous="YES" text="한라산 · 등록 위치" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-149">

@@ -15,7 +15,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         super.init(coder: coder)
     }
 
-    override var palette: FlowPalette { .warm }
+    override var palette: FlowPalette { .hallasan }
     override var showsSheetTabBar: Bool { false }
     private var modified: Bool {
         guard let original, let savedCourse else { return false }
@@ -51,6 +51,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         let start = departing ? SavedCourse.currentMinute : (saved.departureMinutes ?? halla.startHour * 60)
         planner.startHour = start / 60
         planner.startMinute = start % 60
+        if let course = planner.course(halla.courseID) { planner.goal = course.goal }
         editorExpanded = !departing
     }
 
@@ -71,7 +72,9 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private var course: HallaCourse? {
         if let original { return (picked ?? original.halla?.courseID).flatMap(planner.course) }
-        return HallaSelection.pickedCourseID.flatMap(planner.course) ?? planner.recommended()
+        if let picked = HallaSelection.pickedCourseID.flatMap(planner.course),
+           picked.goal == planner.goal, planner.entry(for: picked).ok { return picked }
+        return planner.recommended()
     }
 
     /// 지금 보고 있는 코스를 저장 목록에 넣을 때 쓰는 값. 코스, 출발 시각, 추가한 장소가 같으면 같은 코스로 본다.
@@ -91,6 +94,9 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (screen: HallasanCourseViewController, _) in
+            screen.reloadSheet()
+        }
         creditLabel.numberOfLines = 0
         recenterButton.accessibilityLabel = "지도 중심으로"
         recenterButton.addAction(UIAction { [weak self] _ in self?.backgroundMap.recenterOnCourse() }, for: .touchUpInside)
@@ -127,7 +133,9 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     override func reloadSheet() {
         stopReorder.cancel()
+        HallaDesign.configureRecommendations(&planner)
         super.reloadSheet()
+        HallaDesign.applyFooter(to: sheet)
     }
 
     private func toast(_ message: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
@@ -137,6 +145,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private func refresh() {
         guard isViewLoaded else { return }
         planner.date = Date()
+        HallaDesign.configureRecommendations(&planner)
         titleLabel.text = course?.name ?? "한라산 탐방로"
         creditLabel.text = course?.mapCredit
         backgroundMap.showStops(course?.mapStops ?? [])
@@ -181,10 +190,11 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func choose(_ course: HallaCourse) {
         if original == nil {
-            HallaSelection.select(course)
             planner.goal = course.goal
+            HallaSelection.select(course, recommendedID: planner.recommended()?.id)
         } else {
             picked = course.id
+            planner.goal = course.goal
         }
         refresh()
     }
@@ -193,14 +203,22 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     override func buildSheetContent() -> [UIView] {
         guard let current = course else {
-            return [JejuUI.label("탐방로 정보를 확인할 수 없어요.", size: 16, color: palette.ink, lines: 0)]
+            var views: [UIView] = [
+                JejuUI.label("대표 추천 코스 없음", size: 24, weight: .heavy, color: palette.ink, lines: 0),
+                JejuUI.label("목표·시간 조건과 마감 여유를 확인해 주세요. 확인되지 않거나 마감이 지난 코스에는 추천 배지를 붙이지 않아요.",
+                             size: 13, color: palette.muted, lines: 0),
+                JejuUI.label("산행 출발 예정 시각", size: 12, weight: .bold, color: palette.muted),
+                startChips(),
+                JejuUI.label("다른 코스 고르기", size: 20, weight: .heavy, color: palette.ink),
+            ]
+            views.append(contentsOf: data.courses.map { courseCard($0, isCurrent: false) })
+            return views
         }
         var views: [UIView] = [
-            JejuUI.label(current.name, size: 28, weight: .heavy, color: palette.ink, lines: 0),
-            HallaUI.entryBanners(planner, course: current),
+            courseHeading(current),
+            HallaDesign.entryDetails(planner, course: current),
             embeddedMap(current),
-            JejuUI.label(current.mapCredit, size: 12, color: palette.muted, lines: 0),
-            JejuUI.label("출발 예정 시각", size: 12, weight: .bold, color: palette.muted),
+            JejuUI.label("산행 출발 예정 시각", size: 12, weight: .bold, color: palette.muted),
             startChips(),
         ]
         let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
@@ -215,7 +233,6 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         views.append(contentsOf: after.enumerated().map {
             extraRow(id: $0.element, number: before.count + stages.count + $0.offset + 1, isBefore: false)
         })
-        if let difficulty = HallaUI.sectionDifficulty(for: current, palette: palette) { views.append(difficulty) }
         views.append(addPlaces.content(excluding: Set(before + after), palette: palette) { id in
             let add = { [weak self] in
                 guard let self else { return }
@@ -229,72 +246,55 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
                                  timing: entry.label, add: add)
         })
         views.append(JejuUI.label("다른 코스 고르기", size: 20, weight: .heavy, color: palette.ink))
-        let recommended = planner.recommended()
-        views.append(contentsOf: data.courses.map { courseCard($0, isRecommended: $0.id == recommended?.id, isCurrent: $0.id == current.id) })
+        views.append(contentsOf: data.courses.map { courseCard($0, isCurrent: $0.id == current.id) })
         views.append(JejuUI.label("출발 전 한라산탐방 예약시스템에서 당일 통제 여부를 확인해 주세요.",
                                   size: 12, color: palette.muted, lines: 0))
         return views
     }
 
+    private func courseHeading(_ course: HallaCourse) -> UIView {
+        let heading = HallaDesign.view("hallaCourseHeading")
+        HallaDesign.image(heading, 112, named: course.art)
+        HallaDesign.label(heading, 111, course.name)
+        return heading
+    }
+
     private func embeddedMap(_ course: HallaCourse) -> UIView {
-        let map = CourseMapView()
-        map.layer.cornerRadius = 18
-        map.clipsToBounds = true
+        let box = HallaDesign.view("hallaEmbeddedMap")
+        let map = box.viewWithTag(151) as! CourseMapView
         map.showStops(course.mapStops)
-        map.heightAnchor.constraint(equalToConstant: 210).isActive = true
-        return map
+        HallaDesign.label(box, 152, course.mapCredit, color: UIColor(hex: 0x231F2B))
+        let reset = box.viewWithTag(153) as! UIButton
+        reset.accessibilityLabel = "지도 중심으로"
+        reset.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
+        return box
     }
 
     private func startChips() -> UIView {
-        let buttons = HallaPlanner.startHours.map { hour -> UIView in
-            let button = OptionButton(title: String(format: "%02d:00", hour), palette: palette)
-            button.isSelected = planner.startHour == hour
-            button.addAction(UIAction { [weak self] _ in self?.setStart(hour) }, for: .touchUpInside)
-            return button
+        let row = HallaDesign.view("hallaStartOptions")
+        let hours = HallaPlanner.startHours
+        HallaDesign.choices(in: row, firstTag: 221,
+                            titles: hours.map { String(format: "%02d:00", $0) },
+                            selected: hours.firstIndex(of: planner.startHour) ?? -1) { [weak self] index in
+            self?.setStart(hours[index])
         }
-        return JejuUI.stack(.horizontal, spacing: 6, buttons).distributed()
-    }
-
-    private func stageRow(number: Int, stage: HallaStage) -> UIView {
-        let row = CourseStopRow()
-        row.backgroundColor = UIColor(hex: 0xE3F1F0)
-        row.layer.cornerRadius = 16
-        row.layer.borderWidth = 1
-        row.layer.borderColor = palette.line.cgColor
-        row.isAccessibilityElement = true
-        row.accessibilityLabel = "\(number)번 \(stage.name), \(stage.note)"
-
-        let badge = JejuUI.label("\(number)", size: 14, weight: .heavy, color: UIColor(hex: 0x8F3C14))
-        badge.textAlignment = .center
-        badge.backgroundColor = UIColor(hex: 0xFFE3CF)
-        badge.layer.cornerRadius = 14
-        badge.layer.borderWidth = 1.5
-        badge.layer.borderColor = UIColor(hex: 0xB84A14).cgColor
-        badge.clipsToBounds = true
-
-        let image = UIImageView(image: UIImage(named: stage.art))
-        image.contentMode = .scaleAspectFill
-        image.clipsToBounds = true
-        image.layer.cornerRadius = 8
-        image.translatesAutoresizingMaskIntoConstraints = false
-
-        let name = JejuUI.label(stage.name, size: 16, weight: .heavy, color: palette.ink, lines: 0)
-        let note = JejuUI.label(stage.note, size: 12, color: palette.muted, lines: 0)
-        let content = JejuUI.stack(.horizontal, spacing: 10, [badge, image, JejuUI.stack(.vertical, spacing: 3, [name, note])])
-        content.alignment = .center
-        row.addSubview(content)
-        NSLayoutConstraint.activate([
-            badge.widthAnchor.constraint(equalToConstant: 28), badge.heightAnchor.constraint(equalToConstant: 28),
-            image.widthAnchor.constraint(equalToConstant: 64), image.heightAnchor.constraint(equalToConstant: 52),
-            content.topAnchor.constraint(equalTo: row.topAnchor, constant: 10),
-            content.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -10),
-            content.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 10),
-            content.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -10),
-        ])
         return row
     }
 
-    // MARK: 산행 전·하산 후 장소
+    private func stageRow(number: Int, stage: HallaStage) -> UIView {
+        let row = HallaDesign.view("hallaStageRow") as! CourseStopRow
+        HallaDesign.label(row, 141, "\(number)", color: UIColor(hex: 0x6D3617))
+        let badge = row.viewWithTag(141) as! UILabel
+        badge.textAlignment = .center
+        badge.backgroundColor = UIColor(hex: 0xFFDFC6)
+        HallaDesign.image(row, 112, named: stage.art)
+        HallaDesign.label(row, 111, stage.name)
+        HallaDesign.label(row, 113, stage.note, color: palette.muted)
+        HallaDesign.label(row, 142, stage.difficultyText, color: palette.accent)
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = ["\(number)번 \(stage.name)", stage.note, stage.difficultyText].compactMap { $0 }.joined(separator: ", ")
+        return row
+    }
 
     private func extraRow(id: String, number: Int, isBefore: Bool) -> UIView {
         guard let entry = HallaExtras.resolve(id) else { return UIView() }
@@ -421,54 +421,13 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     // MARK: 다른 코스 고르기
 
-    private func courseCard(_ item: HallaCourse, isRecommended: Bool, isCurrent: Bool) -> UIView {
-        let card = UIControl()
-        card.backgroundColor = palette.card
-        card.layer.cornerRadius = 18
-        card.layer.borderWidth = isCurrent ? 2 : 1
-        card.layer.borderColor = (isCurrent ? palette.accent : palette.line).cgColor
-        card.accessibilityLabel = "\(item.name)\(isRecommended ? ", 추천" : "")\(isCurrent ? ", 선택됨" : "")"
-        card.accessibilityTraits = isCurrent ? [.button, .selected] : .button
-
-        let thumb = UIImageView(image: UIImage(named: item.art))
-        thumb.contentMode = .scaleAspectFill
-        thumb.clipsToBounds = true
-        thumb.layer.cornerRadius = 8
-        thumb.isUserInteractionEnabled = false
-        thumb.translatesAutoresizingMaskIntoConstraints = false
-        thumb.widthAnchor.constraint(equalToConstant: 40).isActive = true
-        thumb.heightAnchor.constraint(equalToConstant: 40).isActive = true
-
-        let name = JejuUI.label(item.name, size: 17, weight: .heavy, color: palette.ink)
-        var headViews: [UIView] = [thumb, name]
-        if isRecommended {
-            headViews.append(PaddedLabel(text: "추천", size: 11, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFEBDD)))
-        }
-        headViews.append(UIView())
-        let head = JejuUI.stack(.horizontal, spacing: 8, headViews)
-        head.alignment = .center
-
-        let column = JejuUI.stack(.vertical, spacing: 8, [
-            head,
-            JejuUI.label(item.summary, size: 13, color: palette.muted, lines: 0),
-            HallaUI.tags(for: item, includesType: false),
-            HallaUI.entryBanners(planner, course: item),
-        ])
-        column.isUserInteractionEnabled = false
-        card.addSubview(column)
-        NSLayoutConstraint.activate([
-            column.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
-            column.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14),
-            column.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
-        ])
-        card.addAction(UIAction { [weak self] _ in self?.preview(item) }, for: .touchUpInside)
-        return card
+    private func courseCard(_ item: HallaCourse, isCurrent: Bool) -> UIView {
+        HallaDesign.courseCard(item, planner: planner, selectedID: isCurrent ? item.id : nil) { [weak self] in self?.preview(item) }
     }
 
     private func preview(_ item: HallaCourse) {
         let controller = HallaCoursePreviewViewController(course: item, planner: planner, palette: palette,
-                                                          isChosen: item.id == course?.id) { [weak self] in self?.choose(item) }
+                                                          isChosen: item.id == course?.id, isSelectable: planner.entry(for: item).ok) { [weak self] in self?.choose(item) }
         present(controller, animated: true)
     }
 }

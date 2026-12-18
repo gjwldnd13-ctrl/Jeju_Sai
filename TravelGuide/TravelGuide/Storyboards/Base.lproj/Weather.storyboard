@@ -285,6 +285,7 @@
                         <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 쉬기" id="WEA-VC-001-button-5-segue"/>
                         <segue destination="WEA-RF-002" kind="custom" identifier="WEA-VC-001-button-6-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-6-segue"/>
                         <segue destination="WEA-RF-003" kind="show" identifier="WEA-VC-001-discover" id="WEA-VC-001-discover"/>
+                        <segue destination="WEA-RF-004" kind="presentation" modalPresentationStyle="formSheet" identifier="WEA-VC-001-local-place-detail" id="WEA-VC-001-local-place-detail"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-001-firstResponder" sceneMemberID="firstResponder"/>
@@ -710,6 +711,14 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="352" y="710"/>
+        </scene>
+        <!--hallaPlaceDetail-->
+        <scene sceneID="WEA-RF-004-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Hallasan" referencedIdentifier="hallaPlaceDetail" id="WEA-RF-004" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-004-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="352" y="839"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

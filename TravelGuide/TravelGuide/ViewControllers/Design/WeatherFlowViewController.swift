@@ -131,6 +131,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         super.viewWillAppear(animated)
         // 탭에서 기존 날씨 화면을 다시 보여 줄 때도 날씨 요약부터 표시한다.
         setSheetExpanded(false, animated: false)
+        reloadSheet()
     }
 
     private var backgroundTask: Task<Void, Never>?
@@ -160,14 +161,16 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         applyWeather()
     }
 
-    override func primaryTapped() { go(Segue.planA) }
+    override func primaryTapped() { go(weatherCourse?.plan == "B" ? CoursePlan.alternative.rawValue : Segue.planA) }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
+        (segue.destination as? DiscoverListViewController)?.editingRoute = weatherCourse
         guard segue.identifier == Segue.localPlaceDetail,
-              let detail = segue.destination as? HallaPlaceDetailViewController,
+              let detail = segue.destination as? RainyDetailViewController,
               let place = sender as? Place else { return }
-        detail.entry = place
+        detail.place = place
+        detail.sourceCourse = weatherCourse
     }
 
     override func sheetStateChanged(_ expanded: Bool) {
@@ -180,8 +183,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     override func buildSheetContent() -> [UIView] {
         let current = preview
         let category = JejuSample.weatherCategories[categoryIndex]
-        let candidate = Array(category.planA.prefix(2))
-        let ranked = JejuSample.rankedPlaces(active: false)
+        let candidate = weatherCourse?.ids ?? Array(category.planA.prefix(2))
         return [
             weatherHeader(current),
             enjoyCard(current),
@@ -189,11 +191,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             categoryRow(),
             candidateCard(category.name, ids: candidate),
             sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
-            JejuUI.stack(.horizontal, spacing: 8, ranked.prefix(2).map { place in
-                spotCard(place, detail: place.locality) { [weak self] in
-                    self?.performSegue(withIdentifier: Segue.localPlaceDetail, sender: place)
-                }
-            }).distributed(),
+            localDiscoveryCards(detailSegue: Segue.localPlaceDetail),
         ]
     }
 
@@ -366,8 +364,10 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: category.name, palette: palette, height: 44)
             button.isSelected = index == categoryIndex
             button.addAction(UIAction { [weak self] _ in
-                self?.categoryIndex = index
-                self?.reloadSheet()
+                guard let self, categoryIndex != index else { return }
+                categoryIndex = index
+                weatherCourse?.updateHeading(CoursePlan.standard.title)
+                reloadSheet()
             }, for: .touchUpInside)
             return button
         }
@@ -383,27 +383,34 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         card.clipsToBounds = true
         let first = PlaceCatalog.shared.resolve(ids).first
         let image = UIImageView(image: first?.image)
+        if let first { PlacePhoto.show(first, in: image) }
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.layer.cornerRadius = 12
         image.translatesAutoresizingMaskIntoConstraints = false
         let title = JejuUI.label("\(name) 코스", size: 17, weight: .heavy, color: palette.ink)
         let route = JejuUI.label(PlaceCatalog.shared.resolve(ids).map(\.name).joined(separator: " → "), size: 13, color: palette.muted, lines: 0)
-        let column = JejuUI.stack(.vertical, spacing: 4, [title, route])
+        let coordinate = TripStartStore.resolved.coordinate
+        let transport = weatherCourse?.transport ?? "자동차"
+        let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: .init(latitude: coordinate.latitude, longitude: coordinate.longitude))
+        let info = "\(transport) 약 \(minutes)분 이동 · \(ids.count)곳 · 직선 추정"
+        let facts = JejuUI.label(info, size: 12, weight: .semibold, color: palette.muted, lines: 0)
+        let column = JejuUI.stack(.vertical, spacing: 4, [title, route, facts])
         card.addSubview(image)
         card.addSubview(column)
         NSLayoutConstraint.activate([
             image.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
             image.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
-            image.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+            image.bottomAnchor.constraint(lessThanOrEqualTo: card.bottomAnchor, constant: -12),
             image.widthAnchor.constraint(equalToConstant: 96),
             image.heightAnchor.constraint(equalToConstant: 80),
+            column.topAnchor.constraint(greaterThanOrEqualTo: card.topAnchor, constant: 12),
             column.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 12),
             column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -12),
             column.centerYAnchor.constraint(equalTo: card.centerYAnchor),
         ])
         card.isAccessibilityElement = true
-        card.accessibilityLabel = "\(name) 코스, \(route.text ?? "")"
+        card.accessibilityLabel = "\(name) 코스, \(route.text ?? ""), \(info)"
         return card
     }
 }

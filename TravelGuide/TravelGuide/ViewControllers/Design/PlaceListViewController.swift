@@ -579,7 +579,13 @@ final class DiscoverListViewController: PlaceListViewController {
         noticeTask?.cancel()
         courseNotice.isHidden = true
         if let editor = (editingRoute as UIViewController?) ?? editingHalla {
-            navigationController?.popToViewController(editor, animated: true)
+            if let target = editor.navigationController, target !== navigationController {
+                navigationController?.popViewController(animated: false)
+                target.popToViewController(editor, animated: false)
+                target.tabBarController?.selectedViewController = target
+            } else {
+                navigationController?.popToViewController(editor, animated: true)
+            }
         } else {
             go("DIS-VC-002-button-2-segue")
         }

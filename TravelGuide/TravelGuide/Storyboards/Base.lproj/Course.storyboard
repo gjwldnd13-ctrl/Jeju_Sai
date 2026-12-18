@@ -570,10 +570,10 @@
             </objects>
             <point key="canvasLocation" x="-31.297709923664122" y="0.0"/>
         </scene>
-        <!--localDetailNavigation-->
+        <!--rainyDetail-->
         <scene sceneID="COU-RF-001-scene">
             <objects>
-                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="localDetailNavigation" id="COU-RF-001" sceneMemberID="viewController"/>
+                <viewControllerPlaceholder storyboardName="Weather" referencedIdentifier="rainyDetail" id="COU-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="COU-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-1781" y="1075"/>

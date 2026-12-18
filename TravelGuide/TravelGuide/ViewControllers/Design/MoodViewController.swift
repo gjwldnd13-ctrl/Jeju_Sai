@@ -126,6 +126,17 @@ final class MoodViewController: ImmersiveFlowViewController {
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
+        if let detail = segue.destination as? RainyDetailViewController, let place = sender as? Place {
+            let current = conditions
+            let ids = proposedPlaceIDs(at: .now)
+            detail.place = place
+            detail.draftIDs = ids
+            detail.onDraftChange = { [weak self] updated in
+                self?.editedCourse = (current, updated)
+                self?.reloadSheet()
+            }
+            return
+        }
         if let list = segue.destination as? DiscoverListViewController {
             let current = conditions
             list.moodIDs = proposedPlaceIDs(at: Date())
@@ -156,7 +167,6 @@ final class MoodViewController: ImmersiveFlowViewController {
         let ids = proposedPlaceIDs(at: .now)
         sheet.footerButton.isEnabled = !ids.isEmpty
         let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: origin)
-        let ranked = JejuSample.rankedPlaces(active: isActivePace, preferences: TravelPreference.selected, origin: origin)
         return [
             locationChip(),
             JejuUI.label("내 위치 기준, 어디를 여행할까요?", size: 26, weight: .heavy, color: palette.ink, lines: 0),
@@ -164,13 +174,7 @@ final class MoodViewController: ImmersiveFlowViewController {
             sectionTitle("오늘의 맞춤 코스", hint: "취향 반영"),
             planCard(ids: ids, minutes: minutes),
             sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
-            JejuUI.stack(.horizontal, spacing: 8, ranked.prefix(2).map { place in
-                let minutes = JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: origin)
-                return spotCard(place, detail: "\(minutes)분 거리 · 차량 기준") { [weak self] in
-                    JejuSample.selectedPlace = place
-                    self?.go(Segue.detail)
-                }
-            }).distributed(),
+            localDiscoveryCards(detailSegue: Segue.detail),
         ]
     }
 

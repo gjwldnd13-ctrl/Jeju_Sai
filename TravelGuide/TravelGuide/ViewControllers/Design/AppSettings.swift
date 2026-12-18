@@ -1,15 +1,28 @@
 import CoreLocation
 import UIKit
 
-/// 온보딩에서 고른 취향과 완료 시각. 화면설계서 v1.0의 "앱 실행 규칙"(24시간 주기)이 이 값을 쓴다.
+/// 취향은 다음 여행에도 유지하고, 여행 날짜는 제주 현지 시각으로 비교한다.
 enum OnboardingStore {
     private static let themesKey = "jejusai-onboarding-themes"
     private static let transportKey = "jejusai-onboarding-transport"
     private static let regionKey = "jejusai-onboarding-region"
     private static let completedKey = "jejusai-onboarding-completed-at"
 
-    /// 온보딩 완료 뒤 이 시간이 지나면 앱을 열 때 온보딩을 다시 보여 준다.
-    static let renewInterval: TimeInterval = 24 * 60 * 60
+    private static let tripKey = "jejusai-trip-dates"
+    static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        return calendar
+    }()
+    static var today: Date { calendar.startOfDay(for: Date()) }
+    static var trip: ClosedRange<Date>? {
+        get {
+            guard let days = UserDefaults.standard.array(forKey: tripKey) as? [Date],
+                  days.count == 2, days[0] <= days[1], days[1] >= today else { return nil }
+            return days[0]...days[1]
+        }
+        set { UserDefaults.standard.set(newValue.map { [$0.lowerBound, $0.upperBound] }, forKey: tripKey) }
+    }
 
     /// 취향 분류 이름. 시안의 `referenceThemes`와 같다.
     static let themeNames = ["로컬 맛집", "힐링 · 웰니스", "트레킹 · 액티비티", "문화 · 공간", "한라산 등반"]
@@ -38,13 +51,8 @@ enum OnboardingStore {
         set { UserDefaults.standard.set(newValue, forKey: completedKey) }
     }
 
-    /// 온보딩을 마친 지 24시간이 지나지 않았으면 `true`. 이때는 온보딩 없이 바로 지도로 간다.
-    static var isFresh: Bool {
-        guard let completedAt else { return false }
-        return Date().timeIntervalSince(completedAt) < renewInterval
-    }
+    static var isFresh: Bool { trip != nil }
 
-    /// 온보딩을 끝낸 순간을 기록한다. 24시간은 여기서부터 센다.
     static func complete(themes: [String]? = nil, transport: String? = nil, region: String? = nil) {
         let selectedThemes = themes ?? []
         self.themes = selectedThemes.isEmpty ? self.themes : selectedThemes
@@ -53,20 +61,8 @@ enum OnboardingStore {
         completedAt = Date()
     }
 
-    /// 마이 화면의 "다음 취향 확인" 문구. 예: "오늘 18:30", "내일 09:10".
-    static var nextCheckText: String {
-        guard let completedAt else { return "지금 다시 확인해 주세요" }
-        let due = completedAt.addingTimeInterval(renewInterval)
-        if due <= Date() { return "지금 다시 확인해 주세요" }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.dateFormat = "HH:mm"
-        let day = Calendar.current.isDateInToday(due) ? "오늘" : "내일"
-        return "\(day) \(formatter.string(from: due))"
-    }
-
     static func reset() {
-        for key in [themesKey, transportKey, regionKey, completedKey] { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [tripKey, themesKey, transportKey, regionKey, completedKey] { UserDefaults.standard.removeObject(forKey: key) }
         TravelPreference.reset()
     }
 }

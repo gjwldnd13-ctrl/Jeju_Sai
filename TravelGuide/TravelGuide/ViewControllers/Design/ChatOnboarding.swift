@@ -14,7 +14,7 @@ final class OnboardingNavigationController: UINavigationController {
     }
 }
 
-/// 첫 실행(또는 24시간 뒤)에 보여 주는 대화형 온보딩(화면설계서 SC-01).
+/// 첫 실행과 여행 종료 후 날짜를 확인하는 대화형 온보딩(SC-01).
 /// 날씨 인사 뒤 질문 두 개(오늘 하고 싶은 것, 이동수단)에 답하면 지도로 간다.
 final class ChatOnboardingViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: 화면 부품(스토리보드)
@@ -74,6 +74,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     private enum ReplyAction {
         case keepPreferences, restartQuestions
+        case tripDates
         case theme(String), transport(String)
     }
 
@@ -95,6 +96,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     var skipsSavedPreferences = false
+    private var trip = OnboardingStore.trip
 
     private enum Question { case theme, transport }
 
@@ -213,7 +215,15 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             try? await Task.sleep(for: .milliseconds(100))
         }
         await say([greeting()], lead: true)
-        if OnboardingStore.completedAt != nil && !skipsSavedPreferences {
+        await askDates()
+    }
+
+    private func askDates() async {
+        if trip == nil {
+            let prompt: ChatLine = "제주에는 언제부터 언제까지 있을 거야?"
+            await say([prompt])
+            offer([Reply(title: "여행 기간 선택", action: .tripDates)], question: prompt)
+        } else if OnboardingStore.completedAt != nil && !skipsSavedPreferences {
             let themes = OnboardingStore.themes
             await say([ChatLine { language in
                 language.format("지난번 취향\n%@\n오늘도 그대로 갈까?", themes.map(language.text).joined(separator: "\n"))
@@ -259,9 +269,22 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     private func answer(_ reply: Reply) async {
         guard !busy, !finished else { return }
+        if case .tripDates = reply.action {
+            view.endEditing(true)
+            TripDatesViewController.show(from: self) { [weak self] dates in
+                guard let self else { return }
+                self.trip = dates
+                self.clearReplies()
+                self.append(ChatLine { $0.tripSummary(dates) }, mine: true)
+                self.busy = true
+                Task { await self.askDates() }
+            }
+            return
+        }
         clearReplies()
         append(ChatLine(stringLiteral: reply.title), mine: true)
         switch reply.action {
+        case .tripDates: return
         case .keepPreferences:
             finish()
         case .restartQuestions:
@@ -314,12 +337,14 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         displayedLines.removeAll()
         Task {
             await say([greeting()], lead: true)
-            await ask(.theme)
+            trip = OnboardingStore.trip
+            await askDates()
         }
     }
 
     private func finish() {
-        guard !finished else { return }
+        guard !finished, let trip else { return }
+        OnboardingStore.trip = trip
         finished = true
         view.endEditing(true)
         stopTracking()

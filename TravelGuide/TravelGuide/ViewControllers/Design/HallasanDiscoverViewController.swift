@@ -1,5 +1,22 @@
 import UIKit
 
+/// 공통 발견 목록에 한라산 편집 코스를 전달하고, 목록의 복귀 대상도 함께 구성한다.
+final class HallaLocalDiscoverySegue: UIStoryboardSegue {
+    override func perform() {
+        guard let list = destination as? DiscoverListViewController else { return }
+        let editor = UIStoryboard(name: "Hallasan", bundle: nil)
+            .instantiateViewController(withIdentifier: "hallaCourse") as! HallasanCourseViewController
+        list.editingHalla = editor
+        if let navigation = source.navigationController {
+            navigation.setViewControllers(navigation.viewControllers + [editor, list], animated: true)
+        } else {
+            let navigation = UINavigationController()
+            navigation.setViewControllers([editor, list], animated: false)
+            source.present(navigation, animated: true)
+        }
+    }
+}
+
 /// 한라산 화면들이 함께 쓰는 선택값(목표, 출발 시각, 고른 코스). 앱을 다시 열어도 남도록 `UserDefaults`에 둔다.
 enum HallaSelection {
     private static let goalKey = "jejusai-halla-goal"
@@ -140,6 +157,7 @@ final class HallasanDiscoverViewController: ImmersiveFlowViewController {
         let destination = (segue.destination as? UINavigationController)?.topViewController ?? segue.destination
         if segue.identifier == Segue.detail, let detail = destination as? HallaPlaceDetailViewController {
             detail.entry = sender as? Place ?? JejuSample.selectedPlace
+            detail.onCourseChanged = { [weak self] in self?.reloadSheet() }
         }
     }
 
@@ -425,6 +443,7 @@ final class HallasanDiscoverViewController: ImmersiveFlowViewController {
         HallaDesign.label(row, 111, item.place.name)
         HallaDesign.label(row, 113, "\(item.type) · \(item.distanceLabel)\n\(item.place.address)", color: palette.muted)
         HallaDesign.label(row, 114, added.map { $0 == .before ? "산행 전 코스에 추가됨" : "하산 후 코스에 추가됨" }, color: palette.accent)
+        (row.viewWithTag(115) as? UIImageView)?.tintColor = palette.muted
         PlacePhoto.show(item.place, in: row.viewWithTag(112) as! UIImageView)
         row.accessibilityLabel = "\(item.place.name), \(item.type), \(item.distanceLabel)"
         row.isAccessibilityElement = true
@@ -459,8 +478,17 @@ final class HallasanDiscoverViewController: ImmersiveFlowViewController {
     // MARK: 로컬 발견
 
     private func localDiscover() -> UIView {
+        let heading = sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기", link: { [weak self] in self?.go(Segue.discover) })
+        if let button = (heading as? UIStackView)?.arrangedSubviews.compactMap({ $0 as? UIButton }).first {
+            var config = button.configuration
+            config?.image = UIImage(systemName: "chevron.right",
+                                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
+            config?.imagePlacement = .trailing
+            config?.imagePadding = 4
+            button.configuration = config
+        }
         return JejuUI.stack(.vertical, spacing: 10, [
-            sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
+            heading,
             localDiscoveryCards(detailSegue: Segue.detail),
         ])
     }

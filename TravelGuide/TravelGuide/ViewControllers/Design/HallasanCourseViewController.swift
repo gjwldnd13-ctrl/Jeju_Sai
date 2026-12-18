@@ -6,6 +6,11 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private let data: HallaDataSource = CatalogHallaData()
     private var planner: HallaPlanner
     private let directions = CourseDirections()
+    private let entranceDirections = CourseDirections()
+    private var entranceKey: [Double]?
+    private var trailGeometry: HallaTrailGeometry?
+    private var trailTask: Task<Void, Never>?
+    private var trailLoadKey: String?
 
     private var transferTransport: String {
         let selected = OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
@@ -136,6 +141,12 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         super.viewWillDisappear(animated)
         stopReorder.cancel()
         directions.cancel()
+        clearEntranceDirections()
+        if trailTask != nil {
+            trailTask?.cancel()
+            trailTask = nil
+            trailLoadKey = nil
+        }
     }
 
     override func reloadSheet() {
@@ -154,6 +165,8 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         planner.date = Date()
         HallaDesign.configureRecommendations(&planner)
         titleLabel.text = course?.name ?? "한라산 탐방로"
+        loadTrailGeometry(for: course)
+        updateEntranceDirections()
         let points = course.map { mapPoints(for: $0) } ?? []
         directions.update(places: points.map(\.place), origin: nil, transport: transferTransport,
                           isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
@@ -170,7 +183,57 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func updateMapDisplay() {
         creditLabel.text = course.map { mapCredit(for: $0) }
-        backgroundMap.showPoints(course.map { mapPoints(for: $0) } ?? [], lines: directions.lines)
+        backgroundMap.showPoints(course.map { mapPoints(for: $0) } ?? [], lines: directions.lines,
+                                 trail: trailGeometry, entranceLines: displayedEntranceLines)
+    }
+
+    private var displayedEntranceLines: [MKPolyline] {
+        guard entranceKey != nil, let course, let start = trailGeometry?.locations.first(where: { $0.kind == "lineStart" }) else { return [] }
+        return HallaCourseMapView.connectedEntranceLines(entranceDirections.lines, from: start.coordinate,
+                                                         to: course.place.coordinate)
+    }
+
+    private func loadTrailGeometry(for course: HallaCourse?) {
+        let key = course.map { [$0.place.id, $0.place.trailGeometryURL ?? "", $0.place.trailGeometryStatus ?? ""].joined(separator: "|") }
+        guard key != trailLoadKey else { return }
+        trailTask?.cancel()
+        trailTask = nil
+        trailGeometry = nil
+        trailLoadKey = key
+        guard let place = course?.place, HallaTrailGeometry.permitsDisplay(for: place) else { return }
+        trailTask = Task { [weak self] in
+            let geometry = await HallaTrailGeometryStore.shared.geometry(for: place)
+            guard !Task.isCancelled, let self, self.trailLoadKey == key else { return }
+            self.trailGeometry = geometry
+            self.trailTask = nil
+            self.updateEntranceDirections()
+            self.updateMapDisplay()
+            self.reloadSheet()
+        }
+    }
+
+    private func clearEntranceDirections() {
+        entranceKey = nil
+        entranceDirections.update(places: [], origin: nil, transport: "도보", isDragging: { false }, completed: {})
+    }
+
+    /// 개요 선형은 길찾기에 쓰지 않는다. 입구와 이동 기준점 사이의 실제 접근 경로만 별도로 조회한다.
+    private func updateEntranceDirections() {
+        guard let course, mapPoints(for: course).count > 1,
+              let start = trailGeometry?.locations.first(where: { $0.kind == "lineStart" }),
+              course.place.distance(from: CLLocation(latitude: start.latitude, longitude: start.longitude)) > 20 else {
+            clearEntranceDirections()
+            return
+        }
+        let key = [start.latitude, start.longitude, course.place.latitude, course.place.longitude]
+        guard entranceKey != key else { return }
+        entranceKey = key
+        let origin = SavedCourse.Origin(latitude: start.latitude, longitude: start.longitude)
+        entranceDirections.update(places: [course.place], origin: origin, transport: "도보",
+                                  isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
+            self?.updateMapDisplay()
+            self?.reloadSheet()
+        }
     }
 
     private func updateSavedButton() {
@@ -241,7 +304,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
         let after = afterIDs.filter { HallaExtras.resolve($0) != nil }
         if !before.isEmpty || !after.isEmpty {
-            views.append(JejuUI.label("산행 코스는 고정이에요. 추가한 장소만 ≡를 끌어 산행 전이나 하산 후로 옮기거나 뺄 수 있어요.",
+            views.append(JejuUI.label("산행 코스는 고정이에요. 추가한 장소의 순서 변경 아이콘을 끌어 산행 전이나 하산 후로 옮기거나 뺄 수 있어요.",
                                       size: 12, color: palette.muted, lines: 0))
         }
         views.append(contentsOf: before.enumerated().map { extraRow(id: $0.element, number: $0.offset + 1, isBefore: true) })
@@ -279,7 +342,8 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private func embeddedMap(_ course: HallaCourse) -> UIView {
         let box = HallaDesign.view("hallaEmbeddedMap")
         let map = box.viewWithTag(151) as! HallaCourseMapView
-        map.showPoints(mapPoints(for: course), lines: directions.lines)
+        map.showPoints(mapPoints(for: course), lines: directions.lines, trail: trailGeometry,
+                       entranceLines: displayedEntranceLines)
         HallaDesign.label(box, 152, mapCredit(for: course), color: UIColor(hex: 0x231F2B))
         let reset = box.viewWithTag(153) as! UIButton
         reset.accessibilityLabel = "지도 중심으로"
@@ -304,16 +368,14 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func mapCredit(for course: HallaCourse) -> String {
         let credits = mapPoints(for: course).compactMap { $0.place.coordinateCredit }
-        var lines = ["산행 전·하산 후 장소 및 탐방로 대표 위치"]
-        if mapPoints(for: course).count > 1 {
-            lines.append("산행 전후 \(transferTransport) 이동 · \(directions.summary)")
-            if directions.lines.contains(where: { $0.subtitle == "직선" }) {
-                lines.append("점선은 실제 길찾기 경로가 아닌 직선 연결입니다.")
-            }
-            if directions.usesODsay { lines.append("powered by www.ODsay.com") }
+        var sources: [String] = []
+        if let trailGeometry {
+            sources.append(trailGeometry.caption)
         }
-        for credit in credits where !lines.contains(credit) { lines.append(credit) }
-        return lines.joined(separator: "\n")
+        if mapPoints(for: course).count > 1, directions.usesODsay {
+            sources.append("powered by www.ODsay.com")
+        }
+        return HallaMapCaption.join(sources + credits)
     }
 
     private func startChips() -> UIView {
@@ -395,6 +457,8 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     /// 순서를 바꾸는 손잡이. 끌어서 옮기고, 손으로 끌기 어려우면 접근성 동작으로 산행 전·하산 후로 옮긴다.
     private func reorderHandle(for title: String, id: String, index: Int, isBefore: Bool) -> UIView {
         let handle = stopReorder.makeHandle(title: title, index: index, tint: palette.muted)
+        handle.image = UIImage(systemName: "line.3.horizontal",
+                               withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold))
 
         let stageCount = course.map { planner.stages(for: $0).count } ?? 0
         let beforeCount = beforeIDs.filter { HallaExtras.resolve($0) != nil }.count

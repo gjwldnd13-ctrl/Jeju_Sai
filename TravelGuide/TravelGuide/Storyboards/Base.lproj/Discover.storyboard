@@ -289,7 +289,7 @@
                         <outlet property="trailingButton" destination="DIS-VC-001-trailing" id="DIS-VC-001-out-trailingButton"/>
                         <segue destination="DIS-RF-001" kind="custom" identifier="DIS-VC-001-button-1-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="DIS-VC-001-button-1-segue"/>
                         <segue destination="DIS-VC-002" kind="show" identifier="DIS-VC-001-button-2-segue" id="DIS-VC-001-button-2-segue"/>
-                        <segue destination="DIS-NV-001" kind="presentation" identifier="DIS-VC-001-button-3-segue" id="DIS-VC-001-button-3-segue"/>
+                        <segue destination="DIS-RF-003" kind="presentation" identifier="DIS-VC-001-button-3-segue" id="DIS-VC-001-button-3-segue"/>
                         <segue destination="DIS-RF-002" kind="custom" identifier="DIS-VC-001-button-4-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="DIS-VC-001-button-4-segue"/>
                     </connections>
                 </viewController>
@@ -702,6 +702,9 @@
                                             <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-visit-details">
                                                 <rect key="frame" x="0.0" y="403" width="353" height="80"/>
                                             </stackView>
+                                            <stackView opaque="NO" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-visit-container">
+                                                <rect key="frame" x="0.0" y="480" width="353" height="0.0"/>
+                                            </stackView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
@@ -768,6 +771,7 @@
                         <outlet property="locationLabel" destination="DIS-REC-location" id="DIS-REC-out-location"/>
                         <outlet property="recommendation" destination="DIS-REC-recommendation" id="DIS-REC-out-recommendation"/>
                         <outlet property="visitDetails" destination="DIS-REC-visit-details" id="DIS-REC-out-visit-details"/>
+                        <outlet property="visitContainer" destination="DIS-REC-visit-container" id="DIS-REC-visit-out"/>
                         <outlet property="courseNotice" destination="DIS-REC-toast" id="DIS-REC-toast-out"/>
                         <outlet property="scrollView" destination="DIS-REC-016" id="DIS-REC-034"/>
                     </connections>
@@ -775,6 +779,13 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="DIS-REC-035" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="2300" y="1500"/>
+        </scene>
+        <scene sceneID="DIS-RF-003-scene">
+            <objects>
+                <viewControllerPlaceholder storyboardName="Weather" referencedIdentifier="rainyDetail" id="DIS-RF-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="DIS-RF-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-3320" y="520"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

@@ -3,6 +3,8 @@ import UIKit
 
 final class RainyDetailViewController: PageViewController {
     var place: Place?
+    private let photoSeed = Int.random(in: 0...Int.max)
+    private var example: (id: String, view: UIView)?
 
     override var pagePalette: PagePalette { .adaptive }
 
@@ -14,22 +16,21 @@ final class RainyDetailViewController: PageViewController {
     @IBOutlet private weak var locationLabel: UILabel!
     @IBOutlet private weak var recommendation: UIStackView!
     @IBOutlet private weak var visitDetails: UIStackView!
-    @IBOutlet private weak var kakaoButton: UIButton!
-    @IBOutlet private weak var naverButton: UIButton!
-    @IBOutlet private weak var feedbackCard: UIStackView!
-    @IBOutlet private weak var feedbackTitle: UILabel!
-    @IBOutlet private weak var feedbackMessage: UILabel!
-    @IBOutlet private weak var voteOptions: UIStackView!
-    @IBOutlet private weak var positiveVote: UIButton!
-    @IBOutlet private weak var negativeVote: UIButton!
-    weak var sourceCourse: WeatherCourseViewController?
+    @IBOutlet private weak var visitContainer: UIStackView!
+    private lazy var visitView = PlaceVisitView.make()
+
+    weak var sourceCourse: RouteFlowViewController?
+    var visit: PlaceDetailViewController.CourseVisit?
+    var draftIDs: [String]?
+    var onDraftChange: (([String]) -> Void)?
+    override var hidesJourneyBar: Bool { true }
     private lazy var actions = PlaceActionBar(in: self, scroll: scrollView)
 
     override func viewDidLoad() {
         super.viewDidLoad()
         photoCaption.textAlignment = .center
         guard let place else { return }
-        PlacePhoto.show(place, in: photo) { [weak self] in
+        PlacePhoto.show(place, in: photo, seed: photoSeed) { [weak self] in
             self?.photoCaption.isHidden = true
         }
     }
@@ -45,10 +46,18 @@ final class RainyDetailViewController: PageViewController {
         locationLabel.text = locationText(for: place)
         locationLabel.textColor = pagePalette.muted
 
+        let rainy = draftIDs == nil && sourceCourse == nil
+        let matches = TravelPreference.allCases.filter { TravelPreference.selected.contains($0) && $0.matches(place) }
+        let summary = matches.isEmpty ? "\(place.locality)의 \(place.categoryName)" : "내 취향과 일치 · " + matches.map(\.title).joined(separator: ", ")
         var reason: [UIView] = [
-            heading("왜 오늘 가면 좋을까?", size: 16),
-            JejuUI.label(recommendationText(for: place), size: 14, color: pagePalette.ink, lines: 0),
+            heading(rainy ? "왜 오늘 가면 좋을까?" : "장소 정보", size: 16),
+            JejuUI.label(rainy ? recommendationText(for: place) : summary, size: 14, color: pagePalette.ink, lines: 0),
         ]
+        if let visit {
+            let stop = visit.stop
+            let range = "\(JejuSample.clockText(stop.arrive)) ~ \(JejuSample.clockText(stop.arrive + stop.stay))"
+            reason.append(bodyText("예상 방문 시간 \(range)\n\(visit.warning?.text ?? "예상 방문 시간에 운영 중")", size: 14))
+        }
         if place.name == "엉또폭포" {
             reason.append(bodyText("권역 예보만으로 폭포 물줄기를 확인할 수 없어요.", size: 13))
             let cctv = URL(string: "https://www.funjeju.com/bbs/board.php?bo_table=cctv&wr_id=53")
@@ -56,76 +65,21 @@ final class RainyDetailViewController: PageViewController {
         }
         replaceContent(in: recommendation, with: [detailCard(JejuUI.stack(.vertical, spacing: 8, reason))])
         replaceContent(in: visitDetails, with: [rainyVisitCard(for: place)])
-        updateDirections()
-        updateFeedback(for: place)
+        visitView.configure(place: place, in: self, container: visitContainer)
 
-        guard let route = sourceCourse else { return }
-        let added = route.ids.contains(place.id)
-        actions.update(id: place.id, added: added, canToggle: !(added && route.ids.count == 1), course: { [weak self, weak route] in
-            guard let self, let route else { return }
-            route.togglePlace(place.id)
+        let route = sourceCourse ?? weatherCourse
+        guard let ids = draftIDs ?? route?.ids else { return }
+        let added = ids.contains(place.id)
+        let canToggle = route?.itineraryIDs == nil && (!added || ids.count > 1)
+        actions.update(id: place.id, added: added, canToggle: canToggle, course: { [weak self, weak route] in
+            guard let self else { return }
+            if let onDraftChange {
+                onDraftChange(added ? ids.filter { $0 != place.id } : ids + [place.id])
+            } else {
+                route?.togglePlace(place.id)
+            }
             self.goBack()
         }, favoriteChanged: { [weak self] in self?.reload() })
-    }
-
-    private func updateDirections() {
-        var kakao = JejuUI.actionStyle("카카오맵 길찾기", primary: true, size: 16)
-        kakao.baseBackgroundColor = PagePalette.cream.accent
-        kakaoButton.configuration = kakao
-        kakaoButton.accessibilityTraits.insert(.link)
-
-        var naver = JejuUI.actionStyle("네이버지도 열기", primary: false, size: 16)
-        naver.baseBackgroundColor = .clear
-        naver.baseForegroundColor = pagePalette.ink
-        naver.background.strokeColor = pagePalette.ink
-        naver.background.strokeWidth = 1.5
-        naverButton.configuration = naver
-        naverButton.accessibilityTraits.insert(.link)
-    }
-
-    @IBAction private func openKakaoMap(_ sender: UIButton) {
-        guard let place, let name = encodedMapName(for: place),
-              let url = URL(string: "https://map.kakao.com/link/to/\(name),\(place.latitude),\(place.longitude)") else { return }
-        UIApplication.shared.open(url)
-    }
-
-    @IBAction private func openNaverMap(_ sender: UIButton) {
-        guard let place, let name = encodedMapName(for: place),
-              let url = URL(string: "https://map.naver.com/p/search/\(name)") else { return }
-        UIApplication.shared.open(url)
-    }
-
-    private func encodedMapName(for place: Place) -> String? {
-        place.name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~")))
-    }
-
-    @IBAction private func recordVote(_ sender: UIButton) {
-        guard let place else { return }
-        JourneyStore.shared.recordRainyVote(sender === positiveVote, for: place.id)
-        updateFeedback(for: place)
-    }
-
-    private func updateFeedback(for place: Place) {
-        let store = JourneyStore.shared
-        let vote = store.rainyVote(for: place.id)
-        feedbackCard.backgroundColor = cardFill
-        feedbackCard.layer.cornerRadius = 16
-        feedbackTitle.textColor = pagePalette.ink
-        feedbackMessage.textColor = pagePalette.muted
-        feedbackMessage.text = store.errorMessage ?? (vote == nil ? "다녀온 뒤 한 번 눌러 주세요." : "이 기기에 평가를 기록했어요.")
-        voteOptions.backgroundColor = UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49))
-        voteOptions.layer.cornerRadius = 14
-        styleVote(positiveVote, title: "좋았어요", selected: vote == true)
-        styleVote(negativeVote, title: "별로였어요", selected: vote == false)
-    }
-
-    private func styleVote(_ button: UIButton, title: String, selected: Bool) {
-        var config = JejuUI.actionStyle(title, primary: selected)
-        config.baseBackgroundColor = selected ? PagePalette.cream.accent : .clear
-        config.background.strokeWidth = 0
-        button.configuration = config
-        button.isSelected = selected
-        button.accessibilityTraits = selected ? [.button, .selected] : .button
     }
 
     private func recommendationText(for place: Place) -> String {
@@ -164,10 +118,14 @@ final class RainyDetailViewController: PageViewController {
            !hours.contains(where: { $0.contains(lastAdmission) }) {
             hours[0] += " · 입장 마감 \(lastAdmission)"
         }
-        let values = [
+        var values = [
             ("주소", place.address), ("카테고리", guide?.category ?? place.categoryName),
+            ("장소 유형", place.indoorLabel), ("체류 시간", place.visitLabel),
             ("운영시간", hours.joined(separator: "\n")),
         ] + Self.visitFields(for: place)
+        if let phone = place.phoneNumber, !phone.isEmpty { values.append(("전화", phone)) }
+        if let time = place.recommendedTimeLabel { values.append(("추천 시간", time)) }
+        if !place.displayTags.isEmpty { values.append(("특징", place.displayTags.joined(separator: " · "))) }
         var rows: [UIView] = values.map { title, value in
             let label = bodyText(title, size: 13)
             label.widthAnchor.constraint(equalToConstant: 72).isActive = true
@@ -176,10 +134,40 @@ final class RainyDetailViewController: PageViewController {
             row.alignment = .top
             return row
         }
-        if let url = URL(string: place.detailsSourceURL ?? place.sourceURL), url.scheme == "https" || url.scheme == "http" {
+        if let url = Place.officialPage(for: place) {
             rows.append(textLink("공식 장소 정보", url: url))
+        } else {
+            rows.append(exampleImage(for: place))
         }
         return detailCard(JejuUI.stack(.vertical, spacing: 9, rows))
+    }
+
+    private func exampleImage(for place: Place) -> UIView {
+        if let example, example.id == place.id { return example.view }
+        let image = UIImageView(image: place.image)
+        image.contentMode = .scaleAspectFill
+        image.clipsToBounds = true
+        image.layer.cornerRadius = 12
+        image.heightAnchor.constraint(equalToConstant: 116).isActive = true
+        image.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let caption = JejuUI.label("\(place.categoryName) 대표 이미지", size: 12, color: pagePalette.muted)
+        caption.textAlignment = .center
+        let stack = JejuUI.stack(.vertical, spacing: 5, [image, caption])
+        example = (place.id, stack)
+
+        // 상단에서 먼저 시도하는 테마는 피하고, 좋아요 등으로 갱신할 때는 유지한다.
+        let urls = PlacePhoto.themeURLs(place, seed: photoSeed)
+        let choices = PlacePhoto.actualURL(place) == nil ? Array(urls.dropFirst()) : urls
+        Task { [weak image] in
+            for url in choices.shuffled() {
+                guard image != nil else { return }
+                if let photo = await PlacePhoto.load(url) {
+                    image?.image = photo
+                    return
+                }
+            }
+        }
+        return stack
     }
 
     private static func visitFields(for place: Place) -> [(String, String)] {

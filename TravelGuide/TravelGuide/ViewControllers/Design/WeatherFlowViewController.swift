@@ -97,6 +97,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         static let rest = "places:비 오는 날 쉬기"
         static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
+        static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
 
     private var weatherIndex: Int {
@@ -112,7 +113,6 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     @IBOutlet private weak var readingStack: UIStackView!
 
     override var showsSheetTabBar: Bool { false }
-    override var palette: FlowPalette { .cool }
     override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "시연 날씨 전환") }
     override var primaryTitle: String { "지금 날씨 맞춤 코스 보기" }
 
@@ -130,6 +130,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         super.viewWillAppear(animated)
         // 탭에서 기존 날씨 화면을 다시 보여 줄 때도 날씨 요약부터 표시한다.
         setSheetExpanded(false, animated: false)
+        reloadSheet()
     }
 
     private var backgroundTask: Task<Void, Never>?
@@ -159,7 +160,17 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         applyWeather()
     }
 
-    override func primaryTapped() { go(Segue.planA) }
+    override func primaryTapped() { go(weatherCourse?.plan == "B" ? CoursePlan.alternative.rawValue : Segue.planA) }
+
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        (segue.destination as? DiscoverListViewController)?.editingRoute = weatherCourse
+        guard segue.identifier == Segue.localPlaceDetail,
+              let detail = segue.destination as? RainyDetailViewController,
+              let place = sender as? Place else { return }
+        detail.place = place
+        detail.sourceCourse = weatherCourse
+    }
 
     override func sheetStateChanged(_ expanded: Bool) {
         super.sheetStateChanged(expanded)
@@ -171,18 +182,18 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     override func buildSheetContent() -> [UIView] {
         let current = preview
         let category = JejuSample.weatherCategories[categoryIndex]
-        let candidate = Array(category.planA.prefix(2))
-        let ranked = JejuSample.rankedPlaces(active: false)
+        let course = weatherCourse
+        let candidate = course?.ids ?? Array(category.planA.prefix(2))
         return [
             weatherHeader(current),
             enjoyCard(current),
             avoidRestRow(current),
+            sectionTitle("오늘의 맞춤 코스", hint: "플랜 \(course?.plan ?? "A")"),
             categoryRow(),
-            candidateCard(category.name, ids: candidate),
+            coursePreview("\(category.name) 코스", ids: candidate, transport: course?.transport ?? "자동차",
+                          emptyText: "이 조건에 맞는 장소가 없어요"),
             sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
-            JejuUI.stack(.horizontal, spacing: 8, ranked.prefix(2).map { place in
-                return spotCard(place, detail: place.locality) { [weak self] in self?.go(Segue.enjoy) }
-            }).distributed(),
+            localDiscoveryCards(detailSegue: Segue.localPlaceDetail),
         ]
     }
 
@@ -221,30 +232,19 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             ])
         }
 
-        var locationConfig = UIButton.Configuration.plain()
-        var locationTitle = AttributedString("⌖ 제주 현지 위치 기반 ›")
-        locationTitle.font = .systemFont(ofSize: 13, weight: .bold)
-        locationConfig.attributedTitle = locationTitle
-        locationConfig.baseForegroundColor = .label
-        locationConfig.contentInsets = .zero
-        let location = UIButton(configuration: locationConfig)
-        location.contentHorizontalAlignment = .leading
-        location.accessibilityLabel = "제주 현지 위치 기반, 테마 선택으로 이동"
-        location.addAction(UIAction { [weak self] _ in self?.go(Segue.themes) }, for: .touchUpInside)
-
         let refresh = JejuUI.circleButton(symbol: "arrow.clockwise", label: "시연 날씨 전환")
-        refresh.configuration?.baseBackgroundColor = UIColor(hex: 0xEFF4FF)
+        refresh.configuration?.baseBackgroundColor = palette.sheet
         refresh.configuration?.baseForegroundColor = palette.ink
         refresh.configuration?.background.backgroundInsets = NSDirectionalEdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 5)
         refresh.addAction(UIAction { [weak self] _ in self?.trailingTapped() }, for: .touchUpInside)
 
-        let title = JejuUI.label(current.headline, size: 28, weight: .heavy, color: .label)
+        let title = JejuUI.label(current.headline, size: 26, weight: .heavy, color: .label)
         title.accessibilityTraits.insert(.header)
         title.adjustsFontSizeToFitWidth = true
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label("☂ \(current.temperature)°C · \(current.detail)", size: 14, weight: .bold, color: .label)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let controls = JejuUI.stack(.horizontal, spacing: 8, [location, refresh])
+        let controls = JejuUI.stack(.horizontal, spacing: 8, [locationChip(themesSegue: Segue.themes), UIView(), refresh])
         let warning = warningButton(current)
         warning.translatesAutoresizingMaskIntoConstraints = false
 
@@ -291,7 +291,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
 
     private func enjoyCard(_ current: JejuWeatherPreview) -> UIView {
         let card = UIControl()
-        card.layer.cornerRadius = 22
+        card.layer.cornerRadius = 19
         card.clipsToBounds = true
         card.translatesAutoresizingMaskIntoConstraints = false
         let image = UIImageView(image: UIImage(named: "ArtFalls"))
@@ -324,7 +324,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         func tile(symbol: String, title: String, text: String, segue: String) -> UIView {
             let control = UIControl()
             control.backgroundColor = palette.option
-            control.layer.cornerRadius = 18
+            control.layer.cornerRadius = 19
             control.layer.borderWidth = 1
             control.layer.borderColor = palette.line.cgColor
             let heading = JejuUI.label("\(symbol) \(title)", size: 16, weight: .heavy, color: palette.ink)
@@ -355,44 +355,13 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: category.name, palette: palette, height: 44)
             button.isSelected = index == categoryIndex
             button.addAction(UIAction { [weak self] _ in
-                self?.categoryIndex = index
-                self?.reloadSheet()
+                guard let self, categoryIndex != index else { return }
+                categoryIndex = index
+                weatherCourse?.updateHeading(CoursePlan.standard.title)
+                reloadSheet()
             }, for: .touchUpInside)
             return button
         }
         return JejuUI.stack(.horizontal, spacing: 8, buttons).distributed()
-    }
-
-    private func candidateCard(_ name: String, ids: [String]) -> UIView {
-        let card = UIView()
-        card.backgroundColor = palette.card
-        card.layer.cornerRadius = 18
-        card.layer.borderWidth = 1
-        card.layer.borderColor = palette.line.cgColor
-        card.clipsToBounds = true
-        let first = PlaceCatalog.shared.resolve(ids).first
-        let image = UIImageView(image: first?.image)
-        image.contentMode = .scaleAspectFill
-        image.clipsToBounds = true
-        image.layer.cornerRadius = 12
-        image.translatesAutoresizingMaskIntoConstraints = false
-        let title = JejuUI.label("\(name) 코스", size: 17, weight: .heavy, color: palette.ink)
-        let route = JejuUI.label(PlaceCatalog.shared.resolve(ids).map(\.name).joined(separator: " → "), size: 13, color: palette.muted, lines: 0)
-        let column = JejuUI.stack(.vertical, spacing: 4, [title, route])
-        card.addSubview(image)
-        card.addSubview(column)
-        NSLayoutConstraint.activate([
-            image.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 12),
-            image.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
-            image.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
-            image.widthAnchor.constraint(equalToConstant: 96),
-            image.heightAnchor.constraint(equalToConstant: 80),
-            column.leadingAnchor.constraint(equalTo: image.trailingAnchor, constant: 12),
-            column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -12),
-            column.centerYAnchor.constraint(equalTo: card.centerYAnchor),
-        ])
-        card.isAccessibilityElement = true
-        card.accessibilityLabel = "\(name) 코스, \(route.text ?? "")"
-        return card
     }
 }

@@ -284,6 +284,7 @@
                         <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 즐기기" id="WEA-VC-001-button-4-segue"/>
                         <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 쉬기" id="WEA-VC-001-button-5-segue"/>
                         <segue destination="WEA-RF-002" kind="custom" identifier="WEA-VC-001-button-6-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-6-segue"/>
+                        <segue destination="WEA-VC-004" kind="show" identifier="WEA-VC-001-local-place-detail" id="WEA-VC-001-local-place-detail"/>
                         <segue destination="WEA-RF-003" kind="show" identifier="WEA-VC-001-discover" id="WEA-VC-001-discover"/>
                     </connections>
                 </viewController>
@@ -590,53 +591,8 @@
                                             <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-visit-details">
                                                 <rect key="frame" x="0.0" y="1323" width="353" height="1000"/>
                                             </stackView>
-                                            <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-directions">
-                                                <rect key="frame" x="0.0" y="500" width="353" height="52"/>
-                                                <subviews>
-                                                    <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-kakao">
-                                                        <rect key="frame" x="0" y="0.0" width="172.5" height="52"/>
-                                                        <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="WEA-VC-004-kakao-min"/></constraints>
-                                                        <buttonConfiguration key="configuration" style="plain" title="카카오맵 길찾기"/>
-                                                        <connections><action selector="openKakaoMap:" destination="WEA-VC-004" eventType="touchUpInside" id="WEA-VC-004-kakao-action"/></connections>
-                                                    </button>
-                                                    <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-naver">
-                                                        <rect key="frame" x="180.5" y="0.0" width="172.5" height="52"/>
-                                                        <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="WEA-VC-004-naver-min"/></constraints>
-                                                        <buttonConfiguration key="configuration" style="plain" title="네이버지도 열기"/>
-                                                        <connections><action selector="openNaverMap:" destination="WEA-VC-004" eventType="touchUpInside" id="WEA-VC-004-naver-action"/></connections>
-                                                    </button>
-                                                </subviews>
-                                            </stackView>
-                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-feedback">
-                                                <rect key="frame" x="0.0" y="566" width="353" height="128"/>
-                                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
-                                                <subviews>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀와 보니 어땠어요?" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-feedback-title">
-                                                        <rect key="frame" x="0.0" y="0" width="353" height="19"/>
-                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="16"/>
-                                                    </label>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀온 뒤 한 번 눌러 주세요." numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-feedback-text">
-                                                        <rect key="frame" x="0.0" y="26" width="353" height="15"/>
-                                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
-                                                    </label>
-                                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-vote-options">
-                                                        <rect key="frame" x="0.0" y="52" width="353" height="44"/>
-                                                        <subviews>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-vote-like">
-                                                                <rect key="frame" x="0" y="0.0" width="172.5" height="44"/>
-                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="WEA-VC-004-vote-like-min"/></constraints>
-                                                                <buttonConfiguration key="configuration" style="plain" title="좋았어요"/>
-                                                                <connections><action selector="recordVote:" destination="WEA-VC-004" eventType="touchUpInside" id="WEA-VC-004-vote-like-action"/></connections>
-                                                            </button>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-vote-dislike">
-                                                                <rect key="frame" x="180.5" y="0.0" width="172.5" height="44"/>
-                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="WEA-VC-004-vote-dislike-min"/></constraints>
-                                                                <buttonConfiguration key="configuration" style="plain" title="별로였어요"/>
-                                                                <connections><action selector="recordVote:" destination="WEA-VC-004" eventType="touchUpInside" id="WEA-VC-004-vote-dislike-action"/></connections>
-                                                            </button>
-                                                        </subviews>
-                                                    </stackView>
-                                                </subviews>
+                                            <stackView opaque="NO" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-visit-container">
+                                                <rect key="frame" x="0.0" y="480" width="353" height="0.0"/>
                                             </stackView>
                                         </subviews>
                                     </stackView>
@@ -673,14 +629,7 @@
                         <outlet property="recommendation" destination="WEA-VC-004-recommendation" id="WEA-VC-004-o-recommendation"/>
                         <outlet property="scrollView" destination="WEA-VC-004-scroll" id="WEA-VC-004-o-scrollView"/>
                         <outlet property="visitDetails" destination="WEA-VC-004-visit-details" id="WEA-VC-004-o-visit-details"/>
-                        <outlet property="kakaoButton" destination="WEA-VC-004-kakao" id="WEA-VC-004-o-kakao"/>
-                        <outlet property="naverButton" destination="WEA-VC-004-naver" id="WEA-VC-004-o-naver"/>
-                        <outlet property="feedbackCard" destination="WEA-VC-004-feedback" id="WEA-VC-004-o-feedback"/>
-                        <outlet property="feedbackTitle" destination="WEA-VC-004-feedback-title" id="WEA-VC-004-o-feedback-title"/>
-                        <outlet property="feedbackMessage" destination="WEA-VC-004-feedback-text" id="WEA-VC-004-o-feedback-text"/>
-                        <outlet property="voteOptions" destination="WEA-VC-004-vote-options" id="WEA-VC-004-o-vote-options"/>
-                        <outlet property="positiveVote" destination="WEA-VC-004-vote-like" id="WEA-VC-004-o-vote-like"/>
-                        <outlet property="negativeVote" destination="WEA-VC-004-vote-dislike" id="WEA-VC-004-o-vote-dislike"/>
+                        <outlet property="visitContainer" destination="WEA-VC-004-visit-container" id="WEA-VC-004-visit-out"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-004-firstResponder" sceneMemberID="firstResponder"/>

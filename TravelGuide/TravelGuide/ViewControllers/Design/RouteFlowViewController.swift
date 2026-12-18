@@ -29,6 +29,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     private lazy var openedAt = Date()
     private var restoredStartMinutes: Int?
     private var arrivalTimeUpdates: [String: (Int) -> Void] = [:]
+    private var displayedWarnings: [OpeningHoursWarning?] = []
     fileprivate var followsDeviceClock: Bool { isWeather && restoredStartMinutes == nil }
     private var departureDate: Date { followsDeviceClock ? .now : (draftDeparture ?? openedAt) }
     private var departureCalendar: Calendar { isWeather ? .autoupdatingCurrent : OpeningHoursWarning.jejuCalendar }
@@ -71,7 +72,6 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     @IBOutlet private weak var planBar: UIStackView?
     @IBOutlet private weak var recenterButton: UIButton!
 
-    override var palette: FlowPalette { isWeather ? .cool : .warm }
     override var showsSheetTabBar: Bool { !usesLocalNavigation }
     private var saveAction: SavedCourses.Action { .init(saved: isSaved, modified: modified) }
     override var trailingButtonSpec: (symbol: String, label: String)? { ("heart", primaryTitle) }
@@ -137,7 +137,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         guard let planBar else { return }
         planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for key in ["A", "B"] {
-            let button = OptionButton(title: "플랜 \(key)", palette: .cool, height: 38)
+            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 38)
             button.isSelected = plan == key
             button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
             planBar.addArrangedSubview(button)
@@ -282,6 +282,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     fileprivate func updateArrivalTimes() {
+        let current = courseVisits(schedule.stops, on: departureDay)
+        if current.map(\.warning) != displayedWarnings, !stopReorder.isDragging {
+            renderCourse()
+            return
+        }
         for stop in schedule.stops {
             arrivalTimeUpdates[stop.place.id]?(stop.arrive)
         }
@@ -308,6 +313,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let schedule = self.schedule
         let day = departureDay
         let visits = courseVisits(schedule.stops, on: day)
+        displayedWarnings = visits.map(\.warning)
         var views: [UIView] = []
         if isWeather {
             views.append(weatherHeader())
@@ -332,9 +338,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
                 PaddedLabel(text: "☀ 노을 명소", size: 14, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFE3CF)), UIView(),
             ]))
         }
-        if !isWeather {
-            views.append(JejuUI.label("등록된 운영시간 기준", size: 12, color: palette.muted))
-        }
+        views.append(JejuUI.label("등록된 운영시간 기준", size: 12, color: palette.muted))
         for (index, visit) in visits.enumerated() {
             views.append(waypointRow(index: index, visit: visit))
         }
@@ -384,7 +388,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func configureMap(_ map: CourseMapView, visits: [PlaceDetailViewController.CourseVisit]) {
         let places = visits.map(\.stop.place)
-        guard usesLocalNavigation else {
+        guard usesLocalNavigation || isWeather else {
             map.showCourse(places, origin: origin, lines: directions.lines)
             return
         }
@@ -404,7 +408,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         map.clipsToBounds = true
         configureMap(map, visits: visits)
         map.heightAnchor.constraint(equalToConstant: 210).isActive = true
-        guard usesLocalNavigation else { return map }
+        guard usesLocalNavigation || isWeather else { return map }
 
         let areas = Set(visits.compactMap { $0.stop.place.area })
         let area = areas.count == 1 ? areas.first : nil
@@ -468,13 +472,25 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     private func operatingWarning(for stop: JejuSample.Stop, on day: Date) -> OpeningHoursWarning? {
-        guard !isWeather else { return nil }
-        return stop.openingWarning(on: day, includeClosingSoon: usesLocalNavigation)
+        stop.openingWarning(on: day, includeClosingSoon: usesLocalNavigation || isWeather)
     }
 
     private var waypointBackground: UIColor { isWeather ? palette.option : UIColor(hex: 0xE3F1F0) }
 
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        if let detail = segue.destination as? RainyDetailViewController,
+           let visit = sender as? PlaceDetailViewController.CourseVisit {
+            detail.place = visit.stop.place
+            detail.sourceCourse = self
+            detail.visit = visit
+        }
+    }
+
     private func openVisit(_ visit: PlaceDetailViewController.CourseVisit) {
+        if followsDeviceClock, let current = courseVisits(schedule.stops, on: departureDay).first(where: { $0.stop.place.id == visit.stop.place.id }) {
+            return performSegue(withIdentifier: detailSegue, sender: current)
+        }
         performSegue(withIdentifier: detailSegue, sender: visit)
     }
 
@@ -491,7 +507,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             self?.openVisit(visit)
         }, for: .touchUpInside)
 
-        let badge = JejuUI.label("\(index + 1)", size: 14, weight: .heavy, color: isWeather ? palette.ink : UIColor(hex: 0x8F3C14))
+        let badge = JejuUI.label("\(index + 1)", size: 14, weight: .heavy, color: isWeather ? palette.accentText : UIColor(hex: 0x8F3C14))
         badge.textAlignment = .center
         badge.backgroundColor = isWeather ? palette.accent : UIColor(hex: 0xFFE3CF)
         badge.layer.cornerRadius = 14
@@ -778,18 +794,6 @@ final class LocalCourseViewController: RouteFlowViewController {
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
-        if segue.identifier == detailSegue,
-           let visit = sender as? PlaceDetailViewController.CourseVisit,
-           let navigation = segue.destination as? UINavigationController,
-           let detail = navigation.viewControllers.first as? LocalDetailViewController {
-            detail.courseVisit = visit
-            if itineraryIDs == nil {
-                detail.canRemoveCourseStop = PlaceCatalog.shared.resolve(ids).count > 1
-                detail.removeCourseStop = { [weak self] in
-                    self?.removeStop(visit.stop.place.id) ?? false
-                }
-            }
-        }
         guard let picker = segue.destination as? CoursePlacePickerViewController else { return }
         picker.includedIDs = Set(ids)
         picker.onAdd = { [weak self] id in
@@ -847,18 +851,10 @@ final class WeatherCourseViewController: RouteFlowViewController {
         updateArrivalTimes()
     }
 
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        super.prepare(for: segue, sender: sender)
-        if let detail = segue.destination as? RainyDetailViewController,
-           let visit = sender as? PlaceDetailViewController.CourseVisit {
-            detail.place = visit.stop.place
-            detail.sourceCourse = self
-        }
-    }
     override var savedSegue: String { "COU-VC-002-button-4-segue" }
 }
 
-extension PageViewController {
+extension ViewController {
     var weatherCourse: WeatherCourseViewController? {
         let stacks = tabBarController?.viewControllers?.compactMap { $0 as? UINavigationController } ?? []
         return stacks.flatMap(\.viewControllers).compactMap { $0 as? WeatherCourseViewController }.first

@@ -245,6 +245,9 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
             .instantiateViewController(withIdentifier: toWeather ? Route.weather.rawValue : Route.mood.rawValue)
         let course = UIStoryboard(name: "Course", bundle: nil)
             .instantiateViewController(withIdentifier: toWeather ? Route.weatherCourse.rawValue : Route.localCourse.rawValue)
+        if let weather = course as? WeatherCourseViewController {
+            weather.transport = OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
+        }
 
         tabs[Tab.discover.rawValue].setViewControllers([discover], animated: false)
         tabs[Tab.course.rawValue].setViewControllers([course], animated: false)

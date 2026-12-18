@@ -57,6 +57,9 @@ final class HomeViewController: ViewController {
             self?.updateWeatherCard()
             self?.updateWeatherScene(animated: true)
         }
+        // 홈을 띄워 둔 채 다른 앱에 다녀와도 오래된 날씨를 다시 받는다.
+        NotificationCenter.default.addObserver(self, selector: #selector(appWillEnterForeground),
+                                               name: UIApplication.willEnterForegroundNotification, object: nil)
 
         // 가로 화면에서는 권역 칩이 하단 시트 안에 놓이므로 시트보다 앞에 둔다.
         view.bringSubviewToFront(chipsCollectionView)
@@ -84,6 +87,11 @@ final class HomeViewController: ViewController {
         let showsSettings = location.needsPermission
         statusLabel.isHidden = showsSettings
         locationSettingsButton.isHidden = !showsSettings
+    }
+
+    @objc private func appWillEnterForeground() {
+        guard viewIfLoaded?.window != nil else { return }
+        weather.refreshIfNeeded()
     }
 
     private func configureLocationSettingsButton() {

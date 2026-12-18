@@ -1,0 +1,88 @@
+import UIKit
+
+/// 한라산에서 여는 장소 상세. 공통 화면 코드는 수정하지 않고 기존 조회·표시 기능만 사용한다.
+final class HallaPlaceDetailViewController: PageViewController {
+    var entry: Place?
+    private var facility: FacilityDetail?
+
+    @IBOutlet private weak var photo: UIImageView!
+    @IBOutlet private weak var photoCaption: UILabel!
+    @IBOutlet private weak var placeName: UILabel!
+    @IBOutlet private weak var locationLabel: UILabel!
+    @IBOutlet private weak var recommendation: UIStackView!
+    @IBOutlet private weak var reasonTitle: UILabel!
+    @IBOutlet private weak var reasonText: UILabel!
+    @IBOutlet private weak var visitDetails: UIStackView!
+    @IBOutlet private weak var actions: PlaceActionBar!
+    @IBOutlet private weak var visitContainer: UIStackView!
+    private lazy var visitView = PlaceVisitView.make()
+
+    override var pagePalette: PagePalette { .adaptive }
+
+    static func make(facility: FacilityDetail) -> HallaPlaceDetailViewController {
+        let screen: HallaPlaceDetailViewController = UIStoryboard(name: "Hallasan", bundle: nil)
+            .instantiateViewController(identifier: "hallaPlaceDetail")
+        screen.facility = facility
+        screen.modalPresentationStyle = .formSheet
+        return screen
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        preferredContentSize = CGSize(width: 490, height: 720)
+        if let item = facility?.item {
+            photo.image = HallaExtras.tile(for: item.type)
+            photo.contentMode = .scaleAspectFit
+            photo.backgroundColor = HallaExtras.tileColor(for: item.type)
+            photoCaption.isHidden = true
+        } else if let entry {
+            PlacePhoto.show(entry, in: photo) { [weak self] in self?.photoCaption.isHidden = true }
+        }
+    }
+
+    override func reload() {
+        guard let place = facility?.item.place ?? entry else {
+            content.isHidden = true
+            return
+        }
+        content.isHidden = false
+        placeName.text = place.name
+        placeName.textColor = pagePalette.ink
+        locationLabel.text = facility.map { "\($0.course.trailhead) 기준 · \($0.item.distanceLabel)" }
+            ?? locationText(for: place)
+        locationLabel.textColor = pagePalette.muted
+        photoCaption.textColor = pagePalette.muted
+        recommendation.backgroundColor = pagePalette.card
+        reasonTitle.textColor = pagePalette.ink
+        reasonText.textColor = pagePalette.muted
+        reasonText.text = facility.map { "탐방로 주변의 \($0.item.type)입니다." } ?? PlaceEntry(place: place).story
+        replaceContent(in: visitDetails, with: [visitCard(for: place)])
+        visitView.configure(place: place, in: self, container: visitContainer)
+
+        let added = facility.map { $0.current != nil } ?? JourneyStore.shared.ids(.itinerary).contains(place.id)
+        actions.update(id: place.id, added: added, course: { [weak self] in
+            guard let self else { return }
+            if let facility = self.facility {
+                self.choosePosition(for: facility)
+            } else {
+                Itinerary.toggle(place.id)
+                self.reload()
+            }
+        }, favoriteChanged: { [weak self] in self?.reload() })
+    }
+
+    private func choosePosition(for facility: FacilityDetail) {
+        func finish(_ position: FacilityDetail.Position?) {
+            dismiss(animated: true) { facility.onChange(position) }
+        }
+        if facility.current != nil {
+            finish(nil)
+            return
+        }
+        let choice = UIAlertController(title: "코스에 담기", message: facility.item.place.name, preferredStyle: .alert)
+        choice.addAction(UIAlertAction(title: "산행 전", style: .default) { _ in finish(.before) })
+        choice.addAction(UIAlertAction(title: "하산 후", style: .default) { _ in finish(.after) })
+        choice.addAction(UIAlertAction(title: "취소", style: .cancel))
+        present(choice, animated: true)
+    }
+}

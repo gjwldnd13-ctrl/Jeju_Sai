@@ -579,7 +579,13 @@ final class DiscoverListViewController: PlaceListViewController {
         noticeTask?.cancel()
         courseNotice.isHidden = true
         if let editor = (editingRoute as UIViewController?) ?? editingHalla {
-            navigationController?.popToViewController(editor, animated: true)
+            if let target = editor.navigationController, target !== navigationController {
+                navigationController?.popViewController(animated: false)
+                target.popToViewController(editor, animated: false)
+                target.tabBarController?.selectedViewController = target
+            } else {
+                navigationController?.popToViewController(editor, animated: true)
+            }
         } else {
             go("DIS-VC-002-button-2-segue")
         }
@@ -607,9 +613,8 @@ final class DiscoverListViewController: PlaceListViewController {
         }
     }
 
-    private var preferences: Set<TravelPreference>?
+    private var context: JejuSample.DiscoveryContext?
     private var rankedPlaces = [Place]()
-    private var revision: UUID?
     private var searchText = [String: String]()
 
     fileprivate func matches(_ place: Place, query: String) -> Bool {
@@ -651,19 +656,14 @@ final class DiscoverListViewController: PlaceListViewController {
     }
 
     private func rankPlaces() {
-        if revision != PlaceCatalog.shared.revision { searchText.removeAll() }
-        revision = PlaceCatalog.shared.revision
-        // 취향 일치도가 같은 경우, 체류 시간과 실내외 정보가 모두 있는 카드부터 보여 준다.
-        let places = PlaceCatalog.shared.places
-        let complete = places.filter { $0.expectedVisitMinutes != nil && $0.isIndoor != nil }
-        let remaining = places.filter { $0.expectedVisitMinutes == nil || $0.isIndoor == nil }
-        rankedPlaces = TravelPreference.ranked(complete + remaining, by: TravelPreference.selected)
+        let current = JejuSample.DiscoveryContext(origin: moodOrigin)
+        if context?.revision != current.revision { searchText.removeAll() }
+        context = current
+        rankedPlaces = current.list()
     }
 
     override func buildContent() -> [UIView] {
-        let selected = TravelPreference.selected
-        if selected != preferences || revision != PlaceCatalog.shared.revision {
-            preferences = selected
+        if context != JejuSample.DiscoveryContext(origin: moodOrigin) {
             rankPlaces()
             resetPage()
             scrollView.setContentOffset(.zero, animated: false)
@@ -822,12 +822,18 @@ final class RecommendationViewController: PageViewController {
     @IBOutlet private weak var reasonTitle: UILabel!
     @IBOutlet private weak var reasonText: UILabel!
     @IBOutlet private weak var visitDetails: UIStackView!
+    @IBOutlet private weak var visitContainer: UIStackView!
+    private lazy var visitView = PlaceVisitView.make()
+
     var facility: FacilityDetail?
 
     override func reload() {
         placeName.textColor = pagePalette.ink
         photoCaption.textColor = pagePalette.muted
         locationLabel.textColor = pagePalette.muted
+        if let target = facility?.item.place ?? entry {
+            visitView.configure(place: target, in: self, container: visitContainer)
+        }
         if let facility {
             let item = facility.item
             let place = item.place
@@ -908,9 +914,7 @@ extension PageViewController {
             ("걷기", walkingTime), ("요금", fee ?? "공식 안내 확인"), ("주차", parking),
             ("준비물", place.preparationNote ?? "공식 안내 확인"),
         ]
-        let url = [place.detailsSourceURL, place.sourceURL].compactMap { $0 }.compactMap { URL(string: $0) }
-            .first { ["https", "http"].contains($0.scheme ?? "") && $0.host != nil }
-        return visitCard(values, source: url)
+        return visitCard(values, source: Place.officialPage(for: place))
     }
 
     func visitCard(_ values: [(String, String)], source: URL? = nil) -> UIView {
@@ -935,5 +939,20 @@ extension PageViewController {
     func replaceContent(in stack: UIStackView, with views: [UIView]) {
         stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         views.forEach { stack.addArrangedSubview($0) }
+    }
+}
+
+extension Place {
+    // detailsSourceURL에도 자료 출처가 섞여 있어 운영기관의 장소별 안내 주소만 허용한다.
+    private static let officialPages: [String: String] = {
+        guard let url = Bundle.main.url(forResource: "officialPlacePages", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }()
+
+    static func officialPage(for place: Place) -> URL? {
+        guard let address = place.detailsSourceURL, officialPages[place.id] == address,
+              let url = URL(string: address), url.scheme == "https", url.host != nil else { return nil }
+        return url
     }
 }

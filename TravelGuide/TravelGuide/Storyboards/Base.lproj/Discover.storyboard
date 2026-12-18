@@ -702,6 +702,9 @@
                                             <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-visit-details">
                                                 <rect key="frame" x="0.0" y="403" width="353" height="80"/>
                                             </stackView>
+                                            <stackView opaque="NO" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-visit-container">
+                                                <rect key="frame" x="0.0" y="480" width="353" height="0.0"/>
+                                            </stackView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
@@ -768,6 +771,7 @@
                         <outlet property="locationLabel" destination="DIS-REC-location" id="DIS-REC-out-location"/>
                         <outlet property="recommendation" destination="DIS-REC-recommendation" id="DIS-REC-out-recommendation"/>
                         <outlet property="visitDetails" destination="DIS-REC-visit-details" id="DIS-REC-out-visit-details"/>
+                        <outlet property="visitContainer" destination="DIS-REC-visit-container" id="DIS-REC-visit-out"/>
                         <outlet property="courseNotice" destination="DIS-REC-toast" id="DIS-REC-toast-out"/>
                         <outlet property="scrollView" destination="DIS-REC-016" id="DIS-REC-034"/>
                     </connections>

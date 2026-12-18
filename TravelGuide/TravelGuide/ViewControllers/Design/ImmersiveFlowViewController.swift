@@ -190,13 +190,8 @@ class ImmersiveFlowViewController: ViewController {
 
     /// 같은 출발지와 취향이면 로컬 무드와 날씨 지도에서 같은 장소를 보여 준다.
     func localDiscoveryCards(detailSegue: String) -> UIView {
-        let start = TripStartStore.resolved.coordinate
-        let origin = SavedCourse.Origin(latitude: start.latitude, longitude: start.longitude)
-        let places = JejuSample.rankedPlaces(active: JourneyDefaults.isActive,
-                                             preferences: TravelPreference.selected, origin: origin)
-        let cards = places.prefix(2).map { place in
-            let minutes = JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: origin)
-            return spotCard(place, detail: "차로 약 \(minutes)분 · 직선 추정") { [weak self] in
+        let cards = JejuSample.DiscoveryContext().cards.map { place in
+            spotCard(place, detail: place.locality) { [weak self] in
                 self?.performSegue(withIdentifier: detailSegue, sender: place)
             }
         }

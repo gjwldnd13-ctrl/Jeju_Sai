@@ -662,6 +662,8 @@ final class CourseAddPlacesViewController: UIViewController {
     private var savedLimit = 5
     private var recommendationContext: JejuSample.DiscoveryContext?
     private var rankedIDs: [String] = []
+    private var rankedPage = 0
+    private var rankedIndoor = false
     private var moreY: CGFloat?
 
     private var supportsRecommendations: Bool {
@@ -745,10 +747,14 @@ final class CourseAddPlacesViewController: UIViewController {
         if !savedOnly {
             // 이동 경로 응답으로 시트가 다시 그려질 때 전체 카탈로그를 재정렬하지 않는다.
             let context = JejuSample.DiscoveryContext(origin: route?.origin)
-            if recommendationContext != context {
+            let owner = parent as? DiscoverySheetViewController
+            let page = owner?.recommendationPage ?? 0
+            let indoor = owner?.prefersIndoor ?? false
+            if recommendationContext != context || page != rankedPage || indoor != rankedIndoor {
                 recommendationContext = context
-                rankedIDs = JejuSample.rankedPlaces(active: context.active, preferences: context.preferences,
-                                                   origin: context.origin).map(\.id)
+                rankedPage = page
+                rankedIndoor = indoor
+                rankedIDs = context.recommendations(page: page, indoor: indoor).map(\.id)
             }
             for id in rankedIDs where !shown.contains(id) {
                 guard let card = row(id) else { continue }

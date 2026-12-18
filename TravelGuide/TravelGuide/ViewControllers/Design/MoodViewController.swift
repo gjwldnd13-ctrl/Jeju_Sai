@@ -114,10 +114,9 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     override func trailingTapped() {
-        guard !JejuSample.moodFeature.isEmpty else { return }
         featureIndex += 1
         applyFeature(animated: true)
-        showToast("추천 장소 · " + (nameLabel.text ?? ""), bottomOffset: 110, duration: 2)
+        refreshRecommendations()
     }
 
     override func goBack() {
@@ -208,8 +207,9 @@ final class MoodViewController: DiscoverySheetViewController {
             self?.reloadSheet()
         }, JejuUI.label("\(region) · \(pace) · \(hours)시간", size: 15, color: palette.muted, lines: 0)]
         if showsConditions { views.append(conditionBox()) }
-        views.append(sectionTitle("오늘의 맞춤 코스", linkTitle: "지도·이동 시간 ›", link: { [weak self] in self?.showMap() }))
-        views += editorRows(course: draft)
+        let course = draft
+        views += courseHeader(course) { [weak self] in self?.showMap() }
+        views += editorRows(course: course)
         views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
         views.append(localDiscoveryCards(detailSegue: Segue.detail))
         return views

@@ -123,12 +123,14 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         didSet { refreshBar(animated: false) }
     }
 
-    func showSaved(_ section: SavedViewController.Section) {
+    func showSaved(_ section: SavedViewController.Section, returningToCourse: Bool = false) {
         guard let tabs = viewControllers as? [UINavigationController],
               let saved = tabs[Tab.saved.rawValue].viewControllers.first as? SavedViewController else { return }
+        let previous = selectedViewController
         saved.section = section
         tabs[Tab.saved.rawValue].popToRootViewController(animated: false)
         selectedIndex = Tab.saved.rawValue
+        savedReturnTab = returningToCourse && previous !== tabs[Tab.saved.rawValue] ? previous : nil
     }
 
     func showHomeMap() {
@@ -211,9 +213,7 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         let previous = selectedViewController as? UINavigationController
         if route == .saved,
            previous?.topViewController is RouteFlowViewController || previous?.topViewController is HallasanCourseViewController {
-            showSaved(.courses)
-            // 저장 탭에서 연 내 일정이나 편집 화면은 같은 탭으로 돌아갈 필요가 없다.
-            if previous !== tabs[Tab.saved.rawValue] { savedReturnTab = previous }
+            showSaved(.courses, returningToCourse: true)
             return
         }
         if let usesWeather = route.usesWeather, usesWeather != showsWeather {

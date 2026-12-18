@@ -6,7 +6,11 @@ final class HomeViewController: ViewController {
     /// 홈은 지도를 크게 보여 주려고 탭 바를 숨긴다.
     override var hidesJourneyBar: Bool { true }
 
+    @IBOutlet private weak var skyView: SkyBackgroundView!
     @IBOutlet private weak var sunView: UIView!
+    /// 흐림·비·눈·강풍일 때 지도 위에 보이는 구름과, 비·눈·바람 입자(날씨 화면과 같은 효과 뷰).
+    @IBOutlet private weak var cloudsView: CloudDriftView!
+    @IBOutlet private weak var weatherEffectView: MapWeatherEffectView!
     @IBOutlet private weak var cakeImageView: UIImageView!
     @IBOutlet private weak var mapView: IslandMapView!
     @IBOutlet private weak var temperatureTitleLabel: UILabel!
@@ -16,6 +20,8 @@ final class HomeViewController: ViewController {
     @IBOutlet private weak var sheetView: UIView!
     @IBOutlet private weak var regionLabel: UILabel!
     @IBOutlet private weak var statusLabel: UILabel!
+    /// 위치 권한을 거부했을 때만 위치 문구 자리에 보이고, 누르면 설정 앱을 연다.
+    @IBOutlet private weak var locationSettingsButton: UIButton!
     @IBOutlet private weak var courseButton: UIButton!
     /// 날씨 카드를 지도 아래(기본)나 위(세로로 긴 지도에서 권역을 골랐을 때)에 붙이는 제약. iPhone 가로 배치에서는 둘 다 쓰지 않는다.
     @IBOutlet private weak var weatherBottomConstraint: NSLayoutConstraint!
@@ -27,6 +33,8 @@ final class HomeViewController: ViewController {
     private let hintLabel = UILabel()
     /// GPS 현재 위치. 하단 위치 문구와 출발 좌표에만 쓰고, 권역을 대신 고르지 않는다.
     private let location = HomeLocationTracker()
+    /// 권역별 현재 날씨. 받지 못하면 예시 값을 쓰고 카드에 "예시 값"이라고 적는다.
+    private let weather = HomeWeatherLoader()
     private var chipLayoutWidth: CGFloat = 0
 
     private let rust = UIColor(red: 0.694, green: 0.31, blue: 0.145, alpha: 1)
@@ -39,8 +47,16 @@ final class HomeViewController: ViewController {
         chipsCollectionView.contentInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         chipsCollectionView.selectItem(at: IndexPath(item: 0, section: 0), animated: false, scrollPosition: [])
         mapView.onSelectRegion = { [weak self] region in self?.select(region) }
+        mapView.onSwipeRegion = { [weak self] step in self?.selectNeighbor(step) }
+        configureLocationSettingsButton()
         configureTemperatureTap()
+        // 홈 지도에서는 색 덮개 없이 입자만 쓴다. 하늘색은 배경(skyView)에서 바꾼다.
+        weatherEffectView.showsAtmosphere = false
         apply(.overview, animated: false)
+        weather.onChange = { [weak self] in
+            self?.updateWeatherCard()
+            self?.updateWeatherScene(animated: true)
+        }
 
         // 가로 화면에서는 권역 칩이 하단 시트 안에 놓이므로 시트보다 앞에 둔다.
         view.bringSubviewToFront(chipsCollectionView)
@@ -65,6 +81,30 @@ final class HomeViewController: ViewController {
         let text = location.statusText(selected: currentRegion.travelRegion)
         statusLabel.text = text
         statusLabel.accessibilityLabel = text
+        let showsSettings = location.needsPermission
+        statusLabel.isHidden = showsSettings
+        locationSettingsButton.isHidden = !showsSettings
+    }
+
+    private func configureLocationSettingsButton() {
+        var config = UIButton.Configuration.plain()
+        config.title = "위치 권한 켜기"
+        config.image = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold))
+        config.imagePlacement = .trailing
+        config.imagePadding = 4
+        config.baseForegroundColor = rust
+        config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 12, weight: .bold)
+            return attributes
+        }
+        locationSettingsButton.configuration = config
+        // 거부한 권한은 앱에서 다시 물을 수 없으므로 설정 앱으로 보낸다. 돌아오면 위치 추적이 권한 변경을 받아 문구를 바꾼다.
+        locationSettingsButton.addAction(UIAction { _ in
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+            UIApplication.shared.open(url)
+        }, for: .touchUpInside)
     }
 
     /// 하트 옆 숫자는 기기에 저장한(JourneyStore) 좋아요한 장소와 저장한 코스의 합이다.
@@ -105,18 +145,22 @@ final class HomeViewController: ViewController {
 
     private func updateWeatherCard() {
         let region = currentRegion
-        let weather = region.sampleWeather
+        let reading = weather.reading(for: region)
+        let detail = reading.detail
+        let title: String
         switch metric {
         case .temperature:
-            temperatureTitleLabel.text = region == .overview ? "평균 기온" : "기온"
-            temperatureValueLabel.text = String(format: "%.1f°C", region.sampleTemperature)
+            title = region == .overview ? "평균 기온" : "기온"
+            temperatureValueLabel.text = String(format: "%.1f°C", reading.temperature)
         case .cloud:
-            temperatureTitleLabel.text = "구름 · \(weather.cloudDescription)"
-            temperatureValueLabel.text = "\(weather.cloudCover)%"
+            title = "구름 · \(detail.cloudDescription)"
+            temperatureValueLabel.text = "\(detail.cloudCover)%"
         case .gust:
-            temperatureTitleLabel.text = "돌풍 · \(weather.windDirectionName) \(weather.blowArrow) · \(weather.gustLevel)"
-            temperatureValueLabel.text = String(format: "%.1fm/s", weather.gustSpeed)
+            title = "돌풍 · \(detail.windDirectionName) \(detail.blowArrow) · \(detail.gustLevel)"
+            temperatureValueLabel.text = String(format: "%.1fm/s", detail.gustSpeed)
         }
+        // 실제 날씨를 받지 못했을 때는 예시 값임을 밝힌다(화면설계서 SC-02 실패 처리).
+        temperatureTitleLabel.text = reading.isSample ? "\(title) · 예시 값" : title
         temperatureValueLabel.superview?.superview?.accessibilityLabel =
             "\(region.chipTitle) \(temperatureTitleLabel.text ?? "") \(temperatureValueLabel.text ?? "")"
     }
@@ -125,6 +169,7 @@ final class HomeViewController: ViewController {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
         updateSavedCount()
+        weather.refreshIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -198,6 +243,13 @@ final class HomeViewController: ViewController {
         apply(region, animated: true)
     }
 
+    /// 지도를 좌우로 밀면 칩 순서대로 옆 권역을 고른다. 처음과 끝에서는 그대로 둔다.
+    private func selectNeighbor(_ step: Int) {
+        let index = currentRegion.rawValue + step
+        guard regions.indices.contains(index) else { return }
+        select(regions[index])
+    }
+
     private func apply(_ region: JejuRegion, animated: Bool) {
         currentRegion = region
         let isOverview = region == .overview
@@ -209,10 +261,36 @@ final class HomeViewController: ViewController {
 
         mapView.setRegion(isOverview ? nil : region, animated: animated)
         updateWeatherCardPosition()
+        updateWeatherScene(animated: animated)
         let changes = { [self] in
             cakeImageView.alpha = isOverview ? 1 : 0
-            sunView.alpha = isOverview ? 1 : 0
             view.layoutIfNeeded()
+        }
+        if animated && !UIAccessibility.isReduceMotionEnabled {
+            UIView.animate(withDuration: 0.35, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction],
+                           animations: changes)
+        } else {
+            changes()
+        }
+    }
+
+    /// 고른 권역의 날씨에 맞춰 해·구름·비·눈·바람과 하늘색을 바꾼다(시안의 지도 영역 날씨 효과).
+    private func updateWeatherScene(animated: Bool) {
+        let sky = weather.reading(for: currentRegion).sky
+        let tone: UIColor = switch sky {
+        case .clear: .clear
+        case .cloud: UIColor(white: 0, alpha: 0.08)
+        case .wind: UIColor(white: 0, alpha: 0.12)
+        case .rain: UIColor(white: 0, alpha: 0.23)
+        case .snow: UIColor(white: 1, alpha: 0.17)
+        }
+        skyView.weatherTone = tone
+        cloudsView.isWindy = sky == .wind
+        cloudsView.isDimmed = sky == .rain
+        weatherEffectView.apply(sky)
+        let changes = { [self] in
+            sunView.alpha = sky == .clear ? 1 : 0
+            cloudsView.alpha = sky == .clear ? 0 : 1
         }
         if animated && !UIAccessibility.isReduceMotionEnabled {
             UIView.animate(withDuration: 0.35, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction],

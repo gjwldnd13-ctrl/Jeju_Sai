@@ -386,11 +386,21 @@ final class SavedViewController: PageViewController {
         }
     }
 
+    // 자동 추천은 선택 ID가 없으므로 한라산 화면과 같은 조건으로 현재 코스를 확인한다.
+    private func isCurrentHallaCourse(_ hike: HallaSaved) -> Bool {
+        guard HallaSelection.startHour == hike.startHour else { return false }
+        if let picked = HallaSelection.pickedCourseID {
+            return picked == hike.courseID
+        }
+        var planner = HallaPlanner(data: CatalogHallaData(), goal: HallaSelection.goal, startHour: hike.startHour)
+        HallaDesign.configureRecommendations(&planner)
+        return planner.recommended()?.id == hike.courseID
+    }
+
     // 저장본과 산행 전후 장소까지 일치하는 편집본만 정리한다. 같은 코스의 복사본이 남아 있으면 유지한다.
     private func clearMatchingHallaDraft(_ item: SavedCourse) -> HallaSaved? {
         guard let hike = item.halla,
-              HallaSelection.pickedCourseID == hike.courseID,
-              HallaSelection.startHour == hike.startHour,
+              isCurrentHallaCourse(hike),
               (item.departureMinutes ?? hike.startHour * 60) == hike.startHour * 60,
               HallaSelection.before == hike.before, HallaSelection.after == hike.after,
               !store.courses.contains(where: { $0.matchesRoute(item) }) else { return nil }
@@ -415,8 +425,7 @@ final class SavedViewController: PageViewController {
                 return
             }
             // 되돌리기 전에 다른 산행을 선택하거나 장소를 새로 담았다면 덮어쓰지 않는다.
-            if let cleared, HallaSelection.pickedCourseID == cleared.courseID,
-               HallaSelection.startHour == cleared.startHour,
+            if let cleared, self.isCurrentHallaCourse(cleared),
                HallaSelection.before.isEmpty, HallaSelection.after.isEmpty {
                 HallaSelection.before = cleared.before
                 HallaSelection.after = cleared.after

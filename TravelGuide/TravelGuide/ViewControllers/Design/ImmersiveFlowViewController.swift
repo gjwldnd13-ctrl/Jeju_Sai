@@ -188,6 +188,21 @@ class ImmersiveFlowViewController: ViewController {
         return row
     }
 
+    /// 같은 출발지와 취향이면 로컬 무드와 날씨 지도에서 같은 장소를 보여 준다.
+    func localDiscoveryCards(detailSegue: String) -> UIView {
+        let start = TripStartStore.resolved.coordinate
+        let origin = SavedCourse.Origin(latitude: start.latitude, longitude: start.longitude)
+        let places = JejuSample.rankedPlaces(active: JourneyDefaults.isActive,
+                                             preferences: TravelPreference.selected, origin: origin)
+        let cards = places.prefix(2).map { place in
+            let minutes = JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: origin)
+            return spotCard(place, detail: "차로 약 \(minutes)분 · 직선 추정") { [weak self] in
+                self?.performSegue(withIdentifier: detailSegue, sender: place)
+            }
+        }
+        return JejuUI.stack(.horizontal, spacing: 8, cards).distributed()
+    }
+
     /// 사진 위에 이름·부제를 얹은 장소 카드. 탭하면 `onTap`을 호출한다.
     func spotCard(_ place: Place, detail: String, onTap: @escaping () -> Void) -> UIView {
         let card = UIControl()

@@ -148,8 +148,56 @@ enum JejuSample {
         }
     }
 
+    // 앱 실행 중에는 동일한 후보가 화면을 다시 그릴 때마다 바뀌지 않게 한다.
+    private static let discoverySeed = UInt64.random(in: .min ... .max)
+
+    private static func discoveryPick(_ ranked: [Place], preferences: Set<TravelPreference>) -> Place? {
+        guard let first = ranked.first else { return nil }
+        let best = preferences.filter { $0.matches(first) }.count
+        // 취향 일치 수가 같은 상위 5곳만 대상으로 한다. 위치가 없으면 목록 순서를 따른다.
+        let pool = ranked.prefix(5).prefix { place in
+            preferences.filter { $0.matches(place) }.count == best
+        }
+        func priority(_ place: Place) -> Int {
+            var hash = Hasher()
+            hash.combine(discoverySeed)
+            hash.combine(place.id)
+            return hash.finalize()
+        }
+        return pool.min { priority($0) < priority($1) }
+    }
+
+    // 카드와 더 보기 목록은 같은 출발지·취향·활동 성향을 사용한다.
+    struct DiscoveryContext: Equatable {
+        let origin: SavedCourse.Origin
+        let preferences: Set<TravelPreference>
+        let active: Bool
+        let revision: UUID
+
+        init(origin: SavedCourse.Origin? = nil) {
+            let start = TripStartStore.resolved.coordinate
+            self.origin = origin ?? .init(latitude: start.latitude, longitude: start.longitude)
+            preferences = TravelPreference.selected
+            active = JourneyDefaults.isActive
+            revision = PlaceCatalog.shared.revision
+        }
+
+        var cards: [Place] {
+            Array(JejuSample.rankedPlaces(active: active, preferences: preferences, origin: origin).prefix(2))
+        }
+
+        func list() -> [Place] {
+            let featured = cards
+            let ids = Set(featured.map(\.id))
+            let remaining = PlaceCatalog.shared.places.filter { !ids.contains($0.id) }
+            let complete = remaining.filter { $0.expectedVisitMinutes != nil && $0.isIndoor != nil }
+            let others = remaining.filter { $0.expectedVisitMinutes == nil || $0.isIndoor == nil }
+            return featured + TravelPreference.ranked(complete + others, by: preferences)
+        }
+    }
+
     static func rankedPlaces(active: Bool, preferences: Set<TravelPreference> = [], origin: SavedCourse.Origin? = nil,
-                             choose: ([Place]) -> Place? = { $0.first }) -> [Place] {
+                             choose: (([Place]) -> Place?)? = nil) -> [Place] {
         let activeCategories = ["walkingTrail", "beach", "park", "touristAttraction"]
         let calmCategories = ["restaurant", "cafe", "museum", "market"]
         var categories = active ? activeCategories : calmCategories
@@ -162,7 +210,13 @@ enum JejuSample {
                 .sorted { $0.1 < $1.1 }.map { $0.0 }
         }
         destinations = TravelPreference.ranked(destinations, by: preferences)
-        let places = categories.compactMap { category in choose(destinations.filter { $0.category == category }) }
+        let groups = Dictionary(grouping: destinations, by: \.category)
+        let places = categories.compactMap { category -> Place? in
+            let candidates = groups[category] ?? []
+            // 코스 생성은 전체 후보를 검사하며, 선택 불가(nil)도 그대로 유지한다.
+            if let choose { return choose(candidates) }
+            return discoveryPick(candidates, preferences: preferences)
+        }
         return TravelPreference.ranked(places, by: preferences)
     }
 

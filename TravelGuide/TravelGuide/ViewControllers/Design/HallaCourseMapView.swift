@@ -42,7 +42,21 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
 
     private var fittedSize: CGSize = .zero
 
-    func showPoints(_ points: [Point], lines: [MKPolyline] = []) {
+    private final class TrailLine: MKPolyline {}
+
+    private final class TrailPin: MKPointAnnotation {
+        let location: HallaTrailGeometry.Location
+
+        init(_ location: HallaTrailGeometry.Location) {
+            self.location = location
+            super.init()
+            coordinate = location.coordinate
+            title = location.title
+            subtitle = location.kind == "lineFraction" ? "거리 비율 기준 참고 지점" : "탐방로 개요 참고 지점"
+        }
+    }
+
+    func showPoints(_ points: [Point], lines: [MKPolyline] = [], trail: HallaTrailGeometry? = nil) {
         delegate = self
         removeAnnotations(annotations)
         removeOverlays(overlays)
@@ -51,6 +65,10 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
         }.map(Pin.init))
         addAnnotations(lines.compactMap { ($0 as? BusLine)?.transfer })
         addOverlays(lines)
+        if let trail {
+            addAnnotations(trail.locations.map(TrailPin.init))
+            addOverlay(TrailLine(coordinates: trail.coordinates, count: trail.coordinates.count))
+        }
         recenterOnPlaces(animated: false)
     }
 
@@ -63,7 +81,7 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
 
     func recenterOnPlaces(animated: Bool = true) {
         guard bounds.width > 0, bounds.height > 0 else { return }
-        let pins = annotations.compactMap { $0 as? Pin }
+        let pins = annotations.compactMap { $0 as? MKPointAnnotation }
         guard let first = pins.first else { return }
         let routes = overlays.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) }
         let rect = pins.reduce(routes) { rect, pin in
@@ -80,6 +98,19 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+        if let pin = annotation as? TrailPin {
+            let view = (dequeueReusableAnnotationView(withIdentifier: "hallaTrailPoint") as? MKMarkerAnnotationView)
+                ?? MKMarkerAnnotationView(annotation: pin, reuseIdentifier: "hallaTrailPoint")
+            view.annotation = pin
+            view.markerTintColor = UIColor(hex: 0xB84A14)
+            view.glyphText = pin.location.kind == "lineStart" ? "출" : (pin.location.kind == "lineEnd" ? "도" : "·")
+            view.titleVisibility = .visible
+            view.subtitleVisibility = .adaptive
+            view.displayPriority = pin.location.kind == "lineFraction" ? .defaultHigh : .required
+            view.canShowCallout = true
+            view.accessibilityLabel = "\(pin.location.title), 탐방로 개요 참고 지점"
+            return view
+        }
         guard let pin = annotation as? Pin else { return nil }
         let identifier = "hallaVisit"
         let view = (dequeueReusableAnnotationView(withIdentifier: identifier) as? MKMarkerAnnotationView)
@@ -96,6 +127,13 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
-        CourseMapDelegate.shared.mapView(mapView, rendererFor: overlay)
+        if let trail = overlay as? TrailLine {
+            let renderer = MKPolylineRenderer(polyline: trail)
+            renderer.strokeColor = UIColor(hex: 0xB84A14)
+            renderer.lineWidth = 4
+            renderer.lineDashPattern = [5, 4]
+            return renderer
+        }
+        return CourseMapDelegate.shared.mapView(mapView, rendererFor: overlay)
     }
 }

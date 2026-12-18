@@ -6,6 +6,9 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private let data: HallaDataSource = CatalogHallaData()
     private var planner: HallaPlanner
     private let directions = CourseDirections()
+    private var trailGeometry: HallaTrailGeometry?
+    private var trailTask: Task<Void, Never>?
+    private var trailLoadKey: String?
 
     private var transferTransport: String {
         let selected = OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
@@ -136,6 +139,11 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         super.viewWillDisappear(animated)
         stopReorder.cancel()
         directions.cancel()
+        if trailTask != nil {
+            trailTask?.cancel()
+            trailTask = nil
+            trailLoadKey = nil
+        }
     }
 
     override func reloadSheet() {
@@ -154,6 +162,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         planner.date = Date()
         HallaDesign.configureRecommendations(&planner)
         titleLabel.text = course?.name ?? "한라산 탐방로"
+        loadTrailGeometry(for: course)
         let points = course.map { mapPoints(for: $0) } ?? []
         directions.update(places: points.map(\.place), origin: nil, transport: transferTransport,
                           isDragging: { [weak self] in self?.stopReorder.isDragging == true }) { [weak self] in
@@ -170,7 +179,25 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func updateMapDisplay() {
         creditLabel.text = course.map { mapCredit(for: $0) }
-        backgroundMap.showPoints(course.map { mapPoints(for: $0) } ?? [], lines: directions.lines)
+        backgroundMap.showPoints(course.map { mapPoints(for: $0) } ?? [], lines: directions.lines, trail: trailGeometry)
+    }
+
+    private func loadTrailGeometry(for course: HallaCourse?) {
+        let key = course.map { [$0.place.id, $0.place.trailGeometryURL ?? "", $0.place.trailGeometryStatus ?? ""].joined(separator: "|") }
+        guard key != trailLoadKey else { return }
+        trailTask?.cancel()
+        trailTask = nil
+        trailGeometry = nil
+        trailLoadKey = key
+        guard let place = course?.place, HallaTrailGeometry.permitsDisplay(for: place) else { return }
+        trailTask = Task { [weak self] in
+            let geometry = await HallaTrailGeometryStore.shared.geometry(for: place)
+            guard !Task.isCancelled, let self, self.trailLoadKey == key else { return }
+            self.trailGeometry = geometry
+            self.trailTask = nil
+            self.updateMapDisplay()
+            self.reloadSheet()
+        }
     }
 
     private func updateSavedButton() {
@@ -279,7 +306,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private func embeddedMap(_ course: HallaCourse) -> UIView {
         let box = HallaDesign.view("hallaEmbeddedMap")
         let map = box.viewWithTag(151) as! HallaCourseMapView
-        map.showPoints(mapPoints(for: course), lines: directions.lines)
+        map.showPoints(mapPoints(for: course), lines: directions.lines, trail: trailGeometry)
         HallaDesign.label(box, 152, mapCredit(for: course), color: UIColor(hex: 0x231F2B))
         let reset = box.viewWithTag(153) as! UIButton
         reset.accessibilityLabel = "지도 중심으로"
@@ -305,6 +332,11 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private func mapCredit(for course: HallaCourse) -> String {
         let credits = mapPoints(for: course).compactMap { $0.place.coordinateCredit }
         var lines = ["산행 전·하산 후 장소 및 탐방로 대표 위치"]
+        if let trailGeometry {
+            lines.append(trailGeometry.caption)
+        } else if course.place.trailGeometryStatus != nil {
+            lines.append(trailTask != nil ? "탐방로 개요 불러오는 중" : "탐방로 개요 확인 중 · 대표 위치 표시")
+        }
         if mapPoints(for: course).count > 1 {
             lines.append("산행 전후 \(transferTransport) 이동 · \(directions.summary)")
             if directions.lines.contains(where: { $0.subtitle == "직선" }) {

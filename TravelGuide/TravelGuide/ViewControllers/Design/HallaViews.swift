@@ -122,6 +122,7 @@ final class HallaCoursePreviewViewController: UIViewController {
     private let isChosen: Bool
     private let isSelectable: Bool
     private let onChoose: () -> Void
+    private var trailTask: Task<Void, Never>?
 
     init(course: HallaCourse, planner: HallaPlanner, palette: FlowPalette, isChosen: Bool, isSelectable: Bool = true, onChoose: @escaping () -> Void) {
         self.course = course
@@ -143,12 +144,21 @@ final class HallaCoursePreviewViewController: UIViewController {
         view.backgroundColor = palette.sheet
 
         let title = JejuUI.label(course.name, size: 24, weight: .heavy, color: palette.ink, lines: 0)
-        let map = CourseMapView()
-        map.showStops(course.mapStops)
+        let map = HallaCourseMapView()
+        let points = [HallaCourseMapView.Point(place: course.place, number: 1, role: .trail)]
+        map.showPoints(points)
         map.layer.cornerRadius = 18
         map.clipsToBounds = true
         map.heightAnchor.constraint(equalToConstant: 200).isActive = true
         let credit = JejuUI.label(course.mapCredit, size: 12, color: palette.muted, lines: 0)
+        let place = course.place
+        trailTask = Task { [weak map, weak credit] in
+            let geometry = await HallaTrailGeometryStore.shared.geometry(for: place)
+            guard !Task.isCancelled else { return }
+            map?.showPoints(points, trail: geometry)
+            let note = geometry?.caption ?? "탐방로 개요 확인 중 · 대표 위치 표시"
+            credit?.text = [credit?.text, note].compactMap { $0 }.joined(separator: "\n")
+        }
         let summary = JejuUI.label(course.summary, size: 15, color: palette.ink, lines: 0)
 
         var config = UIButton.Configuration.filled()
@@ -185,6 +195,11 @@ final class HallaCoursePreviewViewController: UIViewController {
             stack.leadingAnchor.constraint(equalTo: scroll.frameLayoutGuide.leadingAnchor, constant: 20),
             stack.trailingAnchor.constraint(equalTo: scroll.frameLayoutGuide.trailingAnchor, constant: -20),
         ])
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        trailTask?.cancel()
     }
 }
 

@@ -96,6 +96,9 @@ nonisolated struct Place: Codable, Equatable, Identifiable {
 
     /// 정규 입산 기준. 통제 시각을 영업 종료 시각으로 사용하지 않습니다.
     var trailAccess: TrailAccess?
+    /// 공용 GeoJSON에서 장소 ID로 경로를 찾는다. 검토 중인 경로는 표시하지 않는다.
+    var trailGeometryURL: String?
+    var trailGeometryStatus: String?
     var trailPlaceId: String?
     var coordinateSourceURL: String?
     var coordinateCredit: String?

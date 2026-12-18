@@ -26,7 +26,7 @@ final class ProfileViewController: PageViewController {
             tasteCard(),
             stats(courses: courses.count, places: FavoritePlaces.ids.count),
             sectionTitle("최근 저장한 코스"),
-            recentCard(Array(courses.suffix(2).reversed())),
+            recentCard(Array(SavedCourses.recentFirst(courses).prefix(2))),
             sectionTitle("여행 기본 설정"),
             defaultsCard(),
             sectionTitle("한라산 기본 설정"),

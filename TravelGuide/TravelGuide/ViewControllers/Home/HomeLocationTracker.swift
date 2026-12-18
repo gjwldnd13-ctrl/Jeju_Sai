@@ -30,6 +30,9 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
         handleAuthorization(manager.authorizationStatus)
     }
 
+    /// 위치 권한을 거부해 설정 앱에서 켜야 하는 상태.
+    var needsPermission: Bool { state == .denied }
+
     /// 하단 시트에 보여 줄 위치 문구. `selected`는 지금 지도에서 고른 권역.
     func statusText(selected: TravelRegion) -> String {
         switch state {

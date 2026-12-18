@@ -45,6 +45,14 @@
                                     <constraint firstAttribute="height" secondItem="HOM-VC-001-cake" secondAttribute="width" id="HOM-VC-001-c53"/>
                                 </constraints>
                             </imageView>
+                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-clouds" customClass="CloudDriftView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="119" width="393" height="526.66666666666663"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </view>
+                            <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-effects" customClass="MapWeatherEffectView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="119" width="393" height="526.66666666666663"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </view>
                             <view userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-temp">
                                 <rect key="frame" x="118.00000000000001" y="567.33333333333337" width="157.33333333333337" height="72.333333333333371"/>
                                 <subviews>
@@ -181,6 +189,12 @@
                                         <color key="textColor" red="0.11799999999999999" green="0.28999999999999998" blue="0.28999999999999998" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
+                                    <button hidden="YES" opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="leading" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-locationSettings">
+                                        <rect key="frame" x="24" y="38" width="110" height="27"/>
+                                        <accessibility key="accessibilityConfiguration" label="위치 권한 켜기" hint="설정 앱에서 위치 권한을 켭니다"/>
+                                        <state key="normal" title="위치 권한 켜기"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="위치 권한 켜기"/>
+                                    </button>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-course">
                                         <rect key="frame" x="207.33333333333337" y="12" width="169.66666666666663" height="52"/>
                                         <constraints>
@@ -200,6 +214,9 @@
                                     <constraint firstItem="HOM-VC-001-area" firstAttribute="centerY" secondItem="HOM-VC-001-course" secondAttribute="centerY" constant="-9" id="HOM-VC-001-c23"/>
                                     <constraint firstItem="HOM-VC-001-status" firstAttribute="leading" secondItem="HOM-VC-001-area" secondAttribute="leading" id="HOM-VC-001-c60"/>
                                     <constraint firstItem="HOM-VC-001-status" firstAttribute="top" secondItem="HOM-VC-001-area" secondAttribute="bottom" constant="3" id="HOM-VC-001-c61"/>
+                                    <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="leading" secondItem="HOM-VC-001-area" secondAttribute="leading" id="HOM-VC-001-c73"/>
+                                    <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="centerY" secondItem="HOM-VC-001-status" secondAttribute="centerY" id="HOM-VC-001-c74"/>
+                                    <constraint firstItem="HOM-VC-001-course" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="HOM-VC-001-locationSettings" secondAttribute="trailing" constant="12" id="HOM-VC-001-c75"/>
                                     <constraint firstItem="HOM-VC-001-course" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="HOM-VC-001-status" secondAttribute="trailing" constant="12" id="HOM-VC-001-c62"/>
                                     <constraint firstItem="HOM-VC-001-course" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" constant="-16" id="HOM-VC-001-c24"/>
                                     <constraint firstItem="HOM-VC-001-course" firstAttribute="top" secondItem="HOM-VC-001-sheet" secondAttribute="top" constant="12" id="HOM-VC-001-c25"/>
@@ -220,7 +237,7 @@
                             <constraint firstItem="HOM-VC-001-sheet" firstAttribute="leading" secondItem="HOM-VC-001-safe" secondAttribute="leading" id="HOM-VC-001-c35"/>
                             <constraint firstItem="HOM-VC-001-safe" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" id="HOM-VC-001-c36"/>
                             <constraint firstAttribute="bottom" secondItem="HOM-VC-001-sheet" secondAttribute="bottom" id="HOM-VC-001-c37"/>
-                            <constraint firstItem="HOM-VC-001-safe" firstAttribute="bottom" secondItem="HOM-VC-001-course" secondAttribute="bottom" constant="12" id="HOM-VC-001-c27"/>
+                            <constraint firstAttribute="bottom" secondItem="HOM-VC-001-course" secondAttribute="bottom" constant="22" id="HOM-VC-001-c27"/>
                             <constraint firstItem="HOM-VC-001-chips" firstAttribute="leading" secondItem="HOM-VC-001-safe" secondAttribute="leading" id="HOM-VC-001-c38"/>
                             <constraint firstItem="HOM-VC-001-safe" firstAttribute="trailing" secondItem="HOM-VC-001-chips" secondAttribute="trailing" id="HOM-VC-001-c39"/>
                             <constraint firstItem="HOM-VC-001-sheet" firstAttribute="top" secondItem="HOM-VC-001-chips" secondAttribute="bottom" constant="8" id="HOM-VC-001-c40"/>
@@ -232,6 +249,14 @@
                             <constraint firstItem="HOM-VC-001-map" firstAttribute="leading" secondItem="HOM-VC-001-stage" secondAttribute="leading" id="HOM-VC-001-c48"/>
                             <constraint firstItem="HOM-VC-001-map" firstAttribute="trailing" secondItem="HOM-VC-001-stage" secondAttribute="trailing" id="HOM-VC-001-c49"/>
                             <constraint firstItem="HOM-VC-001-map" firstAttribute="bottom" secondItem="HOM-VC-001-stage" secondAttribute="bottom" id="HOM-VC-001-c50"/>
+                            <constraint firstItem="HOM-VC-001-clouds" firstAttribute="top" secondItem="HOM-VC-001-stage" secondAttribute="top" id="HOM-VC-001-c76"/>
+                            <constraint firstItem="HOM-VC-001-clouds" firstAttribute="leading" secondItem="HOM-VC-001-stage" secondAttribute="leading" id="HOM-VC-001-c77"/>
+                            <constraint firstItem="HOM-VC-001-clouds" firstAttribute="trailing" secondItem="HOM-VC-001-stage" secondAttribute="trailing" id="HOM-VC-001-c78"/>
+                            <constraint firstItem="HOM-VC-001-clouds" firstAttribute="bottom" secondItem="HOM-VC-001-stage" secondAttribute="bottom" id="HOM-VC-001-c79"/>
+                            <constraint firstItem="HOM-VC-001-effects" firstAttribute="top" secondItem="HOM-VC-001-stage" secondAttribute="top" id="HOM-VC-001-c80"/>
+                            <constraint firstItem="HOM-VC-001-effects" firstAttribute="leading" secondItem="HOM-VC-001-stage" secondAttribute="leading" id="HOM-VC-001-c81"/>
+                            <constraint firstItem="HOM-VC-001-effects" firstAttribute="trailing" secondItem="HOM-VC-001-stage" secondAttribute="trailing" id="HOM-VC-001-c82"/>
+                            <constraint firstItem="HOM-VC-001-effects" firstAttribute="bottom" secondItem="HOM-VC-001-stage" secondAttribute="bottom" id="HOM-VC-001-c83"/>
                             <constraint firstItem="HOM-VC-001-cake" firstAttribute="centerX" secondItem="HOM-VC-001-stage" secondAttribute="centerX" id="HOM-VC-001-c51"/>
                             <constraint firstItem="HOM-VC-001-cake" firstAttribute="centerY" secondItem="HOM-VC-001-stage" secondAttribute="centerY" id="HOM-VC-001-c52"/>
                             <constraint firstItem="HOM-VC-001-cake" firstAttribute="width" secondItem="HOM-VC-001-stage" secondAttribute="width" multiplier="0.95" priority="750" id="HOM-VC-001-c54"/>
@@ -296,6 +321,10 @@
                         <outlet property="mapView" destination="HOM-VC-001-map" id="HOM-VC-001-o3"/>
                         <outlet property="regionLabel" destination="HOM-VC-001-area" id="HOM-VC-001-o11"/>
                         <outlet property="statusLabel" destination="HOM-VC-001-status" id="HOM-VC-001-o13"/>
+                        <outlet property="cloudsView" destination="HOM-VC-001-clouds" id="HOM-VC-001-o17"/>
+                        <outlet property="skyView" destination="HOM-VC-001-sky" id="HOM-VC-001-o19"/>
+                        <outlet property="weatherEffectView" destination="HOM-VC-001-effects" id="HOM-VC-001-o18"/>
+                        <outlet property="locationSettingsButton" destination="HOM-VC-001-locationSettings" id="HOM-VC-001-o16"/>
                         <outlet property="savedButton" destination="HOM-VC-001-saved" id="HOM-VC-001-o8"/>
                         <outlet property="sheetView" destination="HOM-VC-001-sheet" id="HOM-VC-001-o10"/>
                         <outlet property="sunView" destination="HOM-VC-001-sun" id="HOM-VC-001-o1"/>

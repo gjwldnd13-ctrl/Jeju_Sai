@@ -12,7 +12,7 @@ BUCKET = PROJECT + '-public-catalog'
 OBJECT = 'places.json'
 FIELDS = '''id aliases aliasSourceURL petPolicy lastAdmissionTime recommendedWeatherConditions weatherNote weatherSourceURL admissionFeeAdultWon admissionSourceURL preparationNote imageURL categoryImageURLs name address phoneNumber category additionalCategories region area district village latitude longitude isIndoor moodTags expectedVisitMinutes openingHours parkingCapacity parkingCapacitySourceURL parkingCheckedAt parkingCapacityStandard parkingCapacityBasis parkingCapacityRecords parkingCapacityNeedsReview parkingFee roomCount roomCountSourceURL roomCountAsOfDate usageTime summitCheckpoint summitRoute reservationPolicy recommendedTimeSlots sourceRecordId sourceRecordIds sourceURL detailsSourceURL verifiedAt'''.split()
 NESTED = set('''status verifiedAt conditions allowedAnimals intervals note sourceURL weekdays opensAt closesAt sourceRecordId capacity type standardType freeMinutes basicMinutes basicFeeWon additionalAfterMinutes additionalMinutes additionalFeeWon dayPassWon monthlyPassWon dailyMaxWon paidHoursNote paidHoursSourceURL needsReview minimumMinutes maximumMinutes direction minutesToCheckpoint ascentMinutes oneWayMinutes roundTripMinutes oneWayDistanceMeters latestSummitDeparture winterMonths summerMonths winterTime summerTime timeZone name winterCutoff summerCutoff requiredSection url sections from to requiresReservation distanceMeters'''.split())
-FIELDS += 'trailAccess trailPlaceId coordinateSourceURL coordinateCredit'.split()
+FIELDS += 'trailAccess trailPlaceId trailGeometryURL trailGeometryStatus coordinateSourceURL coordinateCredit'.split()
 NESTED.update('descentPoints dailyQuota statusURL quotaSourceURL parkingPlaceId southWallCutoff'.split())
 
 GROUPS = {

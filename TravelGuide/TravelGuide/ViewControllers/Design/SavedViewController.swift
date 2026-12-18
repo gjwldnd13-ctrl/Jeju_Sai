@@ -160,9 +160,10 @@ final class SavedViewController: PageViewController {
             var rows = courses.filter { item in
                 filter == 0 || (item.mode == "itinerary" ? "mood" : item.mode) == modes[filter]
             }
-            rows = rows.reversed().sorted {
-                if byName { return $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-                return ($0.savedAt ?? .distantPast) > ($1.savedAt ?? .distantPast)
+            if byName {
+                rows = rows.reversed().sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            } else {
+                rows = SavedCourses.recentFirst(rows)
             }
             if !rows.contains(where: { $0.key == expanded }) { expanded = rows.first?.key }
             if rows.isEmpty { views.append(empty(filtered: !courses.isEmpty)) }

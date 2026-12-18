@@ -15,6 +15,12 @@ final class HallaPlaceDetailViewController: PageViewController {
     @IBOutlet private weak var visitDetails: UIStackView!
     @IBOutlet private weak var actions: PlaceActionBar!
     @IBOutlet private weak var hallaMapLinksContainer: UIStackView!
+    @IBOutlet private weak var feedbackCard: UIStackView!
+    @IBOutlet private weak var feedbackTitle: UILabel!
+    @IBOutlet private weak var feedbackMessage: UILabel!
+    @IBOutlet private weak var voteOptions: UIStackView!
+    @IBOutlet private weak var positiveVote: UIButton!
+    @IBOutlet private weak var negativeVote: UIButton!
     private lazy var mapLinks = HallaPlaceMapLinksView.make()
 
     override var pagePalette: PagePalette { .adaptive }
@@ -62,6 +68,7 @@ final class HallaPlaceDetailViewController: PageViewController {
             self?.showToast("지도를 열 수 없어요. 잠시 후 다시 시도해 주세요.")
         }
         hallaMapLinksContainer.isHidden = false
+        updateFeedback(for: place)
 
         let added = facility.map { $0.current != nil } ?? JourneyStore.shared.ids(.itinerary).contains(place.id)
         actions.update(id: place.id, added: added, course: { [weak self] in
@@ -73,6 +80,35 @@ final class HallaPlaceDetailViewController: PageViewController {
                 self.reload()
             }
         }, favoriteChanged: { [weak self] in self?.reload() })
+    }
+
+    @IBAction private func recordVote(_ sender: UIButton) {
+        guard let place = facility?.item.place ?? entry else { return }
+        JourneyStore.shared.recordRainyVote(sender === positiveVote, for: place.id)
+        updateFeedback(for: place)
+    }
+
+    private func updateFeedback(for place: Place) {
+        let store = JourneyStore.shared
+        let vote = store.rainyVote(for: place.id)
+        feedbackCard.backgroundColor = FlowPalette.hallasan.card
+        feedbackCard.layer.cornerRadius = 16
+        feedbackTitle.textColor = pagePalette.ink
+        feedbackMessage.textColor = pagePalette.muted
+        feedbackMessage.text = store.errorMessage ?? (vote == nil ? "다녀온 뒤 한 번 눌러 주세요." : "이 기기에 평가를 기록했어요.")
+        voteOptions.backgroundColor = FlowPalette.hallasan.option
+        voteOptions.layer.cornerRadius = 14
+        styleVote(positiveVote, title: "좋았어요", selected: vote == true)
+        styleVote(negativeVote, title: "별로였어요", selected: vote == false)
+    }
+
+    private func styleVote(_ button: UIButton, title: String, selected: Bool) {
+        var config = JejuUI.actionStyle(title, primary: selected)
+        config.baseBackgroundColor = selected ? PagePalette.cream.accent : .clear
+        config.background.strokeWidth = 0
+        button.configuration = config
+        button.isSelected = selected
+        button.accessibilityTraits = selected ? [.button, .selected] : .button
     }
 
     private func choosePosition(for facility: FacilityDetail) {

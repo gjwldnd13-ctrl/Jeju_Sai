@@ -20,13 +20,15 @@ final class HallaPlaceMapLinksView: UIStackView {
         self.onFailure = onFailure
         isHidden = place == nil
         guard let place else { return }
-        var kakao = JejuUI.actionStyle("카카오맵 길찾기", primary: true, size: 16)
+        var kakao = JejuUI.actionStyle("카카오맵 길찾기", primary: true, size: 14)
+        kakao.contentInsets = .init(top: 12, leading: 10, bottom: 12, trailing: 10)
         kakao.baseBackgroundColor = palette.accent
         kakao.baseForegroundColor = .white
         kakaoButton.configuration = kakao
         kakaoButton.accessibilityLabel = "\(place.name), 카카오맵 길찾기"
         kakaoButton.accessibilityTraits.insert(.link)
-        var naver = JejuUI.actionStyle("네이버지도 열기", primary: false, size: 16)
+        var naver = JejuUI.actionStyle("네이버지도 열기", primary: false, size: 14)
+        naver.contentInsets = .init(top: 12, leading: 10, bottom: 12, trailing: 10)
         naver.baseBackgroundColor = .clear
         naver.baseForegroundColor = palette.ink
         naver.background.strokeColor = palette.ink

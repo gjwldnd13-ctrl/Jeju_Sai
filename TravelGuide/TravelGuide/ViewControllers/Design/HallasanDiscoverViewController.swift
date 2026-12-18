@@ -459,7 +459,7 @@ final class HallasanDiscoverViewController: ImmersiveFlowViewController {
     // MARK: 로컬 발견
 
     private func localDiscover() -> UIView {
-        let ranked = JejuSample.rankedPlaces(active: planner.isActivePace)
+        let ranked = JejuSample.rankedPlaces(active: planner.isActivePace, preferences: planner.preferences)
         let spots = JejuUI.stack(.horizontal, spacing: 8, ranked.prefix(2).map { place in
             spotCard(place, detail: place.locality) { [weak self] in
                 JejuSample.selectedPlace = place

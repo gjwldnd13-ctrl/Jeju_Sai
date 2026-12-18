@@ -62,6 +62,8 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
     }
 
     private var showsWeather = false
+    // 홈에서 다른 테마를 둘러보고 돌아와도 편집 중인 일정과 플랜은 유지한다.
+    private var inactiveTheme: (discover: DiscoverySheetViewController, course: RouteFlowViewController)?
     private weak var savedReturnTab: UIViewController?
     private weak var discoverReturnCourse: HallasanCourseViewController?
 
@@ -224,10 +226,12 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
             if let course = existing as? LocalCourseViewController,
                let incoming = destination as? LocalCourseViewController,
                let placeIDs = incoming.selectedPlaceIDs {
+                course.onMoodEdit = nil
                 course.transport = incoming.transport
                 course.origin = incoming.origin
                 course.draftDeparture = incoming.draftDeparture ?? course.draftDeparture
                 course.replacePlaceIDs(with: placeIDs)
+                course.onMoodEdit = incoming.onMoodEdit
             }
             if let heading { existing.updateHeading(heading) }
             if existing !== navigation.topViewController {
@@ -241,6 +245,19 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
     }
 
     private func switchRecommendationTabs(_ tabs: [UINavigationController], toWeather: Bool) {
+        let previous = inactiveTheme
+        if let discover = tabs[Tab.discover.rawValue].viewControllers.first as? DiscoverySheetViewController,
+           let course = tabs[Tab.course.rawValue].viewControllers.first as? RouteFlowViewController {
+            inactiveTheme = (discover, course)
+        } else {
+            inactiveTheme = nil
+        }
+        if let previous, previous.course.isWeather == toWeather {
+            tabs[Tab.discover.rawValue].setViewControllers([previous.discover], animated: false)
+            tabs[Tab.course.rawValue].setViewControllers([previous.course], animated: false)
+            showsWeather = toWeather
+            return
+        }
         let discover = UIStoryboard(name: toWeather ? "Weather" : "Discover", bundle: nil)
             .instantiateViewController(withIdentifier: toWeather ? Route.weather.rawValue : Route.mood.rawValue)
         let course = UIStoryboard(name: "Course", bundle: nil)

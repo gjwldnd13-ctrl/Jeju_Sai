@@ -25,6 +25,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         self.movePlace(self.ids[origin], to: destination)
     }
 
+    var onMoodEdit: (([String], String) -> Void)?
     var draftDeparture: Date?
     private lazy var openedAt = Date()
     private var restoredStartMinutes: Int?
@@ -100,7 +101,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         return "제주 \(plan == "B" ? alternate : "야외") \(category) 코스"
     }
 
-    private var course: SavedCourse {
+    var course: SavedCourse {
         let mode = original?.mode ?? (itineraryIDs != nil ? "itinerary" : (isWeather ? "weather" : "mood"))
         return SavedCourse(key: original?.key ?? UUID().uuidString,
                            title: original?.title ?? (courseTitle + (isWeather ? " · 플랜 \(plan)" : "")),
@@ -127,17 +128,39 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             selectedPlaceIDs = nil
         }
         refresh()
+        addPlaces.restoreAfterDiscovery()
         if let editorExpanded {
             setSheetExpanded(editorExpanded, animated: false)
             self.editorExpanded = nil
         }
     }
 
+    // 사용자가 바꾼 코스도 현재 장소에 맞춰 설명한다.
+    func planTitle(_ key: String) -> String {
+        let options = JejuSample.weatherCategories[category]
+        let defaults = key == "B" ? options.planB : options.planA
+        let places = (key == plan ? ids : editedPlans[category]?[key] ?? defaults)
+            .compactMap { PlaceCatalog.shared.byID[$0] }
+        let summary: String
+        if places.isEmpty {
+            summary = "장소 없음"
+        } else if places.allSatisfy({ $0.isIndoor == true }) {
+            summary = "실내"
+        } else if places.allSatisfy({ $0.isIndoor == false }) {
+            summary = "야외"
+        } else if places.contains(where: { $0.isIndoor == true }) && places.contains(where: { $0.isIndoor == false }) {
+            summary = "실내외"
+        } else {
+            summary = places[0].categoryName
+        }
+        return "플랜 \(key) · \(summary)"
+    }
+
     private func rebuildPlanBar() {
         guard let planBar else { return }
         planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for key in ["A", "B"] {
-            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 38)
+            let button = OptionButton(title: planTitle(key), palette: palette, height: 38, fontSize: 13)
             button.isSelected = plan == key
             button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
             planBar.addArrangedSubview(button)
@@ -159,6 +182,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     func selectPlan(_ key: String) {
         guard plan != key else { return }
         switchPlan(to: key, category: category)
+        guard isViewLoaded else { return }
         addPlaces.collapse()
         rebuildPlanBar()
         refresh()
@@ -190,7 +214,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     func replacePlaceIDs(with ids: [String]) {
         lastDraft = JejuSample.routeDraft
         selectedPlaceIDs = ids
-        if isViewLoaded { refresh() }
+        onMoodEdit?(ids, transport)
+        if isViewLoaded {
+            if isWeather { rebuildPlanBar() }
+            refresh()
+        }
     }
 
     /// 전체 화면 요소를 현재 선택에 맞춰 다시 그린다.
@@ -440,8 +468,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: name, palette: palette, height: 44)
             button.isSelected = transport == name
             button.addAction(UIAction { [weak self] _ in
-                self?.transport = name
-                self?.refresh()
+                guard let self else { return }
+                transport = name
+                onMoodEdit?(ids, transport)
+                refresh()
             }, for: .touchUpInside)
             return button
         }
@@ -621,12 +651,27 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 }
 
-/// 코스 종류와 관계없이 저장 순서대로 아직 담지 않은 장소를 보여 준다.
+/// 로컬 무드와 날씨 코스에서만 추천·저장 목록을 함께 제공한다.
 final class CourseAddPlacesViewController: UIViewController {
     @IBOutlet private weak var toggle: DashedButton!
     @IBOutlet private weak var rows: UIStackView!
     @IBOutlet private weak var more: UIButton!
+    @IBOutlet private weak var source: UISegmentedControl!
     private var expanded = false
+    private(set) var courseSummary: String?
+    private var savedLimit = 5
+    private var recommendationContext: JejuSample.DiscoveryContext?
+    private var rankedIDs: [String] = []
+    private var moreY: CGFloat?
+
+    private var supportsRecommendations: Bool {
+        parent is DiscoverySheetViewController || route != nil
+    }
+
+    private var route: RouteFlowViewController? {
+        guard let owner = parent as? RouteFlowViewController, owner.itineraryIDs == nil else { return nil }
+        return owner
+    }
 
     static func make(in owner: ImmersiveFlowViewController) -> CourseAddPlacesViewController {
         let panel = UIStoryboard(name: "Course", bundle: nil)
@@ -636,9 +681,16 @@ final class CourseAddPlacesViewController: UIViewController {
         panel.view.translatesAutoresizingMaskIntoConstraints = false
         panel.toggle.dashColor = owner.palette.muted
         panel.toggle.configuration?.baseForegroundColor = owner.palette.ink
+        if panel.supportsRecommendations {
+            panel.source.backgroundColor = owner.palette.option
+            panel.source.selectedSegmentTintColor = owner.palette.cta
+            panel.source.setTitleTextAttributes([.foregroundColor: owner.palette.ink], for: .normal)
+            panel.source.setTitleTextAttributes([.foregroundColor: owner.palette.ctaText], for: .selected)
+            panel.source.addAction(UIAction { [weak owner] _ in owner?.reloadSheet() }, for: .valueChanged)
+        }
         panel.toggle.addAction(UIAction { [weak panel, weak owner] _ in
             guard let panel, let owner else { return }
-            panel.expanded.toggle()
+            if panel.expanded { panel.collapse() } else { panel.expanded = true }
             owner.reloadSheet()
             if panel.expanded {
                 owner.view.layoutIfNeeded()
@@ -648,10 +700,19 @@ final class CourseAddPlacesViewController: UIViewController {
                                                   height: min(frame.height, scroll.bounds.height)), animated: true)
             }
         }, for: .touchUpInside)
-        panel.more.addAction(UIAction { [weak owner] _ in
+        panel.more.addAction(UIAction { [weak panel, weak owner] _ in
             guard let owner else { return }
+            if let editor = owner as? DiscoverySheetViewController, let panel {
+                panel.moreY = panel.more.convert(.zero, to: editor.view).y
+                editor.openMorePlaces()
+                return
+            }
             let discover = UIStoryboard(name: "Discover", bundle: nil)
                 .instantiateViewController(withIdentifier: "discover") as! DiscoverListViewController
+            if let panel, let route = panel.route {
+                panel.moreY = panel.more.convert(.zero, to: owner.view).y
+                discover.moodOrigin = route.origin
+            }
             discover.editingRoute = owner as? RouteFlowViewController
             discover.editingHalla = owner as? HallasanCourseViewController
             owner.navigationController?.pushViewController(discover, animated: true)
@@ -660,16 +721,87 @@ final class CourseAddPlacesViewController: UIViewController {
         return panel
     }
 
-    func collapse() { expanded = false }
+    func collapse() {
+        expanded = false
+        source.selectedSegmentIndex = 0
+        savedLimit = 5
+        moreY = nil
+    }
+
+    func restoreAfterDiscovery() {
+        guard let y = moreY, let route = parent as? ImmersiveFlowViewController, expanded else { return }
+        moreY = nil
+        route.view.layoutIfNeeded()
+        let scroll = route.sheet.scrollView!
+        let target = scroll.contentOffset.y + more.convert(.zero, to: route.view).y - y
+        scroll.contentOffset.y = max(0, min(target, scroll.contentSize.height - scroll.bounds.height))
+    }
+
+    private func showCandidates(excluding included: Set<String>,
+                                palette: FlowPalette, row: (String) -> UIView?) {
+        let catalog = PlaceCatalog.shared
+        var shown = included
+        let savedOnly = source.selectedSegmentIndex == 1
+        if !savedOnly {
+            // 이동 경로 응답으로 시트가 다시 그려질 때 전체 카탈로그를 재정렬하지 않는다.
+            let context = JejuSample.DiscoveryContext(origin: route?.origin)
+            if recommendationContext != context {
+                recommendationContext = context
+                rankedIDs = JejuSample.rankedPlaces(active: context.active, preferences: context.preferences,
+                                                   origin: context.origin).map(\.id)
+            }
+            for id in rankedIDs where !shown.contains(id) {
+                guard let card = row(id) else { continue }
+                shown.insert(id)
+                rows.addArrangedSubview(card)
+                if rows.arrangedSubviews.count == 2 { break }
+            }
+        }
+
+        let saved = FavoritePlaces.ids.filter { catalog.byID[$0] != nil && shown.insert($0).inserted }
+        if !savedOnly && !saved.isEmpty {
+            let title = JejuUI.label("저장 장소 바로 추가", size: 14, weight: .bold, color: palette.ink)
+            let all = UIButton(type: .system)
+            all.setTitle("전체 보기 ›", for: .normal)
+            all.accessibilityLabel = "추가 가능한 내 저장 장소 전체 보기"
+            all.addAction(UIAction { [weak self] _ in
+                self?.source.selectedSegmentIndex = 1
+                self?.source.sendActions(for: .valueChanged)
+            }, for: .touchUpInside)
+            rows.addArrangedSubview(JejuUI.stack(.horizontal, spacing: 6, [title, UIView(), all]))
+        }
+        let limit = savedOnly ? savedLimit : 3
+        for id in saved.prefix(limit) {
+            if let card = row(id) { rows.addArrangedSubview(card) }
+        }
+        if savedOnly && saved.count > limit {
+            let button = UIButton(type: .system)
+            button.setTitle("저장한 장소 더 보기", for: .normal)
+            button.tintColor = palette.ink
+            button.addAction(UIAction { [weak self] _ in
+                self?.savedLimit += 5
+                (self?.parent as? ImmersiveFlowViewController)?.reloadSheet()
+            }, for: .touchUpInside)
+            rows.addArrangedSubview(button)
+        }
+        if rows.arrangedSubviews.isEmpty {
+            let message = savedOnly ? "추가할 저장 장소가 없어요. 추천 장소를 확인해 보세요." : "더 보기에서 다른 장소를 찾아보세요."
+            rows.addArrangedSubview(JejuUI.label(message, size: 14, color: palette.muted, lines: 0))
+        }
+    }
 
     func content(excluding included: Set<String>, palette: FlowPalette, row: (String) -> UIView?) -> UIView {
         var title = AttributedString(expanded ? "장소 추가 접기" : "＋ 장소 추가")
         title.font = .systemFont(ofSize: 15, weight: .heavy)
         toggle.configuration?.attributedTitle = title
         rows.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        courseSummary = expanded && supportsRecommendations ? "현재 코스 \(included.count)곳" : nil
         rows.isHidden = !expanded
         more.isHidden = !expanded
-        if expanded {
+        source.isHidden = !expanded || !supportsRecommendations
+        if expanded, supportsRecommendations {
+            showCandidates(excluding: included, palette: palette, row: row)
+        } else if expanded {
             for id in FavoritePlaces.ids where !included.contains(id) {
                 guard let card = row(id) else { continue }
                 rows.addArrangedSubview(card)
@@ -699,9 +831,33 @@ final class CourseAddPlacesViewController: UIViewController {
 }
 
 extension ImmersiveFlowViewController {
-    func placeThumbnail(_ place: Place?, fallback: UIImage? = nil) -> UIImageView {
+    func placeThumbnail(_ place: Place?, fallback: UIImage? = nil, isCandidate: Bool = false) -> UIImageView {
         let image = UIImageView()
-        if let place { PlacePhoto.show(place, in: image) } else { image.image = fallback }
+        if let place, isCandidate, self is DiscoverySheetViewController || self is RouteFlowViewController {
+            // 실사진이 없으면 같은 분류 사진을 반복하는 대신 장소별 이름표를 쓴다.
+            let name = place.name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let prefix = ["주식회사", "(주)", "㈜", "유한회사"].first { name.hasPrefix($0) }
+            let shortName = name.dropFirst(prefix?.count ?? 0).trimmingCharacters(in: .whitespacesAndNewlines)
+            let initials = JejuUI.label(String((shortName.isEmpty ? name : shortName).prefix(2)), size: 16, weight: .heavy, color: .white)
+            initials.textAlignment = .center
+            let tones: [UInt32] = [0x38596B, 0x875036, 0x376255, 0x635476]
+            let index = place.id.utf8.reduce(0) { ($0 * 31 + Int($1)) % tones.count }
+            initials.backgroundColor = UIColor(hex: tones[index])
+            initials.isAccessibilityElement = false
+            initials.translatesAutoresizingMaskIntoConstraints = false
+            image.addSubview(initials)
+            NSLayoutConstraint.activate([
+                initials.topAnchor.constraint(equalTo: image.topAnchor),
+                initials.bottomAnchor.constraint(equalTo: image.bottomAnchor),
+                initials.leadingAnchor.constraint(equalTo: image.leadingAnchor),
+                initials.trailingAnchor.constraint(equalTo: image.trailingAnchor)
+            ])
+            PlacePhoto.show(place, in: image, actualOnly: true, onActual: { [weak initials] in initials?.removeFromSuperview() })
+        } else if let place {
+            PlacePhoto.show(place, in: image)
+        } else {
+            image.image = fallback
+        }
         image.contentMode = .scaleAspectFill
         image.clipsToBounds = true
         image.layer.cornerRadius = 8
@@ -717,7 +873,7 @@ extension ImmersiveFlowViewController {
                        add: @escaping () -> Void) -> UIButton {
         let stay = place.courseVisitMinutes.map { "예상 체류 \($0)분" } ?? stop.map { "체류 예시 \($0.stay)분" }
         let timing = [place.categoryName, stay, stop.map { "직선 추정 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
-        return candidateCard(name: place.name, thumbnail: placeThumbnail(place), timing: timing, warning: warning, add: add)
+        return candidateCard(name: place.name, thumbnail: placeThumbnail(place, isCandidate: true), timing: timing, warning: warning, add: add)
     }
 
     func candidateCard(name title: String, thumbnail: UIImageView, timing: String,

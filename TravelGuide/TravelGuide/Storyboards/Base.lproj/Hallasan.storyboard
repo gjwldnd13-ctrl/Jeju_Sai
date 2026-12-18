@@ -1512,99 +1512,10 @@
             <point key="canvasLocation" x="2300" y="1500"/>
         </scene>
         <!--내 취향의 로컬 발견-->
-        <scene sceneID="DIS-VC-003-scene">
+        <scene sceneID="HAL-LOCAL-DISCOVERY-reference-scene">
             <objects>
-                <viewController restorationIdentifier="hallaLocalPlaces" storyboardIdentifier="hallaLocalPlaces" title="내 취향의 로컬 발견" id="HAL-PLACES-DIS-VC-003" customClass="HallaLocalPlacesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="HAL-PLACES-DIS-VC-003-view">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-header">
-                                <rect key="frame" x="0.0" y="65" width="393" height="48"/>
-                                <subviews>
-                                    <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand">
-                                        <rect key="frame" x="143" y="9" width="107.33333333333331" height="30"/>
-                                        <subviews>
-                                            <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand-mark" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
-                                                <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
-                                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                <constraints>
-                                                    <constraint firstAttribute="height" constant="30" id="HAL-PLACES-DIS-VC-003-bm-h"/>
-                                                    <constraint firstAttribute="width" constant="30" id="HAL-PLACES-DIS-VC-003-bm-w"/>
-                                                </constraints>
-                                            </view>
-                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-brand-label">
-                                                <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
-                                                <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <nil key="highlightedColor"/>
-                                            </label>
-                                        </subviews>
-                                        <accessibility key="accessibilityConfiguration" label="제주사이"/>
-                                    </stackView>
-                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-back">
-                                        <rect key="frame" x="20" y="2" width="44" height="44"/>
-                                        <color key="backgroundColor" red="0.98819999999999997" green="0.96860000000000002" blue="0.94120000000000004" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="sRGB"/>
-                                        <accessibility key="accessibilityConfiguration" label="이전 화면으로 돌아가기"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="44" id="HAL-PLACES-DIS-VC-003-back-h"/>
-                                            <constraint firstAttribute="width" constant="44" id="HAL-PLACES-DIS-VC-003-back-w"/>
-                                        </constraints>
-                                        <buttonConfiguration key="configuration" style="plain">
-                                            <color key="baseForegroundColor" red="0.13730000000000001" green="0.1216" blue="0.1686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        </buttonConfiguration>
-                                        <userDefinedRuntimeAttributes>
-                                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                                <integer key="value" value="22"/>
-                                            </userDefinedRuntimeAttribute>
-                                        </userDefinedRuntimeAttributes>
-                                    </button>
-                                </subviews>
-                                <constraints>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-back" firstAttribute="centerY" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerY" id="HAL-PLACES-DIS-VC-003-hd-bc"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-back" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="leading" constant="20" id="HAL-PLACES-DIS-VC-003-hd-bl"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-brand" firstAttribute="centerX" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerX" id="HAL-PLACES-DIS-VC-003-hd-bx"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-brand" firstAttribute="centerY" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="centerY" id="HAL-PLACES-DIS-VC-003-hd-by"/>
-                                    <constraint firstAttribute="height" constant="48" id="HAL-PLACES-DIS-VC-003-hd-h"/>
-                                </constraints>
-                            </view>
-                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-scroll">
-                                <rect key="frame" x="0.0" y="107" width="393" height="711"/>
-                                <subviews>
-                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-PLACES-DIS-VC-003-content">
-                                        <rect key="frame" x="20" y="12" width="353" height="40"/>
-                                    </stackView>
-                                </subviews>
-                                <constraints>
-                                    <constraint firstAttribute="bottom" secondItem="HAL-PLACES-DIS-VC-003-content" secondAttribute="bottom" constant="32" id="HAL-PLACES-DIS-VC-003-c-b"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="leading" constant="20" id="HAL-PLACES-DIS-VC-003-c-l"/>
-                                    <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-content" secondAttribute="trailing" constant="20" id="HAL-PLACES-DIS-VC-003-c-r"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="top" constant="12" id="HAL-PLACES-DIS-VC-003-c-t"/>
-                                    <constraint firstItem="HAL-PLACES-DIS-VC-003-content" firstAttribute="width" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="width" constant="-40" id="HAL-PLACES-DIS-VC-003-c-w"/>
-                                </constraints>
-                            </scrollView>
-                        </subviews>
-                        <viewLayoutGuide key="safeArea" id="HAL-PLACES-DIS-VC-003-safe"/>
-                        <color key="backgroundColor" red="0.9647" green="0.94120000000000004" blue="0.90200000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                        <constraints>
-                            <constraint firstItem="HAL-PLACES-DIS-VC-003-header" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-view" secondAttribute="leading" id="HAL-PLACES-DIS-VC-003-r-hl"/>
-                            <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="trailing" id="HAL-PLACES-DIS-VC-003-r-hr"/>
-                            <constraint firstItem="HAL-PLACES-DIS-VC-003-header" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-safe" secondAttribute="top" constant="6" id="HAL-PLACES-DIS-VC-003-r-ht"/>
-                            <constraint firstItem="HAL-PLACES-DIS-VC-003-safe" firstAttribute="bottom" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="bottom" id="HAL-PLACES-DIS-VC-003-r-sb"/>
-                            <constraint firstItem="HAL-PLACES-DIS-VC-003-scroll" firstAttribute="leading" secondItem="HAL-PLACES-DIS-VC-003-view" secondAttribute="leading" id="HAL-PLACES-DIS-VC-003-r-sl"/>
-                            <constraint firstAttribute="trailing" secondItem="HAL-PLACES-DIS-VC-003-scroll" secondAttribute="trailing" id="HAL-PLACES-DIS-VC-003-r-sr"/>
-                            <constraint firstItem="HAL-PLACES-DIS-VC-003-scroll" firstAttribute="top" secondItem="HAL-PLACES-DIS-VC-003-header" secondAttribute="bottom" id="HAL-PLACES-DIS-VC-003-r-st"/>
-                        </constraints>
-                    </view>
-                    <navigationItem key="navigationItem" id="HAL-PLACES-DIS-VC-003-navigationItem"/>
-                    <connections>
-                        <outlet property="backButton" destination="HAL-PLACES-DIS-VC-003-back" id="HAL-PLACES-DIS-VC-003-o-backButton"/>
-                        <outlet property="content" destination="HAL-PLACES-DIS-VC-003-content" id="HAL-PLACES-DIS-VC-003-o-content"/>
-                        <outlet property="scrollView" destination="HAL-PLACES-DIS-VC-003-scroll" id="HAL-PLACES-DIS-VC-003-o-scrollView"/>
-                        <segue destination="HAL-DETAIL-DIS-REC-000" kind="presentation" identifier="HAL-LOCAL-place-detail" modalPresentationStyle="formSheet" id="HAL-LOCAL-place-detail-segue"/>
-                    </connections>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-PLACES-DIS-VC-003-firstResponder" sceneMemberID="firstResponder"/>
+                <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="HAL-PLACES-DIS-VC-003" sceneMemberID="viewController"/>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-LOCAL-DISCOVERY-reference-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="611" y="-351"/>
         </scene>

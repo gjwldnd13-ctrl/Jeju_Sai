@@ -9,7 +9,7 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
             var title: String {
                 switch self {
                 case .before: "산행 전 방문"
-                case .trail: "탐방로 대표 위치"
+                case .trail: "산행 전후 이동 기준점"
                 case .after: "하산 후 방문"
                 }
             }
@@ -42,7 +42,26 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
 
     private var fittedSize: CGSize = .zero
 
+    /// 경로 서비스가 도로로 보정한 끝점과 원래 위치 사이의 틈은 미확인 직선 연결로 구분한다.
+    static func connectedEntranceLines(_ lines: [MKPolyline], from: CLLocationCoordinate2D,
+                                       to: CLLocationCoordinate2D) -> [MKPolyline] {
+        guard let first = lines.first, first.pointCount > 0, let last = lines.last, last.pointCount > 0 else { return lines }
+        var start = CLLocationCoordinate2D(), end = CLLocationCoordinate2D()
+        first.getCoordinates(&start, range: NSRange(location: 0, length: 1))
+        last.getCoordinates(&end, range: NSRange(location: last.pointCount - 1, length: 1))
+        func reference(_ a: CLLocationCoordinate2D, _ b: CLLocationCoordinate2D) -> MKPolyline? {
+            let gap = CLLocation(latitude: a.latitude, longitude: a.longitude)
+                .distance(from: CLLocation(latitude: b.latitude, longitude: b.longitude))
+            guard gap > 1 else { return nil }
+            let line = MKPolyline(coordinates: [a, b], count: 2)
+            line.subtitle = "직선"
+            return line
+        }
+        return [reference(from, start)].compactMap { $0 } + lines + [reference(end, to)].compactMap { $0 }
+    }
+
     private final class TrailLine: MKPolyline {}
+    private final class EntranceLine: MKPolyline {}
 
     private final class TrailPin: MKPointAnnotation {
         let location: HallaTrailGeometry.Location
@@ -52,11 +71,17 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
             super.init()
             coordinate = location.coordinate
             title = location.title
-            subtitle = location.kind == "lineFraction" ? "거리 비율 기준 참고 지점" : "탐방로 개요 참고 지점"
+            switch location.kind {
+            case "lineStart": subtitle = "산행 출발·하산 복귀"
+            case "lineEnd": subtitle = "산행 목적지 · 같은 탐방로로 하산"
+            case "lineFraction": subtitle = "거리 비율 기준 참고 지점"
+            default: subtitle = "탐방로 개요 참고 지점"
+            }
         }
     }
 
-    func showPoints(_ points: [Point], lines: [MKPolyline] = [], trail: HallaTrailGeometry? = nil) {
+    func showPoints(_ points: [Point], lines: [MKPolyline] = [], trail: HallaTrailGeometry? = nil,
+                    entranceLines: [MKPolyline] = []) {
         delegate = self
         removeAnnotations(annotations)
         removeOverlays(overlays)
@@ -65,6 +90,13 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
         }.map(Pin.init))
         addAnnotations(lines.compactMap { ($0 as? BusLine)?.transfer })
         addOverlays(lines)
+        addOverlays(entranceLines.map { source in
+            var coordinates = [CLLocationCoordinate2D](repeating: .init(), count: source.pointCount)
+            source.getCoordinates(&coordinates, range: NSRange(location: 0, length: source.pointCount))
+            let line = EntranceLine(coordinates: coordinates, count: coordinates.count)
+            line.subtitle = source.subtitle
+            return line
+        })
         if let trail {
             addAnnotations(trail.locations.map(TrailPin.init))
             addOverlay(TrailLine(coordinates: trail.coordinates, count: trail.coordinates.count))
@@ -127,6 +159,13 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
     }
 
     func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        if let entrance = overlay as? EntranceLine {
+            let renderer = MKPolylineRenderer(polyline: entrance)
+            renderer.strokeColor = UIColor(hex: 0x6E626B)
+            renderer.lineWidth = 4
+            if entrance.subtitle == "직선" { renderer.lineDashPattern = [3, 4] }
+            return renderer
+        }
         if let trail = overlay as? TrailLine {
             let renderer = MKPolylineRenderer(polyline: trail)
             renderer.strokeColor = UIColor(hex: 0xB84A14)

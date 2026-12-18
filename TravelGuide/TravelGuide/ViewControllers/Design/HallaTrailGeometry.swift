@@ -1,7 +1,17 @@
 import Foundation
 import CoreLocation
 
-/// 팀에서 검증한 탐방로 개요. 길찾기나 산행 소요 시간 계산에는 사용하지 않는다.
+nonisolated enum HallaMapCaption {
+    static func join(_ parts: [String]) -> String {
+        var seen = Set<String>()
+        return parts.flatMap { $0.components(separatedBy: .newlines) }.compactMap { line in
+            let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            return !text.isEmpty && seen.insert(text).inserted ? text : nil
+        }.joined(separator: "\n")
+    }
+}
+
+/// 팀에서 검증한 탐방로 개요. 개요 선형은 길찾기나 산행 소요 시간 계산에 사용하지 않는다.
 nonisolated struct HallaTrailGeometry: Sendable {
     struct Location: Decodable, Sendable {
         let index: Int

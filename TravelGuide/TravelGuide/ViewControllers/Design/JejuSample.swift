@@ -426,6 +426,14 @@ enum SavedCourses {
     }
 
     static var all: [SavedCourse] { JourneyStore.shared.courses }
+
+    // 복원한 코스도 원래 저장 시각을 사용하고, 시각이 같으면 나중에 등록된 항목을 먼저 표시한다.
+    static func recentFirst(_ courses: [SavedCourse]) -> [SavedCourse] {
+        courses.reversed().sorted {
+            ($0.savedAt ?? .distantPast) > ($1.savedAt ?? .distantPast)
+        }
+    }
+
     static func match(_ course: SavedCourse) -> SavedCourse? {
         all.first { $0.matchesRoute(course) }
     }

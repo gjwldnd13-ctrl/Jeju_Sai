@@ -151,11 +151,17 @@ final class ProfileViewController: PageViewController {
         transportButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         views.append(chipRows([themeButton, transportButton], perRow: 2))
 
-        let next = JejuUI.label("다음 취향 확인 · \(OnboardingStore.nextCheckText)", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let next = JejuUI.label(OnboardingStore.trip.map(OnboardingLanguage.korean.tripSummary) ?? "여행 기간 미설정", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         let nextBox = cardContainer(next, padding: 10, radius: 10)
         nextBox.backgroundColor = UIColor(light: UIColor(hex: 0xFFE4EC), dark: UIColor(hex: 0x482838))
         nextBox.layer.borderWidth = 0
         views.append(nextBox)
+        let edit = UIAction(title: "여행 기간 변경") { [weak self] _ in
+            guard let self else { return }
+            TripDatesViewController.show(from: self, editing: OnboardingStore.trip) { [weak self] in OnboardingStore.trip = $0; self?.reload() }
+        }
+        let end = UIAction(title: "여행 종료", attributes: .destructive) { [weak self] _ in OnboardingStore.trip = nil; self?.reload() }
+        views.append(preferenceChip("여행 기간 관리 ▾", menu: UIMenu(children: OnboardingStore.isFresh ? [edit, end] : [edit])))
 
         views.append(largeButton("취향 다시 설정", filled: true, symbol: nil) { [weak self] in
             self?.go(Self.onboardingSegue)

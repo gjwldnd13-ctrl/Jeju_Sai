@@ -97,6 +97,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         static let rest = "places:비 오는 날 쉬기"
         static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
+        static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
 
     private var weatherIndex: Int {
@@ -161,6 +162,14 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
 
     override func primaryTapped() { go(Segue.planA) }
 
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        guard segue.identifier == Segue.localPlaceDetail,
+              let detail = segue.destination as? HallaPlaceDetailViewController,
+              let place = sender as? Place else { return }
+        detail.entry = place
+    }
+
     override func sheetStateChanged(_ expanded: Bool) {
         super.sheetStateChanged(expanded)
         readingStack.alpha = expanded ? 0 : 1
@@ -181,7 +190,9 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             candidateCard(category.name, ids: candidate),
             sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
             JejuUI.stack(.horizontal, spacing: 8, ranked.prefix(2).map { place in
-                return spotCard(place, detail: place.locality) { [weak self] in self?.go(Segue.enjoy) }
+                spotCard(place, detail: place.locality) { [weak self] in
+                    self?.performSegue(withIdentifier: Segue.localPlaceDetail, sender: place)
+                }
             }).distributed(),
         ]
     }

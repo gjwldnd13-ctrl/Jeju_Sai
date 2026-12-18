@@ -3,6 +3,8 @@ import UIKit
 
 final class RainyDetailViewController: PageViewController {
     var place: Place?
+    private let photoSeed = Int.random(in: 0...Int.max)
+    private var example: (id: String, view: UIView)?
 
     override var pagePalette: PagePalette { .adaptive }
 
@@ -14,14 +16,9 @@ final class RainyDetailViewController: PageViewController {
     @IBOutlet private weak var locationLabel: UILabel!
     @IBOutlet private weak var recommendation: UIStackView!
     @IBOutlet private weak var visitDetails: UIStackView!
-    @IBOutlet private weak var kakaoButton: UIButton!
-    @IBOutlet private weak var naverButton: UIButton!
-    @IBOutlet private weak var feedbackCard: UIStackView!
-    @IBOutlet private weak var feedbackTitle: UILabel!
-    @IBOutlet private weak var feedbackMessage: UILabel!
-    @IBOutlet private weak var voteOptions: UIStackView!
-    @IBOutlet private weak var positiveVote: UIButton!
-    @IBOutlet private weak var negativeVote: UIButton!
+    @IBOutlet private weak var visitContainer: UIStackView!
+    private lazy var visitView = PlaceVisitView.make()
+
     weak var sourceCourse: RouteFlowViewController?
     var visit: PlaceDetailViewController.CourseVisit?
     var draftIDs: [String]?
@@ -33,7 +30,7 @@ final class RainyDetailViewController: PageViewController {
         super.viewDidLoad()
         photoCaption.textAlignment = .center
         guard let place else { return }
-        PlacePhoto.show(place, in: photo) { [weak self] in
+        PlacePhoto.show(place, in: photo, seed: photoSeed) { [weak self] in
             self?.photoCaption.isHidden = true
         }
     }
@@ -68,8 +65,7 @@ final class RainyDetailViewController: PageViewController {
         }
         replaceContent(in: recommendation, with: [detailCard(JejuUI.stack(.vertical, spacing: 8, reason))])
         replaceContent(in: visitDetails, with: [rainyVisitCard(for: place)])
-        updateDirections()
-        updateFeedback(for: place)
+        visitView.configure(place: place, in: self, container: visitContainer)
 
         let route = sourceCourse ?? weatherCourse
         guard let ids = draftIDs ?? route?.ids else { return }
@@ -84,66 +80,6 @@ final class RainyDetailViewController: PageViewController {
             }
             self.goBack()
         }, favoriteChanged: { [weak self] in self?.reload() })
-    }
-
-    private func updateDirections() {
-        var kakao = JejuUI.actionStyle("카카오맵 길찾기", primary: true, size: 16)
-        kakao.baseBackgroundColor = PagePalette.cream.accent
-        kakaoButton.configuration = kakao
-        kakaoButton.accessibilityTraits.insert(.link)
-
-        var naver = JejuUI.actionStyle("네이버지도 열기", primary: false, size: 16)
-        naver.baseBackgroundColor = .clear
-        naver.baseForegroundColor = pagePalette.ink
-        naver.background.strokeColor = pagePalette.ink
-        naver.background.strokeWidth = 1.5
-        naverButton.configuration = naver
-        naverButton.accessibilityTraits.insert(.link)
-    }
-
-    @IBAction private func openKakaoMap(_ sender: UIButton) {
-        guard let place, let name = encodedMapName(for: place),
-              let url = URL(string: "https://map.kakao.com/link/to/\(name),\(place.latitude),\(place.longitude)") else { return }
-        UIApplication.shared.open(url)
-    }
-
-    @IBAction private func openNaverMap(_ sender: UIButton) {
-        guard let place, let name = encodedMapName(for: place),
-              let url = URL(string: "https://map.naver.com/p/search/\(name)") else { return }
-        UIApplication.shared.open(url)
-    }
-
-    private func encodedMapName(for place: Place) -> String? {
-        place.name.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~")))
-    }
-
-    @IBAction private func recordVote(_ sender: UIButton) {
-        guard let place else { return }
-        JourneyStore.shared.recordRainyVote(sender === positiveVote, for: place.id)
-        updateFeedback(for: place)
-    }
-
-    private func updateFeedback(for place: Place) {
-        let store = JourneyStore.shared
-        let vote = store.rainyVote(for: place.id)
-        feedbackCard.backgroundColor = cardFill
-        feedbackCard.layer.cornerRadius = 16
-        feedbackTitle.textColor = pagePalette.ink
-        feedbackMessage.textColor = pagePalette.muted
-        feedbackMessage.text = store.errorMessage ?? (vote == nil ? "다녀온 뒤 한 번 눌러 주세요." : "이 기기에 평가를 기록했어요.")
-        voteOptions.backgroundColor = UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49))
-        voteOptions.layer.cornerRadius = 14
-        styleVote(positiveVote, title: "좋았어요", selected: vote == true)
-        styleVote(negativeVote, title: "별로였어요", selected: vote == false)
-    }
-
-    private func styleVote(_ button: UIButton, title: String, selected: Bool) {
-        var config = JejuUI.actionStyle(title, primary: selected)
-        config.baseBackgroundColor = selected ? PagePalette.cream.accent : .clear
-        config.background.strokeWidth = 0
-        button.configuration = config
-        button.isSelected = selected
-        button.accessibilityTraits = selected ? [.button, .selected] : .button
     }
 
     private func recommendationText(for place: Place) -> String {
@@ -198,10 +134,40 @@ final class RainyDetailViewController: PageViewController {
             row.alignment = .top
             return row
         }
-        if let url = URL(string: place.detailsSourceURL ?? place.sourceURL), url.scheme == "https" || url.scheme == "http" {
+        if let url = Place.officialPage(for: place) {
             rows.append(textLink("공식 장소 정보", url: url))
+        } else {
+            rows.append(exampleImage(for: place))
         }
         return detailCard(JejuUI.stack(.vertical, spacing: 9, rows))
+    }
+
+    private func exampleImage(for place: Place) -> UIView {
+        if let example, example.id == place.id { return example.view }
+        let image = UIImageView(image: place.image)
+        image.contentMode = .scaleAspectFill
+        image.clipsToBounds = true
+        image.layer.cornerRadius = 12
+        image.heightAnchor.constraint(equalToConstant: 116).isActive = true
+        image.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let caption = JejuUI.label("\(place.categoryName) 대표 이미지", size: 12, color: pagePalette.muted)
+        caption.textAlignment = .center
+        let stack = JejuUI.stack(.vertical, spacing: 5, [image, caption])
+        example = (place.id, stack)
+
+        // 상단에서 먼저 시도하는 테마는 피하고, 좋아요 등으로 갱신할 때는 유지한다.
+        let urls = PlacePhoto.themeURLs(place, seed: photoSeed)
+        let choices = PlacePhoto.actualURL(place) == nil ? Array(urls.dropFirst()) : urls
+        Task { [weak image] in
+            for url in choices.shuffled() {
+                guard image != nil else { return }
+                if let photo = await PlacePhoto.load(url) {
+                    image?.image = photo
+                    return
+                }
+            }
+        }
+        return stack
     }
 
     private static func visitFields(for place: Place) -> [(String, String)] {

@@ -1434,39 +1434,8 @@
                                             <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-details">
                                                 <rect key="frame" x="0.0" y="399.33333333333337" width="353" height="80"/>
                                             </stackView>
-                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-map-links-container">
-                                                <rect key="frame" x="0.0" y="479.33333333333337" width="353" height="0.0"/>
-                                            </stackView>
-                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback">
-                                                <rect key="frame" x="0.0" y="566" width="353" height="128"/>
-                                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
-                                                <subviews>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀와 보니 어땠어요?" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-title">
-                                                        <rect key="frame" x="0.0" y="0" width="353" height="19"/>
-                                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="16"/>
-                                                    </label>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀온 뒤 한 번 눌러 주세요." numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-text">
-                                                        <rect key="frame" x="0.0" y="26" width="353" height="15"/>
-                                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
-                                                    </label>
-                                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-options">
-                                                        <rect key="frame" x="0.0" y="52" width="353" height="44"/>
-                                                        <subviews>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-like">
-                                                                <rect key="frame" x="0" y="0.0" width="172.5" height="44"/>
-                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-like-min"/></constraints>
-                                                                <buttonConfiguration key="configuration" style="plain" title="좋았어요"/>
-                                                                <connections><action selector="recordVote:" destination="HAL-DETAIL-DIS-REC-000" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-like-action"/></connections>
-                                                            </button>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-dislike">
-                                                                <rect key="frame" x="180.5" y="0.0" width="172.5" height="44"/>
-                                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-dislike-min"/></constraints>
-                                                                <buttonConfiguration key="configuration" style="plain" title="별로였어요"/>
-                                                                <connections><action selector="recordVote:" destination="HAL-DETAIL-DIS-REC-000" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-dislike-action"/></connections>
-                                                            </button>
-                                                        </subviews>
-                                                    </stackView>
-                                                </subviews>
+                                            <stackView opaque="NO" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-container">
+                                                <rect key="frame" x="0.0" y="480" width="353" height="0.0"/>
                                             </stackView>
                                         </subviews>
                                     </stackView>
@@ -1526,13 +1495,6 @@
                         <outlet property="actions" destination="HAL-DETAIL-DIS-REC-actions" id="HAL-DETAIL-DIS-REC-out-actions"/>
                         <outlet property="backButton" destination="HAL-DETAIL-DIS-REC-008" id="HAL-DETAIL-DIS-REC-032"/>
                         <outlet property="content" destination="HAL-DETAIL-DIS-REC-017" id="HAL-DETAIL-DIS-REC-033"/>
-                        <outlet property="feedbackCard" destination="HAL-DETAIL-DIS-REC-feedback" id="HAL-DETAIL-DIS-REC-o-feedbackCard"/>
-                        <outlet property="feedbackTitle" destination="HAL-DETAIL-DIS-REC-feedback-title" id="HAL-DETAIL-DIS-REC-o-feedbackTitle"/>
-                        <outlet property="feedbackMessage" destination="HAL-DETAIL-DIS-REC-feedback-text" id="HAL-DETAIL-DIS-REC-o-feedbackMessage"/>
-                        <outlet property="voteOptions" destination="HAL-DETAIL-DIS-REC-vote-options" id="HAL-DETAIL-DIS-REC-o-voteOptions"/>
-                        <outlet property="positiveVote" destination="HAL-DETAIL-DIS-REC-vote-like" id="HAL-DETAIL-DIS-REC-o-positiveVote"/>
-                        <outlet property="negativeVote" destination="HAL-DETAIL-DIS-REC-vote-dislike" id="HAL-DETAIL-DIS-REC-o-negativeVote"/>
-                        <outlet property="hallaMapLinksContainer" destination="HAL-DETAIL-DIS-REC-map-links-container" id="HAL-DETAIL-DIS-REC-halla-map-links-outlet"/>
                         <outlet property="locationLabel" destination="HAL-DETAIL-DIS-REC-location" id="HAL-DETAIL-DIS-REC-out-location"/>
                         <outlet property="photo" destination="HAL-DETAIL-DIS-REC-photo" id="HAL-DETAIL-DIS-REC-out-photo"/>
                         <outlet property="photoCaption" destination="HAL-DETAIL-DIS-REC-photo-caption" id="HAL-DETAIL-DIS-REC-out-photo-caption"/>
@@ -1542,6 +1504,7 @@
                         <outlet property="recommendation" destination="HAL-DETAIL-DIS-REC-recommendation" id="HAL-DETAIL-DIS-REC-out-recommendation"/>
                         <outlet property="scrollView" destination="HAL-DETAIL-DIS-REC-016" id="HAL-DETAIL-DIS-REC-034"/>
                         <outlet property="visitDetails" destination="HAL-DETAIL-DIS-REC-visit-details" id="HAL-DETAIL-DIS-REC-out-visit-details"/>
+                        <outlet property="visitContainer" destination="HAL-DETAIL-DIS-REC-visit-container" id="HAL-DETAIL-DIS-REC-visit-out"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-DETAIL-DIS-REC-035" sceneMemberID="firstResponder"/>
@@ -1652,24 +1615,24 @@
                     <stackView key="view" hidden="YES" opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="10" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-map-links" customClass="HallaPlaceMapLinksView" customModule="TravelGuide" customModuleProvider="target">
                         <rect key="frame" x="0.0" y="0.0" width="353" height="52"/>
                         <subviews>
-                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-kakao">
-                                <rect key="frame" x="0.0" y="0.0" width="171.5" height="52"/>
-                                <constraints>
-                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-kakao-height"/>
-                                </constraints>
-                                <buttonConfiguration key="configuration" style="filled" title="카카오맵 길찾기" cornerStyle="large"/>
-                                <connections>
-                                    <action selector="openKakao:" destination="DIS-REC-halla-map-links" eventType="touchUpInside" id="DIS-REC-halla-kakao-action"/>
-                                </connections>
-                            </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-naver">
-                                <rect key="frame" x="181.5" y="0.0" width="171.5" height="52"/>
+                                <rect key="frame" x="0.0" y="0.0" width="171.5" height="52"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-naver-height"/>
                                 </constraints>
                                 <buttonConfiguration key="configuration" style="plain" title="네이버지도 열기" cornerStyle="large"/>
                                 <connections>
                                     <action selector="openNaver:" destination="DIS-REC-halla-map-links" eventType="touchUpInside" id="DIS-REC-halla-naver-action"/>
+                                </connections>
+                            </button>
+                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-kakao">
+                                <rect key="frame" x="181.5" y="0.0" width="171.5" height="52"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-kakao-height"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" title="카카오맵 길찾기" cornerStyle="large"/>
+                                <connections>
+                                    <action selector="openKakao:" destination="DIS-REC-halla-map-links" eventType="touchUpInside" id="DIS-REC-halla-kakao-action"/>
                                 </connections>
                             </button>
                         </subviews>
@@ -1745,6 +1708,62 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-entry-details-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-3316" y="-80"/>
+        </scene>
+        <scene sceneID="VIS-scene">
+            <objects>
+                <viewController storyboardIdentifier="placeVisit" id="VIS-template" sceneMemberID="viewController">
+                    <stackView key="view" axis="vertical" spacing="12" id="VIS-stack" customClass="PlaceVisitView" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0" y="0" width="353" height="192"/>
+                        <subviews>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-map-links-container">
+                                <rect key="frame" x="0.0" y="479.33333333333337" width="353" height="0.0"/>
+                            </stackView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback">
+                                <rect key="frame" x="0.0" y="566" width="353" height="128"/>
+                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀와 보니 어땠어요?" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-title">
+                                        <rect key="frame" x="0.0" y="0" width="353" height="19"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="16"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀온 뒤 한 번 눌러 주세요." numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-text">
+                                        <rect key="frame" x="0.0" y="26" width="353" height="15"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-options">
+                                        <rect key="frame" x="0.0" y="52" width="353" height="44"/>
+                                        <subviews>
+                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-like">
+                                                <rect key="frame" x="0" y="0.0" width="172.5" height="44"/>
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-like-min"/></constraints>
+                                                <buttonConfiguration key="configuration" style="plain" title="좋았어요"/>
+                                                <connections><action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-like-action"/></connections>
+                                            </button>
+                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-dislike">
+                                                <rect key="frame" x="180.5" y="0.0" width="172.5" height="44"/>
+                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-dislike-min"/></constraints>
+                                                <buttonConfiguration key="configuration" style="plain" title="별로였어요"/>
+                                                <connections><action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-dislike-action"/></connections>
+                                            </button>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <connections>
+                            <outlet property="feedbackCard" destination="HAL-DETAIL-DIS-REC-feedback" id="HAL-DETAIL-DIS-REC-o-feedbackCard"/>
+                            <outlet property="feedbackTitle" destination="HAL-DETAIL-DIS-REC-feedback-title" id="HAL-DETAIL-DIS-REC-o-feedbackTitle"/>
+                            <outlet property="feedbackMessage" destination="HAL-DETAIL-DIS-REC-feedback-text" id="HAL-DETAIL-DIS-REC-o-feedbackMessage"/>
+                            <outlet property="voteOptions" destination="HAL-DETAIL-DIS-REC-vote-options" id="HAL-DETAIL-DIS-REC-o-voteOptions"/>
+                            <outlet property="positiveVote" destination="HAL-DETAIL-DIS-REC-vote-like" id="HAL-DETAIL-DIS-REC-o-positiveVote"/>
+                            <outlet property="negativeVote" destination="HAL-DETAIL-DIS-REC-vote-dislike" id="HAL-DETAIL-DIS-REC-o-negativeVote"/>
+                            <outlet property="linksContainer" destination="HAL-DETAIL-DIS-REC-map-links-container" id="HAL-DETAIL-DIS-REC-halla-map-links-outlet"/>
+                        </connections>
+                    </stackView>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="VIS-responder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4500" y="2600"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

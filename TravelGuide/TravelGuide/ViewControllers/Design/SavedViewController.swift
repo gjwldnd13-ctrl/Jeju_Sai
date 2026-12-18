@@ -342,6 +342,11 @@ final class SavedViewController: PageViewController {
             self?.reload()
         }
         var components = [top]
+        let warnings = item.departureWarnings(at: .now)
+        if !warnings.isEmpty {
+            let message = (["지금 출발 시 · 예상 운영시간 안내"] + warnings).joined(separator: "\n")
+            components.append(JejuUI.label(message, size: 13, weight: .semibold, color: pagePalette.ink, lines: 0))
+        }
         let open = expanded == item.key
         if open {
             let depart = action("이 코스로 출발") { [weak self] in self?.open(item, departing: true) }
@@ -512,5 +517,20 @@ final class SavedViewController: PageViewController {
         guard !route.ids.contains(place.id) else { notify("이미 코스에 있는 장소예요"); return }
         route.replacePlaceIDs(with: route.ids + [place.id])
         notify("코스에 추가했어요")
+    }
+}
+
+extension SavedCourse {
+    /// 저장 시각과 무관하게 ‘이 코스로 출발’을 지금 눌렀을 때의 일정을 확인한다.
+    func departureWarnings(at now: Date) -> [String] {
+        guard halla == nil, mode != "hallasan" else { return [] }
+        let day = OpeningHoursWarning.jejuCalendar.startOfDay(for: now)
+        let schedule = JejuSample.schedule(ids: ids, transport: transport,
+                                           start: Self.minute(of: now), origin: origin)
+        return schedule.stops.compactMap { stop in
+            guard let warning = stop.openingWarning(on: day, includeClosingSoon: true),
+                  warning != .unverified else { return nil }
+            return "⚠︎ \(stop.place.name) · \(JejuSample.clockText(stop.arrive)) 도착 예상 · \(warning.text)"
+        }
     }
 }

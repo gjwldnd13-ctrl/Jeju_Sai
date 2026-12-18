@@ -76,7 +76,8 @@ enum HallaDesign {
         card.viewWithTag(114)?.backgroundColor = manuallySelected
             ? UIColor(light: UIColor(hex: 0xE8ECFF), dark: UIColor(hex: 0xD8DFFF))
             : UIColor(hex: 0xFFEBDD)
-        label(card, 115, "\(course.type) · 상세 보기 ›", color: palette.muted)
+        label(card, 115, "\(course.type) · 상세 보기", color: palette.muted)
+        (card.viewWithTag(117) as? UIImageView)?.tintColor = palette.muted
         facts(in: card, course: course)
         label(card, 116, planner.candidates().first { $0.course.id == course.id }?.reason, color: palette.muted)
         (card.viewWithTag(130) as! UIStackView).addArrangedSubview(HallaUI.compactEntryBanner(planner, course: course))

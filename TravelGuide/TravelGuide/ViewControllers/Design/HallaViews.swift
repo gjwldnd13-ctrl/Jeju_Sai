@@ -150,14 +150,14 @@ final class HallaCoursePreviewViewController: UIViewController {
         map.layer.cornerRadius = 18
         map.clipsToBounds = true
         map.heightAnchor.constraint(equalToConstant: 200).isActive = true
-        let baseCredit = course.mapCredit
+        let baseCredit = course.place.coordinateCredit ?? ""
         let credit = JejuUI.label(baseCredit, size: 12, color: palette.muted, lines: 0)
         let place = course.place
         trailTask = Task { [weak map, weak credit] in
             let geometry = await HallaTrailGeometryStore.shared.geometry(for: place)
             guard !Task.isCancelled else { return }
             map?.showPoints(points, trail: geometry)
-            let note = geometry?.caption ?? "탐방로 개요 확인 중 · 대표 위치 표시"
+            let note = geometry?.caption ?? ""
             credit?.text = HallaMapCaption.join([baseCredit, note])
         }
         let summary = JejuUI.label(course.summary, size: 15, color: palette.ink, lines: 0)

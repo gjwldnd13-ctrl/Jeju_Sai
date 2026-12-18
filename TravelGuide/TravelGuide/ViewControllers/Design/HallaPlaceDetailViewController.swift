@@ -3,6 +3,7 @@ import UIKit
 /// 한라산에서 여는 장소 상세. 공통 화면 코드는 수정하지 않고 기존 조회·표시 기능만 사용한다.
 final class HallaPlaceDetailViewController: PageViewController {
     var entry: Place?
+    var onCourseChanged: (() -> Void)?
     private var facility: FacilityDetail?
 
     @IBOutlet private weak var photo: UIImageView!
@@ -59,27 +60,39 @@ final class HallaPlaceDetailViewController: PageViewController {
         replaceContent(in: visitDetails, with: [visitCard(for: place)])
         visitView.configure(place: place, in: self, container: visitContainer)
 
-        let added = facility.map { $0.current != nil } ?? JourneyStore.shared.ids(.itinerary).contains(place.id)
+        let position: FacilityDetail.Position? = HallaSelection.before.contains(place.id) ? .before
+            : HallaSelection.after.contains(place.id) ? .after : nil
+        let added = facility.map { $0.current != nil } ?? (position != nil)
         actions.update(id: place.id, added: added, course: { [weak self] in
             guard let self else { return }
             if let facility = self.facility {
-                self.choosePosition(for: facility)
+                self.choosePosition(name: facility.item.place.name, current: facility.current,
+                                    onChange: facility.onChange)
             } else {
-                Itinerary.toggle(place.id)
-                self.reload()
+                self.choosePosition(name: place.name, current: position) { [weak self] choice in
+                    HallaSelection.before.removeAll { $0 == place.id }
+                    HallaSelection.after.removeAll { $0 == place.id }
+                    switch choice {
+                    case .before?: HallaSelection.before.append(place.id)
+                    case .after?: HallaSelection.after.append(place.id)
+                    case nil: break
+                    }
+                    self?.onCourseChanged?()
+                }
             }
         }, favoriteChanged: { [weak self] in self?.reload() })
     }
 
-    private func choosePosition(for facility: FacilityDetail) {
+    private func choosePosition(name: String, current: FacilityDetail.Position?,
+                                onChange: @escaping (FacilityDetail.Position?) -> Void) {
         func finish(_ position: FacilityDetail.Position?) {
-            dismiss(animated: true) { facility.onChange(position) }
+            dismiss(animated: true) { onChange(position) }
         }
-        if facility.current != nil {
+        if current != nil {
             finish(nil)
             return
         }
-        let choice = UIAlertController(title: "코스에 담기", message: facility.item.place.name, preferredStyle: .alert)
+        let choice = UIAlertController(title: "코스에 담기", message: name, preferredStyle: .alert)
         choice.addAction(UIAlertAction(title: "산행 전", style: .default) { _ in finish(.before) })
         choice.addAction(UIAlertAction(title: "하산 후", style: .default) { _ in finish(.after) })
         choice.addAction(UIAlertAction(title: "취소", style: .cancel))

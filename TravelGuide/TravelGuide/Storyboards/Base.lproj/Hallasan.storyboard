@@ -55,7 +55,7 @@
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-001-back-h"/>
                                     <constraint firstAttribute="width" constant="44" id="HAL-VC-001-back-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -68,7 +68,7 @@
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-001-trailing-h"/>
                                     <constraint firstAttribute="width" constant="44" id="HAL-VC-001-trailing-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="arrow.right" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="arrow.right" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -286,7 +286,7 @@
                         <outlet property="titleLabel" destination="HAL-VC-001-title" id="HAL-VC-001-out-titleLabel"/>
                         <outlet property="titleStack" destination="HAL-VC-001-titles" id="HAL-VC-001-out-titleStack"/>
                         <outlet property="trailingButton" destination="HAL-VC-001-trailing" id="HAL-VC-001-out-trailingButton"/>
-                        <segue destination="HAL-PLACES-DIS-VC-003" kind="show" identifier="HAL-VC-001-button-1-segue" id="HAL-VC-001-button-1-segue"/>
+                        <segue destination="HAL-PLACES-DIS-VC-003" kind="custom" identifier="HAL-VC-001-button-1-segue" customClass="HallaLocalDiscoverySegue" customModule="TravelGuide" id="HAL-VC-001-button-1-segue"/>
                         <segue destination="HAL-DETAIL-DIS-REC-000" kind="presentation" identifier="HAL-VC-001-button-2-segue" id="HAL-VC-001-button-2-segue"/>
                         <segue destination="HAL-VC-002" kind="show" identifier="HAL-VC-001-button-3-segue" id="HAL-VC-001-button-3-segue"/>
                     </connections>
@@ -346,7 +346,7 @@
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-002-back-h"/>
                                     <constraint firstAttribute="width" constant="44" id="HAL-VC-002-back-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -359,7 +359,7 @@
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-002-trailing-h"/>
                                     <constraint firstAttribute="width" constant="44" id="HAL-VC-002-trailing-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="heart" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="heart" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -408,7 +408,7 @@
                                     <constraint firstAttribute="height" constant="44" id="HAL-VC-002-recenter-h"/>
                                     <constraint firstAttribute="width" constant="44" id="HAL-VC-002-recenter-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="scope" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="scope" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -946,6 +946,13 @@
                                                     </userDefinedRuntimeAttribute>
                                                 </userDefinedRuntimeAttributes>
                                             </label>
+                                            <imageView userInteractionEnabled="NO" tag="117" contentMode="scaleAspectFit" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" image="chevron.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-course-detail-chevron">
+                                                <rect key="frame" x="302" y="7" width="10" height="14"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="10" id="HAL-course-chevron-width"/>
+                                                    <constraint firstAttribute="height" constant="14" id="HAL-course-chevron-height"/>
+                                                </constraints>
+                                            </imageView>
                                         </subviews>
                                     </stackView>
                                     <label opaque="NO" userInteractionEnabled="NO" tag="113" contentMode="left" text="" lineBreakMode="tailTruncation" numberOfLines="2" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-77">
@@ -1140,14 +1147,13 @@
                                                     </label>
                                                 </subviews>
                                             </stackView>
-                                            <label opaque="NO" userInteractionEnabled="NO" tag="115" contentMode="right" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" text="›" textAlignment="right" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-117">
-                                                <rect key="frame" x="308" y="68" width="12" height="24"/>
+                                            <imageView userInteractionEnabled="NO" tag="115" contentMode="scaleAspectFit" horizontalHuggingPriority="1000" horizontalCompressionResistancePriority="1000" image="chevron.right" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-117">
+                                                <rect key="frame" x="308" y="72" width="12" height="16"/>
                                                 <constraints>
                                                     <constraint firstAttribute="width" constant="12" id="HAL-facility-chevron-width"/>
+                                                    <constraint firstAttribute="height" constant="16" id="HAL-facility-chevron-height"/>
                                                 </constraints>
-                                                <fontDescription key="fontDescription" type="boldSystem" pointSize="20"/>
-                                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                            </label>
+                                            </imageView>
                                         </subviews>
                                     </stackView>
                                 </subviews>
@@ -1261,26 +1267,27 @@
         <scene sceneID="HAL-design-163">
             <objects>
                 <viewController storyboardIdentifier="hallaEmbeddedMap" id="HAL-design-164" sceneMemberID="viewController">
-                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" ambiguous="YES" id="HAL-design-147">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="HAL-design-147">
                         <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <view tag="151" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-148" customClass="HallaCourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                            <view tag="151" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-148" customClass="HallaCourseMapView" customModule="TravelGuide" customModuleProvider="target">
                                 <rect key="frame" x="0.0" y="0.0" width="340" height="180"/>
                             </view>
-                            <label opaque="NO" userInteractionEnabled="NO" tag="152" contentMode="scaleToFill" ambiguous="YES" text="한라산 · 등록 위치" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-149">
+                            <label opaque="NO" userInteractionEnabled="NO" tag="152" contentMode="scaleToFill" text="한라산 · 등록 위치" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-149">
                                 <rect key="frame" x="8" y="160" width="72.666666666666671" height="12"/>
                                 <color key="backgroundColor" white="1" alpha="0.92000000000000004" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="10"/>
                                 <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                             </label>
-                            <button opaque="NO" tag="153" contentMode="scaleToFill" ambiguous="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-150">
+                            <button opaque="NO" tag="153" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-design-150">
                                 <rect key="frame" x="288" y="128" width="44" height="44"/>
                                 <constraints>
                                     <constraint firstAttribute="width" constant="44" id="HAL-design-161"/>
                                     <constraint firstAttribute="height" constant="44" id="HAL-design-162"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" title="◎" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="scope" catalog="system" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                     <color key="baseBackgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 </buttonConfiguration>
@@ -1372,7 +1379,7 @@
                                 <rect key="frame" x="0.0" y="113" width="393" height="705"/>
                                 <subviews>
                                     <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="16" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-017">
-                                        <rect key="frame" x="20" y="12" width="353" height="479.33333333333331"/>
+                                        <rect key="frame" x="20" y="12" width="353" height="545.33333333333337"/>
                                         <subviews>
                                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-photo-group">
                                                 <rect key="frame" x="0.0" y="0.0" width="353" height="220.33333333333334"/>
@@ -1434,8 +1441,8 @@
                                             <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-details">
                                                 <rect key="frame" x="0.0" y="399.33333333333337" width="353" height="80"/>
                                             </stackView>
-                                            <stackView opaque="NO" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-container">
-                                                <rect key="frame" x="0.0" y="480" width="353" height="0.0"/>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-visit-container">
+                                                <rect key="frame" x="0.0" y="495.33333333333337" width="353" height="50"/>
                                             </stackView>
                                         </subviews>
                                     </stackView>
@@ -1503,15 +1510,15 @@
                         <outlet property="reasonTitle" destination="HAL-DETAIL-DIS-REC-why-title" id="HAL-DETAIL-DIS-REC-out-title"/>
                         <outlet property="recommendation" destination="HAL-DETAIL-DIS-REC-recommendation" id="HAL-DETAIL-DIS-REC-out-recommendation"/>
                         <outlet property="scrollView" destination="HAL-DETAIL-DIS-REC-016" id="HAL-DETAIL-DIS-REC-034"/>
-                        <outlet property="visitDetails" destination="HAL-DETAIL-DIS-REC-visit-details" id="HAL-DETAIL-DIS-REC-out-visit-details"/>
                         <outlet property="visitContainer" destination="HAL-DETAIL-DIS-REC-visit-container" id="HAL-DETAIL-DIS-REC-visit-out"/>
+                        <outlet property="visitDetails" destination="HAL-DETAIL-DIS-REC-visit-details" id="HAL-DETAIL-DIS-REC-out-visit-details"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-DETAIL-DIS-REC-035" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="2300" y="1500"/>
         </scene>
-        <!--내 취향의 로컬 발견-->
+        <!--discover-->
         <scene sceneID="HAL-LOCAL-DISCOVERY-reference-scene">
             <objects>
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="HAL-PLACES-DIS-VC-003" sceneMemberID="viewController"/>
@@ -1527,7 +1534,7 @@
                         <rect key="frame" x="0.0" y="0.0" width="353" height="52"/>
                         <subviews>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-naver">
-                                <rect key="frame" x="0.0" y="0.0" width="171.5" height="52"/>
+                                <rect key="frame" x="0.0" y="0.0" width="171.66666666666666" height="52"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-naver-height"/>
                                 </constraints>
@@ -1537,7 +1544,7 @@
                                 </connections>
                             </button>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-halla-kakao">
-                                <rect key="frame" x="181.5" y="0.0" width="171.5" height="52"/>
+                                <rect key="frame" x="181.66666666666663" y="0.0" width="171.33333333333337" height="52"/>
                                 <constraints>
                                     <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="52" id="DIS-REC-halla-kakao-height"/>
                                 </constraints>
@@ -1620,55 +1627,66 @@
             </objects>
             <point key="canvasLocation" x="-3316" y="-80"/>
         </scene>
+        <!--View Controller-->
         <scene sceneID="VIS-scene">
             <objects>
                 <viewController storyboardIdentifier="placeVisit" id="VIS-template" sceneMemberID="viewController">
-                    <stackView key="view" axis="vertical" spacing="12" id="VIS-stack" customClass="PlaceVisitView" customModule="TravelGuide" customModuleProvider="target">
-                        <rect key="frame" x="0" y="0" width="353" height="192"/>
+                    <stackView key="view" contentMode="scaleToFill" axis="vertical" spacing="12" id="VIS-stack" customClass="PlaceVisitView" customModule="TravelGuide" customModuleProvider="target">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-map-links-container">
-                                <rect key="frame" x="0.0" y="479.33333333333337" width="353" height="0.0"/>
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="50"/>
                             </stackView>
-                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback">
-                                <rect key="frame" x="0.0" y="566" width="353" height="128"/>
-                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback">
+                                <rect key="frame" x="0.0" y="62" width="393" height="790"/>
                                 <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀와 보니 어땠어요?" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-title">
-                                        <rect key="frame" x="0.0" y="0" width="353" height="19"/>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀와 보니 어땠어요?" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-title">
+                                        <rect key="frame" x="16" y="16" width="361" height="648.33333333333337"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="16"/>
                                     </label>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀온 뒤 한 번 눌러 주세요." numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-text">
-                                        <rect key="frame" x="0.0" y="26" width="353" height="15"/>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" text="다녀온 뒤 한 번 눌러 주세요." lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-feedback-text">
+                                        <rect key="frame" x="16" y="672.33333333333337" width="361" height="15.666666666666629"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="13"/>
                                     </label>
                                     <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-options">
-                                        <rect key="frame" x="0.0" y="52" width="353" height="44"/>
+                                        <rect key="frame" x="16" y="696" width="361" height="44"/>
                                         <subviews>
-                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-like">
-                                                <rect key="frame" x="0" y="0.0" width="172.5" height="44"/>
-                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-like-min"/></constraints>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-like">
+                                                <rect key="frame" x="0.0" y="0.0" width="177.66666666666666" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-like-min"/>
+                                                </constraints>
                                                 <buttonConfiguration key="configuration" style="plain" title="좋았어요"/>
-                                                <connections><action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-like-action"/></connections>
+                                                <connections>
+                                                    <action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-like-action"/>
+                                                </connections>
                                             </button>
-                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-dislike">
-                                                <rect key="frame" x="180.5" y="0.0" width="172.5" height="44"/>
-                                                <constraints><constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-dislike-min"/></constraints>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-vote-dislike">
+                                                <rect key="frame" x="183.66666666666663" y="0.0" width="177.33333333333337" height="44"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" id="HAL-DETAIL-DIS-REC-vote-dislike-min"/>
+                                                </constraints>
                                                 <buttonConfiguration key="configuration" style="plain" title="별로였어요"/>
-                                                <connections><action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-dislike-action"/></connections>
+                                                <connections>
+                                                    <action selector="recordVote:" destination="VIS-stack" eventType="touchUpInside" id="HAL-DETAIL-DIS-REC-vote-dislike-action"/>
+                                                </connections>
                                             </button>
                                         </subviews>
                                     </stackView>
                                 </subviews>
+                                <edgeInsets key="layoutMargins" top="16" left="16" bottom="16" right="16"/>
                             </stackView>
                         </subviews>
+                        <viewLayoutGuide key="safeArea" id="h71-Jf-qJK"/>
                         <connections>
                             <outlet property="feedbackCard" destination="HAL-DETAIL-DIS-REC-feedback" id="HAL-DETAIL-DIS-REC-o-feedbackCard"/>
-                            <outlet property="feedbackTitle" destination="HAL-DETAIL-DIS-REC-feedback-title" id="HAL-DETAIL-DIS-REC-o-feedbackTitle"/>
                             <outlet property="feedbackMessage" destination="HAL-DETAIL-DIS-REC-feedback-text" id="HAL-DETAIL-DIS-REC-o-feedbackMessage"/>
-                            <outlet property="voteOptions" destination="HAL-DETAIL-DIS-REC-vote-options" id="HAL-DETAIL-DIS-REC-o-voteOptions"/>
-                            <outlet property="positiveVote" destination="HAL-DETAIL-DIS-REC-vote-like" id="HAL-DETAIL-DIS-REC-o-positiveVote"/>
-                            <outlet property="negativeVote" destination="HAL-DETAIL-DIS-REC-vote-dislike" id="HAL-DETAIL-DIS-REC-o-negativeVote"/>
+                            <outlet property="feedbackTitle" destination="HAL-DETAIL-DIS-REC-feedback-title" id="HAL-DETAIL-DIS-REC-o-feedbackTitle"/>
                             <outlet property="linksContainer" destination="HAL-DETAIL-DIS-REC-map-links-container" id="HAL-DETAIL-DIS-REC-halla-map-links-outlet"/>
+                            <outlet property="negativeVote" destination="HAL-DETAIL-DIS-REC-vote-dislike" id="HAL-DETAIL-DIS-REC-o-negativeVote"/>
+                            <outlet property="positiveVote" destination="HAL-DETAIL-DIS-REC-vote-like" id="HAL-DETAIL-DIS-REC-o-positiveVote"/>
+                            <outlet property="voteOptions" destination="HAL-DETAIL-DIS-REC-vote-options" id="HAL-DETAIL-DIS-REC-o-voteOptions"/>
                         </connections>
                     </stackView>
                 </viewController>
@@ -1677,18 +1695,14 @@
             <point key="canvasLocation" x="4500" y="2600"/>
         </scene>
     </scenes>
-    <inferredMetricsTieBreakers>
-        <segue reference="HAL-VC-001-button-2-segue"/>
-    </inferredMetricsTieBreakers>
     <resources>
+        <image name="chevron.right" catalog="system" width="93" height="128"/>
         <image name="ArtFalls" width="1000" height="666"/>
         <image name="ArtTerrain" width="1100" height="1100"/>
-        <image name="arrow.right" width="128" height="128"/>
         <image name="arrow.right" catalog="system" width="128" height="99"/>
-        <image name="chevron.left" width="128" height="128"/>
+        <image name="chevron.left" catalog="system" width="93" height="128"/>
         <image name="chevron.up" catalog="system" width="128" height="75"/>
-        <image name="heart" width="128" height="128"/>
         <image name="heart" catalog="system" width="128" height="111"/>
-        <image name="scope" width="128" height="128"/>
+        <image name="scope" catalog="system" width="128" height="128"/>
     </resources>
 </document>

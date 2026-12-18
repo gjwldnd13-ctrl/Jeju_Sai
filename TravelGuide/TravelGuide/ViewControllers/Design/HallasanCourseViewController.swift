@@ -304,7 +304,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
         let after = afterIDs.filter { HallaExtras.resolve($0) != nil }
         if !before.isEmpty || !after.isEmpty {
-            views.append(JejuUI.label("산행 코스는 고정이에요. 추가한 장소만 ≡를 끌어 산행 전이나 하산 후로 옮기거나 뺄 수 있어요.",
+            views.append(JejuUI.label("산행 코스는 고정이에요. 추가한 장소의 순서 변경 아이콘을 끌어 산행 전이나 하산 후로 옮기거나 뺄 수 있어요.",
                                       size: 12, color: palette.muted, lines: 0))
         }
         views.append(contentsOf: before.enumerated().map { extraRow(id: $0.element, number: $0.offset + 1, isBefore: true) })
@@ -368,36 +368,14 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
 
     private func mapCredit(for course: HallaCourse) -> String {
         let credits = mapPoints(for: course).compactMap { $0.place.coordinateCredit }
-        var lines = ["산행 전·하산 후 장소 및 탐방로 대표 위치"]
+        var sources: [String] = []
         if let trailGeometry {
-            lines.append(trailGeometry.caption)
-            if mapPoints(for: course).contains(where: { $0.role == .after }) {
-                lines.append("하산 후에는 같은 탐방로 입구로 복귀해 다음 장소로 이동해요.")
-            }
-        } else if course.place.trailGeometryStatus != nil {
-            lines.append(trailTask != nil ? "탐방로 개요 불러오는 중" : "탐방로 개요 확인 중 · 대표 위치 표시")
+            sources.append(trailGeometry.caption)
         }
-        if entranceKey != nil {
-            if entranceDirections.loading {
-                lines.append("입구 연결 도보 경로 조회 중")
-            } else {
-                if entranceDirections.lines.contains(where: { $0.subtitle != "직선" }) {
-                    let minutes = entranceDirections.minutes.values.reduce(0, +)
-                    lines.append("회색 실선: 조회된 입구 도보 구간 약 \(minutes)분")
-                }
-                if displayedEntranceLines.contains(where: { $0.subtitle == "직선" }) {
-                    lines.append("회색 점선: 입구·도로 사이 직선 참고(경로 미확인)")
-                }
-            }
+        if mapPoints(for: course).count > 1, directions.usesODsay {
+            sources.append("powered by www.ODsay.com")
         }
-        if mapPoints(for: course).count > 1 {
-            lines.append("산행 전후 \(transferTransport) 이동 · \(directions.summary)")
-            if directions.lines.contains(where: { $0.subtitle == "직선" }) {
-                lines.append("점선은 실제 길찾기 경로가 아닌 직선 연결입니다.")
-            }
-            if directions.usesODsay { lines.append("powered by www.ODsay.com") }
-        }
-        return HallaMapCaption.join(lines + credits)
+        return HallaMapCaption.join(sources + credits)
     }
 
     private func startChips() -> UIView {
@@ -479,6 +457,8 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     /// 순서를 바꾸는 손잡이. 끌어서 옮기고, 손으로 끌기 어려우면 접근성 동작으로 산행 전·하산 후로 옮긴다.
     private func reorderHandle(for title: String, id: String, index: Int, isBefore: Bool) -> UIView {
         let handle = stopReorder.makeHandle(title: title, index: index, tint: palette.muted)
+        handle.image = UIImage(systemName: "line.3.horizontal",
+                               withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold))
 
         let stageCount = course.map { planner.stages(for: $0).count } ?? 0
         let beforeCount = beforeIDs.filter { HallaExtras.resolve($0) != nil }.count

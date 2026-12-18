@@ -29,7 +29,7 @@ nonisolated struct HallaTrailGeometry: Sendable {
     let locations: [Location]
     let attribution: String
 
-    var caption: String { "주황 점선: 탐방로 개요(참고용)\n\(attribution) (ODbL)" }
+    var caption: String { "\(attribution) (ODbL)" }
 
     static func permitsDisplay(for place: Place, reviewRequired: Bool? = false) -> Bool {
         guard let reviewRequired, ["previewOnly", "reviewRequired"].contains(place.trailGeometryStatus ?? "") else { return false }

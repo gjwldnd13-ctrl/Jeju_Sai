@@ -188,10 +188,61 @@ class ImmersiveFlowViewController: ViewController {
         return row
     }
 
+    func locationChip(themesSegue: String) -> UIButton {
+        var config = UIButton.Configuration.filled()
+        config.baseBackgroundColor = palette.option
+        config.baseForegroundColor = palette.ink
+        config.cornerStyle = .capsule
+        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 12)
+        let start = TripStartStore.resolved
+        let location = start.source == .gps ? "현재 위치" : start.region.placeName
+        var title = AttributedString("⌖ \(location) ›")
+        title.font = .systemFont(ofSize: 13, weight: .heavy)
+        config.attributedTitle = title
+        let button = UIButton(configuration: config)
+        button.addAction(UIAction { [weak self] _ in self?.go(themesSegue) }, for: .touchUpInside)
+        button.accessibilityLabel = "\(location), 테마 선택으로 돌아가기"
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        return button
+    }
+
+    /// 두 화면에서 선택한 코스의 첫 장소와 이동 정보를 같은 순서로 표시한다.
+    func coursePreview(_ name: String, ids: [String], transport: String, emptyText: String) -> UIView {
+        let places = PlaceCatalog.shared.resolve(ids)
+        let title = JejuUI.label(name, size: 21, weight: .heavy, color: .white, lines: 0)
+        let route = places.isEmpty ? emptyText : places.map(\.name).joined(separator: " → ")
+        let subtitle = JejuUI.label(route, size: 14, color: .white.withAlphaComponent(0.9), lines: 0)
+        let text = JejuUI.stack(.vertical, spacing: 6, [title, subtitle])
+        let header = JejuUI.stack(.horizontal, spacing: 12, [text])
+        header.alignment = .center
+        let card = JejuUI.stack(.vertical, spacing: 12, [header])
+        card.backgroundColor = palette.hero
+        card.layer.cornerRadius = 19
+        card.isLayoutMarginsRelativeArrangement = true
+        card.directionalLayoutMargins = .init(top: 16, leading: 16, bottom: 16, trailing: 16)
+        card.isAccessibilityElement = true
+        card.accessibilityLabel = "\(name), \(route)"
+        guard let first = places.first else { return card }
+        header.addArrangedSubview(placeThumbnail(first))
+
+        let start = TripStartStore.resolved.coordinate
+        let origin = SavedCourse.Origin(latitude: start.latitude, longitude: start.longitude)
+        let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: origin)
+        let facts = [transport, "약 \(minutes)분 이동 · 직선 추정", "\(places.count)곳 방문"]
+        let badges = facts.map { fact in
+            let badge = PaddedLabel(text: fact, size: 12, weight: .bold, color: .white, background: .white.withAlphaComponent(0.16))
+            badge.allowShrink()
+            return badge
+        }
+        card.addArrangedSubview(JejuUI.stack(.horizontal, spacing: 6, badges + [UIView()]))
+        card.accessibilityLabel = ([name, route] + facts).joined(separator: ", ")
+        return card
+    }
+
     /// 같은 출발지와 취향이면 로컬 무드와 날씨 지도에서 같은 장소를 보여 준다.
     func localDiscoveryCards(detailSegue: String) -> UIView {
         let cards = JejuSample.DiscoveryContext().cards.map { place in
-            spotCard(place, detail: place.locality) { [weak self] in
+            spotCard(place, detail: place.locality, nameLines: 2) { [weak self] in
                 self?.performSegue(withIdentifier: detailSegue, sender: place)
             }
         }
@@ -199,7 +250,7 @@ class ImmersiveFlowViewController: ViewController {
     }
 
     /// 사진 위에 이름·부제를 얹은 장소 카드. 탭하면 `onTap`을 호출한다.
-    func spotCard(_ place: Place, detail: String, onTap: @escaping () -> Void) -> UIView {
+    func spotCard(_ place: Place, detail: String, nameLines: Int = 1, onTap: @escaping () -> Void) -> UIView {
         let card = UIControl()
         card.backgroundColor = palette.card
         card.layer.cornerRadius = 14
@@ -214,7 +265,7 @@ class ImmersiveFlowViewController: ViewController {
         image.clipsToBounds = true
         image.translatesAutoresizingMaskIntoConstraints = false
         image.isUserInteractionEnabled = false
-        let name = JejuUI.label(place.name, size: 14, weight: .heavy, color: palette.ink)
+        let name = JejuUI.label(place.name, size: 14, weight: .heavy, color: palette.ink, lines: nameLines)
         let sub = JejuUI.label(detail, size: 12, color: palette.muted)
         let text = JejuUI.stack(.vertical, spacing: 2, [name, sub])
         text.isUserInteractionEnabled = false

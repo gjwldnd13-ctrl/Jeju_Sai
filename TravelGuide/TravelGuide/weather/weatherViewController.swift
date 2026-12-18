@@ -123,20 +123,21 @@ final class weatherViewController: UIViewController {
     }
 }
 
-private enum OpenMeteoWeather {
+/// 홈 지도(권역별 날씨)에서도 같이 쓰므로 좌표를 받는다. 기본값은 날씨 화면이 쓰는 애월이다.
+enum OpenMeteoWeather {
     private struct Forecast: Decodable {
         let current: CurrentWeather
     }
 
-    static func fetch() async throws -> CurrentWeather {
+    static func fetch(latitude: Double = 33.4624, longitude: Double = 126.3293) async throws -> CurrentWeather {
         var endpoint = URLComponents()
         endpoint.scheme = "https"
         endpoint.host = "api.open-meteo.com"
         endpoint.path = "/v1/forecast"
         endpoint.queryItems = [
-            URLQueryItem(name: "latitude", value: "33.4624"),
-            URLQueryItem(name: "longitude", value: "126.3293"),
-            URLQueryItem(name: "current", value: "temperature_2m,weather_code,wind_gusts_10m"),
+            URLQueryItem(name: "latitude", value: String(latitude)),
+            URLQueryItem(name: "longitude", value: String(longitude)),
+            URLQueryItem(name: "current", value: "temperature_2m,weather_code,wind_gusts_10m,cloud_cover,wind_direction_10m"),
             URLQueryItem(name: "temperature_unit", value: "celsius"),
             URLQueryItem(name: "wind_speed_unit", value: "kmh"),
             URLQueryItem(name: "timeformat", value: "unixtime"),
@@ -153,17 +154,22 @@ private enum OpenMeteoWeather {
     }
 }
 
-private struct CurrentWeather: Decodable {
+struct CurrentWeather: Decodable {
     let time: Date
     let temperature: Double
     let code: Int
     let gusts: Double
+    /// 구름량(%)과 바람이 불어오는 방위(도). 홈 지도의 날씨 카드에서 쓴다.
+    let cloudCover: Double?
+    let windDirection: Double?
 
     private enum CodingKeys: String, CodingKey {
         case time
         case temperature = "temperature_2m"
         case code = "weather_code"
         case gusts = "wind_gusts_10m"
+        case cloudCover = "cloud_cover"
+        case windDirection = "wind_direction_10m"
     }
 
     var sky: JejuWeatherPreview.Sky {
@@ -201,6 +207,10 @@ class MapWeatherEffectView: UIView {
     private let atmosphere = CAGradientLayer()
     private var emitter: CAEmitterLayer?
     private var sky: JejuWeatherPreview.Sky?
+    /// 화면 전체에 깔리는 색 덮개. 홈 지도처럼 입자만 필요한 곳에서는 끈다.
+    var showsAtmosphere = true {
+        didSet { atmosphere.isHidden = !showsAtmosphere }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)

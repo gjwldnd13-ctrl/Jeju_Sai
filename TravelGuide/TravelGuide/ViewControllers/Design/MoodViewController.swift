@@ -166,34 +166,16 @@ final class MoodViewController: ImmersiveFlowViewController {
     override func buildSheetContent() -> [UIView] {
         let ids = proposedPlaceIDs(at: .now)
         sheet.footerButton.isEnabled = !ids.isEmpty
-        let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: origin)
+        let name = isActivePace ? "바람 따라 걷는 코스" : "천천히 머무는 코스"
         return [
-            locationChip(),
+            JejuUI.stack(.horizontal, [locationChip(themesSegue: Segue.themes), UIView()]),
             JejuUI.label("내 위치 기준, 어디를 여행할까요?", size: 26, weight: .heavy, color: palette.ink, lines: 0),
             conditionBox(),
             sectionTitle("오늘의 맞춤 코스", hint: "취향 반영"),
-            planCard(ids: ids, minutes: minutes),
+            coursePreview(name, ids: ids, transport: transport, emptyText: "남은 시간 안에 방문할 수 있는 장소가 없어요"),
             sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.go(Segue.discover) }),
             localDiscoveryCards(detailSegue: Segue.detail),
         ]
-    }
-
-    private func locationChip() -> UIView {
-        var config = UIButton.Configuration.filled()
-        config.baseBackgroundColor = UIColor(hex: 0xE3F1F0)
-        config.baseForegroundColor = palette.ink
-        config.cornerStyle = .capsule
-        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 12)
-        let start = TripStartStore.resolved
-        let location = start.source == .gps ? "현재 위치" : start.region.placeName
-        var title = AttributedString("⌖ \(location) ›")
-        title.font = .systemFont(ofSize: 13, weight: .heavy)
-        config.attributedTitle = title
-        let button = UIButton(configuration: config)
-        button.addAction(UIAction { [weak self] _ in self?.go(Segue.themes) }, for: .touchUpInside)
-        button.accessibilityLabel = "테마 선택으로 돌아가기"
-        let row = JejuUI.stack(.horizontal, spacing: 0, [button, UIView()])
-        return row
     }
 
     private func conditionBox() -> UIView {
@@ -204,7 +186,7 @@ final class MoodViewController: ImmersiveFlowViewController {
         box.layer.borderColor = palette.line.cgColor
 
         let paceButtons = [("🌿 여유롭게", false), ("⚡ 활동적으로", true)].map { title, active in
-            let button = OptionButton(title: title, palette: palette)
+            let button = OptionButton(title: title, palette: palette, height: 44)
             button.isSelected = isActivePace == active
             button.addAction(UIAction { [weak self] _ in
                 self?.isActivePace = active
@@ -213,7 +195,7 @@ final class MoodViewController: ImmersiveFlowViewController {
             return button
         }
         let hourButtons = JourneyDefaults.hourOptions.map { value in
-            let button = OptionButton(title: "\(value)시간", palette: palette)
+            let button = OptionButton(title: "\(value)시간", palette: palette, height: 44)
             button.isSelected = hours == value
             button.addAction(UIAction { [weak self] _ in
                 self?.hours = value
@@ -226,9 +208,9 @@ final class MoodViewController: ImmersiveFlowViewController {
         let column = JejuUI.stack(.vertical, spacing: 6, [
             JejuUI.label("오늘의 여행 조건", size: 15, weight: .heavy, color: palette.ink),
             legend("지금 컨디션"),
-            JejuUI.stack(.horizontal, spacing: 6, paceButtons).distributed(),
+            JejuUI.stack(.horizontal, spacing: 8, paceButtons).distributed(),
             legend("남은 여행 시간"),
-            JejuUI.stack(.horizontal, spacing: 6, hourButtons).distributed(),
+            JejuUI.stack(.horizontal, spacing: 8, hourButtons).distributed(),
         ])
         column.setCustomSpacing(10, after: column.arrangedSubviews[0])
         column.setCustomSpacing(12, after: column.arrangedSubviews[2])
@@ -240,43 +222,6 @@ final class MoodViewController: ImmersiveFlowViewController {
             column.trailingAnchor.constraint(equalTo: box.trailingAnchor, constant: -14),
         ])
         return box
-    }
-
-    private func planCard(ids: [String], minutes: Int) -> UIView {
-        let card = UIView()
-        card.backgroundColor = palette.hero
-        card.layer.cornerRadius = 19
-        card.clipsToBounds = true
-
-        let ring = UIView()
-        ring.layer.cornerRadius = 76
-        ring.layer.borderWidth = 1
-        ring.layer.borderColor = UIColor.white.withAlphaComponent(0.25).cgColor
-        ring.backgroundColor = UIColor.white.withAlphaComponent(0.07)
-        ring.translatesAutoresizingMaskIntoConstraints = false
-        card.addSubview(ring)
-
-        let title = JejuUI.label(isActivePace ? "바람 따라 걷는 코스" : "천천히 머무는 코스", size: 24, weight: .heavy, color: .white, lines: 0)
-        let routeText = ids.isEmpty ? "남은 시간 안에 방문할 수 있는 장소가 없어요" : PlaceCatalog.shared.resolve(ids).map(\.name).joined(separator: " → ")
-        let route = JejuUI.label(routeText, size: 13, color: UIColor(hex: 0xE8EAFF), lines: 0)
-        let facts = JejuUI.stack(.horizontal, spacing: 5, ["약 \(minutes)분 이동", "\(ids.count)곳 방문", transport].map {
-            PaddedLabel(text: $0, size: 11, weight: .heavy, color: .white, background: UIColor.white.withAlphaComponent(0.16))
-        } + [UIView()])
-        let column = JejuUI.stack(.vertical, spacing: 8, [title, route, facts])
-        card.addSubview(column)
-        NSLayoutConstraint.activate([
-            ring.widthAnchor.constraint(equalToConstant: 152),
-            ring.heightAnchor.constraint(equalToConstant: 152),
-            ring.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: 51),
-            ring.topAnchor.constraint(equalTo: card.topAnchor, constant: -83),
-            column.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
-            column.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16),
-            column.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            column.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
-        ])
-        card.isAccessibilityElement = true
-        card.accessibilityLabel = "\(title.text ?? ""), \(route.text ?? ""), 약 \(minutes)분 이동, \(ids.count)곳 방문, \(transport)"
-        return card
     }
 }
 

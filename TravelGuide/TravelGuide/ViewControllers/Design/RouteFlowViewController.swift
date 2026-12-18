@@ -72,7 +72,6 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     @IBOutlet private weak var planBar: UIStackView?
     @IBOutlet private weak var recenterButton: UIButton!
 
-    override var palette: FlowPalette { isWeather ? .cool : .warm }
     override var showsSheetTabBar: Bool { !usesLocalNavigation }
     private var saveAction: SavedCourses.Action { .init(saved: isSaved, modified: modified) }
     override var trailingButtonSpec: (symbol: String, label: String)? { ("heart", primaryTitle) }
@@ -138,7 +137,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         guard let planBar else { return }
         planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for key in ["A", "B"] {
-            let button = OptionButton(title: "플랜 \(key)", palette: .cool, height: 38)
+            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 38)
             button.isSelected = plan == key
             button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
             planBar.addArrangedSubview(button)
@@ -508,7 +507,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             self?.openVisit(visit)
         }, for: .touchUpInside)
 
-        let badge = JejuUI.label("\(index + 1)", size: 14, weight: .heavy, color: isWeather ? palette.ink : UIColor(hex: 0x8F3C14))
+        let badge = JejuUI.label("\(index + 1)", size: 14, weight: .heavy, color: isWeather ? palette.accentText : UIColor(hex: 0x8F3C14))
         badge.textAlignment = .center
         badge.backgroundColor = isWeather ? palette.accent : UIColor(hex: 0xFFE3CF)
         badge.layer.cornerRadius = 14

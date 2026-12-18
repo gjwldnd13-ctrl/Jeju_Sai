@@ -23,6 +23,22 @@
 
 `?`가 붙은 옵셔널 필드는 원본에 값이 없으면 `nil`로 읽습니다. 예를 들어 `isIndoor`가 `nil`이면 실내·실외 분류가 확인되지 않은 장소입니다. `moodTags`나 `recommendedTimeSlots`가 빈 배열이면 원본에 등록된 항목이 없다는 뜻입니다.
 
+## 한라산 경로선 검증
+
+`trailGeometryURL`과 `trailGeometryStatus`는 선택 필드(`String?`)입니다. 공용 [GeoJSON](https://storage.googleapis.com/jeju-sai-dev-8a076-public-catalog/hallasan/routes-v1-d8a99829239e.geojson)에서 `Place.id`와 `feature.id` 및 `properties.placeId`가 모두 일치하는 경로를 찾습니다. 좌표 순서는 [경도, 위도]입니다.
+
+- 상태가 `previewOnly`이고 해당 경로의 `reviewRequired`가 명시적으로 `false`일 때만 개요 표시에 사용할 수 있습니다. 값이 없거나 서로 다르면 대표 위치만 사용합니다.
+- 경로선은 길찾기나 입산·하산 시각 계산에 사용하지 않습니다. 화면 표시 시 [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) 출처를 표시합니다.
+
+### 2026-12-18 재검증
+
+| 탐방로 | 공식 편도 | 공개 경로선 대조 결과 | 판정 |
+| --- | --- | --- | --- |
+| [어승생악](https://visithalla.jeju.go.kr/contents/contents.do?id=64) | 1,300m | [길 497160309 v4](https://www.openstreetmap.org/way/497160309/history/4) 74점 일치. 선 길이 약 973m, 끝점과 [정상 표지점](https://www.openstreetmap.org/node/3740780541) 간 약 15m | 거리 차이 약 327m의 원인 미확인. `reviewRequired` 유지 |
+| [석굴암](https://www.jeju.go.kr/hallasan/info/info/realtime/course05.htm) | 1,500m | [길 1120713329 v2](https://www.openstreetmap.org/way/1120713329/history/2) 36점 일치. 선 길이 약 1,391m, 끝점에서 약 66m 떨어진 [종교시설](https://www.openstreetmap.org/node/5819461355)에 석굴암 명칭 없음 | 암자 종점 미확인. `reviewRequired` 유지 |
+
+위 거리는 각 선의 연속된 좌표 간 구면거리를 합산해 반올림했습니다. 두 코스 모두 별도의 공식 경로 자료나 현장 기록으로 확인하기 전까지 표시를 보류합니다.
+
 ## 산책로·등산로 이용 시간
 
 화면에 표시할 노트 문구는 기존 필드 `openingHours.note`에서 읽습니다. 예를 들어 제주 올레길 1코스는 “편도 약 4~5시간”, 성판악은 “올라갈 때 약 4시간 30분, 왕복 약 9시간”으로 안내합니다. 출입 가능 시각은 `openingHours`, 코스를 걷는 데 걸리는 시간은 다음 필드에서 읽습니다.

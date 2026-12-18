@@ -1,4 +1,5 @@
 import UIKit
+import MapKit
 
 /// 전체 화면 사진·지도 위에 머리글과 바텀 시트를 올리는 화면의 공통 뼈대.
 /// 발견(로컬 무드), 날씨 지도, 코스 화면이 이 클래스를 상속한다.
@@ -242,8 +243,22 @@ class ImmersiveFlowViewController: ViewController {
     }
 
     /// 같은 출발지와 취향이면 로컬 무드와 날씨 지도에서 같은 장소를 보여 준다.
+    var prefersIndoor: Bool { false }
+    private(set) var recommendationPage = 0
+
+    func refreshRecommendations() {
+        recommendationPage += 1
+        let scroll = sheet.scrollView!
+        let offset = scroll.contentOffset.y
+        reloadSheet()
+        view.layoutIfNeeded()
+        scroll.contentOffset.y = max(0, min(offset, scroll.contentSize.height - scroll.bounds.height))
+        showToast("추천 장소를 새로 불러왔어요.", bottomOffset: 110, duration: 1.5)
+    }
+
     func localDiscoveryCards(detailSegue: String) -> UIView {
-        let cards = JejuSample.DiscoveryContext().cards.map { place in
+        let context = JejuSample.DiscoveryContext()
+        let cards = context.recommendations(page: recommendationPage, indoor: prefersIndoor).prefix(2).map { place in
             spotCard(place, detail: place.locality, nameLines: 2) { [weak self] in
                 self?.performSegue(withIdentifier: detailSegue, sender: place)
             }
@@ -335,15 +350,17 @@ final class PaddedLabel: UIView {
 class DiscoverySheetViewController: ImmersiveFlowViewController {
     private weak var openedDetail: RainyDetailViewController?
     private var returnPosition: DiscoveryPosition?
+    private var savedOffset: CGFloat?
 
-    private var discoveryRow: (context: JejuSample.DiscoveryContext, view: UIView)?
+    private var discoveryRow: (context: JejuSample.DiscoveryContext, page: Int, indoor: Bool, view: UIView)?
 
     override func localDiscoveryCards(detailSegue: String) -> UIView {
         let context = JejuSample.DiscoveryContext()
         // 동일한 조건이면 기존 카드의 순서와 사진을 그대로 쓴다.
-        if let discoveryRow, discoveryRow.context == context { return discoveryRow.view }
+        if let discoveryRow, discoveryRow.context == context, discoveryRow.page == recommendationPage,
+           discoveryRow.indoor == prefersIndoor { return discoveryRow.view }
         let row = super.localDiscoveryCards(detailSegue: detailSegue)
-        discoveryRow = (context, row)
+        discoveryRow = (context, recommendationPage, prefersIndoor, row)
         return row
     }
 
@@ -367,12 +384,21 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         reorder.cancel()
-        returnPosition = openedDetail == nil ? nil : discoveryPosition
+        previewDirections.cancel()
+        returnPosition = openedDetail != nil ? discoveryPosition : nil
         openedDetail = nil
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        // 탭 복귀가 끝나면 실제 시트 높이를 기준으로 목록 위치를 복원한다.
+        if let savedOffset {
+            view.layoutIfNeeded()
+            let scroll = sheet.scrollView!
+            let bottom = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+            scroll.setContentOffset(CGPoint(x: 0, y: max(0, min(savedOffset, bottom))), animated: false)
+            self.savedOffset = nil
+        }
         // 뒤로 가기 제스처가 취소되면 다음 복귀에서도 같은 기준을 사용한다.
         returnPosition = nil
     }
@@ -416,12 +442,71 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
         super.reloadSheet()
     }
 
+    private var previewExpanded = false
+    private let previewDirections = CourseDirections()
+
+    func courseHeader(_ course: SavedCourse?, fullMap: @escaping () -> Void) -> [UIView] {
+        guard let course, !course.ids.isEmpty else {
+            previewDirections.cancel()
+            return [sectionTitle("오늘의 맞춤 코스")]
+        }
+        let heading = sectionTitle("오늘의 맞춤 코스", linkTitle: previewExpanded ? "지도 접기" : "지도 미리보기") { [weak self] in
+            guard let self else { return }
+            previewExpanded.toggle()
+            reloadSheet()
+            view.layoutIfNeeded()
+            if let row = sheet.content.arrangedSubviews.first(where: { $0.accessibilityIdentifier == "course-map-heading" }) {
+                let scroll = sheet.scrollView!
+                let target = min(row.convert(.zero, to: scroll).y, scroll.contentSize.height - scroll.bounds.height)
+                scroll.contentOffset.y = max(0, target)
+            }
+        }
+        heading.accessibilityIdentifier = "course-map-heading"
+        guard previewExpanded else {
+            previewDirections.cancel()
+            return [heading]
+        }
+
+        let box = UIStoryboard(name: "Course", bundle: nil)
+            .instantiateViewController(withIdentifier: "courseInlineMap").view!
+        box.translatesAutoresizingMaskIntoConstraints = false
+        let map = box.viewWithTag(151) as! CourseMapView
+        map.usesNumberPins = true
+        let credit = box.viewWithTag(152) as! UILabel
+        let center = box.viewWithTag(153) as! UIButton
+        center.accessibilityLabel = "지도 중심으로"
+        center.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
+        let places = PlaceCatalog.shared.resolve(course.ids)
+        map.onStopSelected = { [weak self] index in
+            if places.indices.contains(index) { self?.openStop(places[index]) }
+        }
+        let render = { [weak self, weak map, weak credit] in
+            guard let self, let map, let credit else { return }
+            let schedule = JejuSample.schedule(ids: course.ids, transport: course.transport,
+                                              start: SavedCourse.currentMinute, origin: course.origin,
+                                              legMinutes: previewDirections.minutes)
+            let day = OpeningHoursWarning.jejuCalendar.startOfDay(for: Date())
+            let pins = schedule.stops.enumerated().map { index, stop in
+                CourseStopPin(index: index, place: stop.place, warning: stop.openingWarning(on: day, includeClosingSoon: true))
+            }
+            map.showCourse(places, origin: course.origin, lines: previewDirections.lines, stopPins: pins)
+            var labels = ["이동 약 \(schedule.travelMinutes)분", previewDirections.summary]
+            if previewDirections.usesODsay { labels.append("powered by www.ODsay.com") }
+            credit.text = HallaMapCaption.join(labels + places.compactMap(\.coordinateCredit))
+        }
+        previewDirections.update(places: places, origin: course.origin, transport: course.transport,
+                                 isDragging: { [weak self] in self?.reorder.isDragging == true }, completed: render)
+        render()
+        return [heading, box, sectionTitle("이동 경로", linkTitle: "전체 지도 보기 ›", link: fullMap)]
+    }
+
     private var editorStart: TripStart?
 
     func showEditor() {
         let start = TripStartStore.resolved
         if editorStart != start {
             inlinePanel.collapse()
+            previewExpanded = false
             sheet.scrollView.contentOffset = .zero
             editorStart = start
         }
@@ -512,7 +597,8 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
     func saveRecommendation(_ course: SavedCourse) {
         guard !course.ids.isEmpty else { return }
         if SavedCourses.match(course) != nil {
-            (tabBarController as? JourneyTabBarController)?.showSaved(.courses)
+            savedOffset = sheet.scrollView.contentOffset.y
+            (tabBarController as? JourneyTabBarController)?.showSaved(.courses, returningToCourse: true)
             return
         }
         SavedCourses.save(course, from: self) { [weak self] in

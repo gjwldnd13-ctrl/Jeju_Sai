@@ -7,13 +7,19 @@ extension Place {
         case "restaurant", "market": return "ArtFood"
         case "cafe": return "ArtCafe"
         case "museum": return "ArtGallery"
-        case "beach", "touristAttraction": return "ArtCoast"
+        case "beach": return "ArtCoast"
         case "park", "walkingTrail": return "ArtForest"
         default: return "ArtTerrain"
         }
     }
 
-    var image: UIImage? { UIImage(named: art) }
+    var image: UIImage? {
+        switch category {
+        case "lodging": return HallaExtras.tile(for: "숙박")
+        case "convenienceStore": return HallaExtras.tile(for: "편의점")
+        default: return UIImage(named: art)
+        }
+    }
 }
 
 /// 사진은 URL 단위로 한 번만 받아 같은 이미지를 사용하는 카드끼리 공유한다.
@@ -31,6 +37,12 @@ enum PlacePhoto {
 
     // 목록에 들어올 때만 seed를 바꿔 검색·좋아요·페이지 이동 중 같은 장소의 사진을 유지한다.
     static func themeURLs(_ place: Place, seed: Int) -> [String] {
+        // 광범위한 문화·자연 테마가 세부 분류에 맞는 번들 이미지를 덮지 않게 한다.
+        switch place.category {
+        case "museum", "park", "walkingTrail", "beach", "cafe", "lodging", "convenienceStore":
+            return []
+        default: break
+        }
         let urls = (place.categoryImageURLs ?? []).filter { $0.hasPrefix(root + "jeju-theme-") }
         guard urls.count > 1 else { return urls }
         var hash = Hasher()

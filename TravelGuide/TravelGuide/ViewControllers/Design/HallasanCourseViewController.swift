@@ -2,9 +2,17 @@ import UIKit
 import MapKit
 
 /// 한라산 코스 화면(`hcourse`). 고른 코스의 지도와 일정을 보여 주고, 출발 시각과 코스를 바꿀 수 있다.
-final class HallasanCourseViewController: ImmersiveFlowViewController {
-    private let data: HallaDataSource = CatalogHallaData()
-    private var planner: HallaPlanner
+final class HallasanCourseViewController: HallaPlanningViewController {
+    private var showsConditions = false
+    private var showsAlternatives = false
+    private var showsFacilities = false
+    private var showsReservation = false
+    private var showsEntryDetails = false
+    private var showsMap = false
+    private var addingBefore: Bool?
+    private var sourceIndex = 0
+    private var savedLimit = 5
+    private var nearby: (course: String, revision: UUID, items: [HallaFacility])?
     private let directions = CourseDirections()
     private let entranceDirections = CourseDirections()
     private var entranceKey: [Double]?
@@ -21,11 +29,6 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     @IBOutlet private weak var backgroundMap: HallaCourseMapView!
     @IBOutlet private weak var recenterButton: UIButton!
 
-    required init?(coder: NSCoder) {
-        planner = HallaPlanner(data: CatalogHallaData(), goal: HallaSelection.goal, startHour: HallaSelection.startHour)
-        super.init(coder: coder)
-    }
-
     override var palette: FlowPalette { .hallasan }
     override var showsSheetTabBar: Bool { false }
     private var modified: Bool {
@@ -35,20 +38,20 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     }
 
     private var saveAction: SavedCourses.Action { .init(saved: isSaved, modified: modified) }
-    override var trailingButtonSpec: (symbol: String, label: String)? { ("heart", primaryTitle) }
+    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "다른 추천 장소 보기") }
     override var primaryTitle: String { course == nil ? "탐방로 정보 확인" : saveAction.title }
     override var primarySymbol: String? { saveAction.symbol }
 
     private var original: SavedCourse?
-    private var editorExpanded: Bool?
+    private var editorExpanded: Bool? = true
     private var picked: String?
     private var localBefore: [String] = []
     private var localAfter: [String] = []
-    private var beforeIDs: [String] {
+    override var beforeIDs: [String] {
         get { original == nil ? HallaSelection.before : localBefore }
         set { if original == nil { HallaSelection.before = newValue } else { localBefore = newValue } }
     }
-    private var afterIDs: [String] {
+    override var afterIDs: [String] {
         get { original == nil ? HallaSelection.after : localAfter }
         set { if original == nil { HallaSelection.after = newValue } else { localAfter = newValue } }
     }
@@ -66,8 +69,6 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         editorExpanded = !departing
     }
 
-    private lazy var addPlaces = CourseAddPlacesViewController.make(in: self)
-
     /// 바텀 시트 위로 안내가 보이도록 아래에서 띄우는 거리.
     private static let toastOffset: CGFloat = 200
 
@@ -82,7 +83,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     }
 
     private var course: HallaCourse? {
-        if let original { return (picked ?? original.halla?.courseID).flatMap(planner.course) }
+        if original != nil { return picked.flatMap(planner.course) ?? planner.recommended() }
         if let picked = HallaSelection.pickedCourseID.flatMap(planner.course),
            picked.goal == planner.goal, planner.entry(for: picked).ok { return picked }
         return planner.recommended()
@@ -152,13 +153,32 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     override func reloadSheet() {
         stopReorder.cancel()
         HallaDesign.configureRecommendations(&planner)
+        let scroll = sheet.scrollView!
+        let offset = scroll.contentOffset.y
+        let anchor = sheet.content.arrangedSubviews.first {
+            $0.accessibilityIdentifier != nil && $0.convert($0.bounds, to: scroll).intersects(scroll.bounds)
+        }
+        let oldY = anchor?.convert(.zero, to: scroll).y
         super.reloadSheet()
+        if addingBefore != nil, course != nil {
+            sheet.setPrimary(title: "\(primaryTitle) · 추가 장소 \(extraIDs.count)곳", symbol: primarySymbol)
+        }
         HallaDesign.applyFooter(to: sheet)
+        guard offset > 0 else { return }
+        view.layoutIfNeeded()
+        var target = offset
+        if let id = anchor?.accessibilityIdentifier, let oldY,
+           let row = sheet.content.arrangedSubviews.first(where: { $0.accessibilityIdentifier == id }) {
+            target += row.convert(.zero, to: scroll).y - oldY
+        }
+        scroll.contentOffset.y = max(0, min(target, scroll.contentSize.height - scroll.bounds.height))
     }
 
     private func toast(_ message: String, actionTitle: String? = nil, action: (() -> Void)? = nil) {
         showToast(message, actionTitle: actionTitle, action: action, bottomOffset: Self.toastOffset)
     }
+
+    override func visitsChanged() { refresh() }
 
     private func refresh() {
         guard isViewLoaded else { return }
@@ -177,7 +197,6 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         recenterButton.isEnabled = course != nil
         sheet.footerButton.isEnabled = course != nil
         trailingButton.isEnabled = course != nil
-        updateSavedButton()
         reloadSheet()
     }
 
@@ -236,15 +255,10 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         }
     }
 
-    private func updateSavedButton() {
-        var config = trailingButton.configuration
-        config?.image = UIImage(systemName: isSaved ? "heart.fill" : "heart",
-                                withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .bold))
-        trailingButton.configuration = config
-        trailingButton.accessibilityLabel = primaryTitle
+    override func trailingTapped() {
+        guard course != nil else { return }
+        refreshRecommendations()
     }
-
-    override func trailingTapped() { primaryTapped() }
 
     override func primaryTapped() {
         guard let savedCourse else { return }
@@ -261,14 +275,34 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         }
     }
 
-    private func setStart(_ hour: Int) {
+    override func setGoal(_ goal: HallaGoal) {
+        guard planner.goal != goal else { return }
+        planner.goal = goal
+        if original == nil {
+            HallaSelection.goal = goal
+            HallaSelection.pickedCourseID = nil
+        } else {
+            picked = nil
+        }
+        addingBefore = nil
+        refresh()
+    }
+
+    override func setStart(_ hour: Int) {
+        addingBefore = nil
         planner.startHour = hour
         planner.startMinute = 0
-        if original == nil { HallaSelection.startHour = hour }
+        if original == nil {
+            HallaSelection.startHour = hour
+        } else if let current = picked.flatMap(planner.course), !planner.entry(for: current).ok {
+            picked = nil
+        }
         refresh()
     }
 
     private func choose(_ course: HallaCourse) {
+        addingBefore = nil
+        showsAlternatives = false
         if original == nil {
             planner.goal = course.goal
             HallaSelection.select(course, recommendedID: planner.recommended()?.id)
@@ -277,30 +311,125 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
             planner.goal = course.goal
         }
         refresh()
+        sheet.scrollView.setContentOffset(.zero, animated: false)
     }
 
     // MARK: 시트 내용
 
-    override func buildSheetContent() -> [UIView] {
-        guard let current = course else {
-            var views: [UIView] = [
-                JejuUI.label("대표 추천 코스 없음", size: 24, weight: .heavy, color: palette.ink, lines: 0),
-                JejuUI.label("목표·시간 조건과 마감 여유를 확인해 주세요. 확인되지 않거나 마감이 지난 코스에는 추천 배지를 붙이지 않아요.",
-                             size: 13, color: palette.muted, lines: 0),
-                JejuUI.label("산행 출발 예정 시각", size: 12, weight: .bold, color: palette.muted),
-                startChips(),
-                JejuUI.label("다른 코스 고르기", size: 20, weight: .heavy, color: palette.ink),
-            ]
-            views.append(contentsOf: data.courses.map { courseCard($0, isCurrent: false) })
-            return views
+    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        super.prepare(for: segue, sender: sender)
+        if let list = segue.destination as? DiscoverListViewController {
+            list.editingHalla = self
         }
-        var views: [UIView] = [
-            courseHeading(current),
-            HallaDesign.entryDetails(planner, course: current),
-            embeddedMap(current),
-            JejuUI.label("산행 출발 예정 시각", size: 12, weight: .bold, color: palette.muted),
-            startChips(),
-        ]
+        if let detail = segue.destination as? HallaPlaceDetailViewController {
+            if let visit = sender as? (place: Place, before: Bool) {
+                detail.entry = visit.place
+                detail.preferredPosition = visit.before ? .before : .after
+            } else {
+                detail.entry = sender as? Place
+            }
+            detail.editor = self
+        }
+    }
+
+    private func planningHeader(_ current: HallaCourse?) -> [UIView] {
+        let title = sectionTitle("한라산 등반", linkTitle: current == nil ? nil : (showsConditions ? "조건 접기" : "조건 변경")) { [weak self] in
+            self?.showsConditions.toggle()
+            self?.reloadSheet()
+        }
+        var rows = [title, note("\(planner.goal.title) · \(HallaPlanner.clock(planner.startHour * 60 + planner.startMinute)) 출발 · \(dayLabel(0)) 기준")]
+        if showsConditions || current == nil { rows.append(conditionBox()) }
+        guard let current else {
+            rows += [sectionTitle("대표 추천 코스 없음"), note("목표나 출발 시각을 바꿔 보세요. 마감 여유가 확인되지 않은 코스는 추천하지 않아요."), weatherNotice()]
+            rows += data.courses.map { courseCard($0, isCurrent: false) }
+            return rows
+        }
+        let recommended = planner.recommended()?.id == current.id
+        let heading = sectionTitle("오늘의 맞춤 코스", linkTitle: showsMap ? "지도 접기" : "지도 미리보기") { [weak self] in
+            guard let self else { return }
+            showsMap.toggle()
+            showsAlternatives = false
+            reloadSheet()
+            if showsMap { scrollToSection("halla-map") }
+        }
+        heading.accessibilityIdentifier = "halla-map"
+        rows.append(heading)
+        if showsMap {
+            rows.append(embeddedMap(current))
+            rows.append(sectionTitle("탐방 경로", linkTitle: "전체 지도 보기 ›") { [weak self] in
+                self?.setSheetExpanded(false, animated: true)
+            })
+        }
+        let card = planCard(current)
+        card.subviews.forEach { $0.isUserInteractionEnabled = false }
+        card.isAccessibilityElement = true
+        card.accessibilityTraits = .button
+        card.accessibilityLabel = "\(current.name), \(current.durationSummary), \(current.requiresReservation ? "예약 필수" : "예약 불필요"), 상세 보기"
+        HallaDesign.label(card, 111, current.name + (recommended ? "  · 추천 ›" : "  ›"), color: .white)
+        card.addAction(UIAction { [weak self] _ in self?.preview(current) }, for: .touchUpInside)
+        rows.append(card)
+        rows.append(HallaDesign.entryDetails(planner, course: current, expanded: showsEntryDetails) { [weak self] in
+            self?.showsEntryDetails = $0
+        })
+        rows.append(weatherNotice())
+        if current.requiresReservation {
+            rows.append(sectionTitle("탐방 예약 필요", linkTitle: showsReservation ? "접기" : "예약 안내") { [weak self] in
+                self?.showsReservation.toggle()
+                self?.reloadSheet()
+            })
+            if showsReservation { rows.append(reservationBlock(current)) }
+        }
+
+        let schedule = sectionTitle("나의 산행 일정", linkTitle: showsAlternatives ? "비교 접기" : "다른 코스 비교") { [weak self] in
+            guard let self else { return }
+            showsAlternatives.toggle()
+            showsMap = false
+            reloadSheet()
+            scrollToSection("halla-actions")
+        }
+        schedule.accessibilityIdentifier = "halla-actions"
+        rows.append(schedule)
+        if showsAlternatives {
+            rows += data.courses.filter { $0.id != current.id }.map { courseCard($0, isCurrent: false) }
+        }
+        let links = HallaDesign.view("hallaScheduleLinks")
+        let jump = links.viewWithTag(185) as! UISegmentedControl
+        jump.accessibilityLabel = "산행 일정 바로가기"
+        jump.addAction(UIAction { [weak self, weak jump] _ in
+            guard let self, let index = jump?.selectedSegmentIndex else { return }
+            switch index {
+            case 0: scrollToSection(beforeIDs.first.map { "extra-" + $0 } ?? "산행 전")
+            case 1:
+                if let first = planner.stages(for: current).first { scrollToSection("stage-" + first.name) }
+            case 2: scrollToSection(afterIDs.first.map { "extra-" + $0 } ?? "하산 후")
+            default: break
+            }
+        }, for: .valueChanged)
+        rows.append(links)
+        return rows
+    }
+
+    private func planningFooter(_ current: HallaCourse) -> [UIView] {
+        let facilities = sectionTitle("주차 및 주변 시설", linkTitle: showsFacilities ? "접기" : "펼치기") { [weak self] in
+            self?.showsFacilities.toggle()
+            self?.reloadSheet()
+            if self?.showsFacilities == true { self?.scrollToSection("halla-facilities") }
+        }
+        facilities.accessibilityIdentifier = "halla-facilities"
+        var rows = [facilities]
+        if showsFacilities { rows += [parkingBlock(current), facilityBlock(current)] }
+        rows.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›") { [weak self] in
+            self?.go("halla-editor-more")
+        })
+        let cards = localDiscoveryCards(detailSegue: "halla-editor-detail")
+        cards.accessibilityIdentifier = "halla-discovery"
+        rows.append(cards)
+        return rows
+    }
+
+    override func buildSheetContent() -> [UIView] {
+        guard let current = course else { return planningHeader(nil) }
+        var views = planningHeader(current)
         let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
         let after = afterIDs.filter { HallaExtras.resolve($0) != nil }
         if !before.isEmpty || !after.isEmpty {
@@ -308,35 +437,157 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
                                       size: 12, color: palette.muted, lines: 0))
         }
         views.append(contentsOf: before.enumerated().map { extraRow(id: $0.element, number: $0.offset + 1, isBefore: true) })
+        views += visitRows(before: true, course: current)
         let stages = planner.stages(for: current)
         views.append(contentsOf: stages.enumerated().map { stageRow(number: before.count + $0.offset + 1, stage: $0.element) })
         views.append(contentsOf: after.enumerated().map {
             extraRow(id: $0.element, number: before.count + stages.count + $0.offset + 1, isBefore: false)
         })
-        views.append(addPlaces.content(excluding: Set(before + after), palette: palette) { id in
-            let add = { [weak self] in
-                guard let self else { return }
-                self.changeExtra(id, from: self)
-            }
-            if let place = PlaceCatalog.shared.byID[id] {
-                return candidateCard(place: place, add: add)
-            }
-            guard let entry = HallaExtras.resolve(id) else { return nil }
-            return candidateCard(name: entry.title, thumbnail: placeThumbnail(nil, fallback: entry.image),
-                                 timing: entry.label, add: add)
-        })
-        views.append(JejuUI.label("다른 코스 고르기", size: 20, weight: .heavy, color: palette.ink))
-        views.append(contentsOf: data.courses.map { courseCard($0, isCurrent: $0.id == current.id) })
-        views.append(JejuUI.label("출발 전 한라산탐방 예약시스템에서 당일 통제 여부를 확인해 주세요.",
-                                  size: 12, color: palette.muted, lines: 0))
+        views += visitRows(before: false, course: current)
+        views += planningFooter(current)
         return views
     }
 
-    private func courseHeading(_ course: HallaCourse) -> UIView {
-        let heading = HallaDesign.view("hallaCourseHeading")
-        HallaDesign.image(heading, 112, named: course.art)
-        HallaDesign.label(heading, 111, course.name)
-        return heading
+    // MARK: 산행 전후 장소 추가
+
+    private func visitRows(before: Bool, course: HallaCourse) -> [UIView] {
+        let label = before ? "산행 전" : "하산 후"
+        let open = addingBefore == before
+        let box = HallaDesign.view("hallaAddStop")
+        let button = box.viewWithTag(184) as! DashedButton
+        button.dashColor = palette.muted
+        button.configuration?.baseForegroundColor = palette.ink
+        button.configuration?.title = open ? "\(label) 장소 추가 접기" : "＋ \(label) 장소 추가"
+        button.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            addingBefore = open ? nil : before
+            sourceIndex = 0
+            savedLimit = 5
+            reloadSheet()
+            if !open { scrollToSection(label) }
+        }, for: .touchUpInside)
+        box.accessibilityIdentifier = label
+        guard open else { return [box] }
+
+        let picker = HallaDesign.view("hallaCandidateSource")
+        let source = picker.viewWithTag(183) as! UISegmentedControl
+        source.setTitle("내 저장 장소에서 추가", forSegmentAt: 1)
+        source.apportionsSegmentWidthsByContent = true
+        source.selectedSegmentIndex = sourceIndex
+        source.selectedSegmentTintColor = palette.cta
+        source.setTitleTextAttributes([.foregroundColor: palette.ctaText], for: .selected)
+        source.addAction(UIAction { [weak self, weak source] _ in
+            guard let self, let source else { return }
+            sourceIndex = source.selectedSegmentIndex
+            reloadSheet()
+        }, for: .valueChanged)
+        var rows = [box, picker]
+        let catalog = PlaceCatalog.shared
+        var seen = Set(extraIDs + [course.place.id])
+        let saved = FavoritePlaces.ids.compactMap { catalog.byID[$0] }.filter { !seen.contains($0.id) }
+        func appendPlace(_ place: Place, _ reason: String) {
+            guard seen.insert(place.id).inserted else { return }
+            let row = HallaDesign.view("hallaFacilityRow") as! HallaDesignCard
+            row.style = .option
+            row.subviews.forEach { $0.isUserInteractionEnabled = false }
+            HallaDesign.label(row, 111, place.name)
+            HallaDesign.label(row, 113, reason, color: palette.muted)
+            HallaDesign.label(row, 114, nil)
+            PlacePhoto.show(place, in: row.viewWithTag(112) as! UIImageView)
+            row.isAccessibilityElement = true
+            row.accessibilityLabel = "\(place.name) 상세 보기, \(reason)"
+            row.accessibilityTraits = .button
+            row.addAction(UIAction { [weak self] _ in
+                self?.performSegue(withIdentifier: "halla-editor-detail", sender: (place: place, before: before))
+            }, for: .touchUpInside)
+            let plus = JejuUI.circleButton(symbol: "plus", label: "\(place.name) \(label)에 추가")
+            plus.configuration?.baseBackgroundColor = palette.cta
+            plus.configuration?.baseForegroundColor = palette.ctaText
+            plus.addAction(UIAction { [weak self] _ in
+                self?.addVisit(place.id, before: before, courseID: course.id)
+            }, for: .touchUpInside)
+            let stack = JejuUI.stack(.horizontal, spacing: 8, [row, plus])
+            stack.alignment = .center
+            stack.accessibilityIdentifier = "visit-" + place.id
+            rows.append(stack)
+        }
+
+        if sourceIndex == 1 {
+            for place in saved.prefix(savedLimit) { appendPlace(place, place.categoryName) }
+            if saved.count > savedLimit {
+                let more = UIButton(type: .system)
+                more.setTitle("저장한 장소 더 보기", for: .normal)
+                more.addAction(UIAction { [weak self] _ in
+                    self?.savedLimit += 5
+                    self?.reloadSheet()
+                }, for: .touchUpInside)
+                rows.append(more)
+            }
+        } else {
+            if nearby?.course != course.id || nearby?.revision != catalog.revision {
+                let items = HallaFacility.Kind.allCases.flatMap { data.facilities($0, near: course) }
+                nearby = (course.id, catalog.revision, items.sorted { $0.distance < $1.distance })
+            }
+            let available = (nearby?.items ?? []).filter { !seen.contains($0.place.id) }
+            if sourceIndex == 2 {
+                for item in available { appendPlace(item.place, "\(item.type) · 입구에서 \(item.distanceLabel)") }
+            } else {
+                let kinds: [HallaFacility.Kind] = before ? [.store, .food] : [.food, .cafe, .stay]
+                // 같은 종류 안에서는 입구에서 가까운 순서를 유지하고 종류별로 한 곳씩 섞는다.
+                var unique = Set<String>()
+                let groups = kinds.map { kind in
+                    available.filter { $0.kind == kind && unique.insert($0.place.id).inserted }
+                }
+                let preferences = TravelPreference.selected
+                var ranked = [HallaFacility]()
+                for index in 0..<(groups.map(\.count).max() ?? 0) {
+                    let round = groups.compactMap { $0.indices.contains(index) ? $0[index] : nil }
+                    let places = TravelPreference.ranked(round.map(\.place), by: preferences)
+                    ranked += places.compactMap { place in round.first { $0.place.id == place.id } }
+                }
+                if !ranked.isEmpty {
+                    let offset = ranked.count > 3 ? (recommendationPage * 3) % ranked.count : 0
+                    for item in (ranked.dropFirst(offset) + ranked.prefix(offset)).prefix(3) {
+                        let match = preferences.contains { $0.matches(item.place) } ? " · 취향 일치" : ""
+                        appendPlace(item.place, "\(item.type)\(match) · 입구에서 \(item.distanceLabel)")
+                    }
+                }
+                let quick = saved.filter { !seen.contains($0.id) }.prefix(3)
+                if !quick.isEmpty {
+                    rows.append(sectionTitle("저장 장소 바로 추가", linkTitle: "전체 보기 ›") { [weak self] in
+                        self?.sourceIndex = 1
+                        self?.reloadSheet()
+                        self?.scrollToSection(label)
+                    })
+                }
+                for place in quick { appendPlace(place, place.categoryName) }
+            }
+        }
+        if rows.count == 2 { rows.append(note("추가할 장소가 없어요. 다른 목록을 선택해 보세요.")) }
+        return rows
+    }
+
+    private func addVisit(_ id: String, before: Bool, courseID: String) {
+        guard addingBefore == before, course?.id == courseID,
+              !extraIDs.contains(id), let entry = HallaExtras.resolve(id) else { return }
+        if before { beforeIDs.append(id) } else { afterIDs.append(id) }
+        let expectedBefore = beforeIDs
+        let expectedAfter = afterIDs
+        refresh()
+        let label = before ? "산행 전" : "하산 후"
+        toast("\(label)에 \(entry.title) 추가", actionTitle: "되돌리기") { [weak self] in
+            guard let self, course?.id == courseID, beforeIDs == expectedBefore, afterIDs == expectedAfter else { return }
+            if before { beforeIDs.removeLast() } else { afterIDs.removeLast() }
+            refresh()
+        }
+    }
+
+    private func scrollToSection(_ id: String) {
+        view.layoutIfNeeded()
+        guard let row = sheet.content.arrangedSubviews.first(where: { $0.accessibilityIdentifier == id }) else { return }
+        let scroll = sheet.scrollView!
+        let y = min(row.convert(.zero, to: scroll).y, scroll.contentSize.height - scroll.bounds.height)
+        scroll.setContentOffset(CGPoint(x: 0, y: max(0, y)), animated: false)
     }
 
     private func embeddedMap(_ course: HallaCourse) -> UIView {
@@ -378,19 +629,9 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         return HallaMapCaption.join(sources + credits)
     }
 
-    private func startChips() -> UIView {
-        let row = HallaDesign.view("hallaStartOptions")
-        let hours = HallaPlanner.startHours
-        HallaDesign.choices(in: row, firstTag: 221,
-                            titles: hours.map { String(format: "%02d:00", $0) },
-                            selected: hours.firstIndex(of: planner.startHour) ?? -1) { [weak self] index in
-            self?.setStart(hours[index])
-        }
-        return row
-    }
-
     private func stageRow(number: Int, stage: HallaStage) -> UIView {
         let row = HallaDesign.view("hallaStageRow") as! CourseStopRow
+        row.accessibilityIdentifier = "stage-" + stage.name
         HallaDesign.label(row, 141, "\(number)", color: UIColor(hex: 0x6D3617))
         let badge = row.viewWithTag(141) as! UILabel
         badge.textAlignment = .center
@@ -407,6 +648,7 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
     private func extraRow(id: String, number: Int, isBefore: Bool) -> UIView {
         guard let entry = HallaExtras.resolve(id) else { return UIView() }
         let row = CourseStopRow()
+        row.accessibilityIdentifier = "extra-" + id
         row.backgroundColor = palette.card
         row.layer.cornerRadius = 16
         row.layer.borderWidth = 1
@@ -518,10 +760,8 @@ final class HallasanCourseViewController: ImmersiveFlowViewController {
         for (label, before) in [("산행 전", true), ("하산 후", false)] {
             choice.addAction(UIAlertAction(title: label, style: .default) { [weak self] _ in
                 guard let self, !self.extraIDs.contains(id) else { return }
-                self.addPlaces.addKeepingPosition {
-                    if before { self.beforeIDs.append(id) } else { self.afterIDs.append(id) }
-                    self.refresh()
-                }
+                if before { self.beforeIDs.append(id) } else { self.afterIDs.append(id) }
+                self.refresh()
                 completion()
             })
         }

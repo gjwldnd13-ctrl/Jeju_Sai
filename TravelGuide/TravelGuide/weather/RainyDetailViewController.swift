@@ -136,7 +136,7 @@ final class RainyDetailViewController: PageViewController {
         }
         if let url = Place.officialPage(for: place) {
             rows.append(textLink("공식 장소 정보", url: url))
-        } else {
+        } else if !PlacePhoto.themeURLs(place, seed: photoSeed).isEmpty {
             rows.append(exampleImage(for: place))
         }
         return detailCard(JejuUI.stack(.vertical, spacing: 9, rows))

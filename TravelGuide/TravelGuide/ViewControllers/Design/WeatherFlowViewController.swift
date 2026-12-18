@@ -113,7 +113,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     @IBOutlet private weak var readingStack: UIStackView!
 
     override var showsSheetTabBar: Bool { false }
-    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "시연 날씨 전환") }
+    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "다른 추천 장소 보기") }
+    override var prefersIndoor: Bool { preview.plan == "B" || weatherCourse?.plan == "B" }
 
     private var preview: JejuWeatherPreview { JejuSample.weatherPreviews[weatherIndex] }
 
@@ -155,7 +156,9 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         reloadSheet()
     }
 
-    override func trailingTapped() {
+    override func trailingTapped() { refreshRecommendations() }
+
+    private func cycleWeather() {
         weatherIndex = (weatherIndex + 1) % JejuSample.weatherPreviews.count
         applyWeather()
         showToast("예시 날씨 · \(preview.headline) · \(preview.temperature)°C", bottomOffset: 110, duration: 2)
@@ -201,10 +204,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         var views = [
             weatherHeader(current),
             enjoyCard(current),
-            avoidRestRow(current),
-            sectionTitle("오늘의 맞춤 코스", linkTitle: "지도·이동 시간 ›", link: { [weak self] in self?.showMap() }),
-            categoryRow()
+            avoidRestRow(current)
         ]
+        views += courseHeader(course?.course) { [weak self] in self?.showMap() }
+        views.append(categoryRow())
         let plans = ["A", "B"].map { plan in
             let button = OptionButton(title: course?.planTitle(plan) ?? "플랜 \(plan)", palette: palette, height: 44)
             button.isSelected = course?.plan == plan
@@ -263,7 +266,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label("예시 날씨 · \(current.temperature)°C · \(current.detail)", size: 14, weight: .bold, color: .label)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let controls = JejuUI.stack(.horizontal, spacing: 8, [locationChip(themesSegue: Segue.themes), UIView()])
+        let weatherSwitch = UIStoryboard(name: "Weather", bundle: nil)
+            .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
+        weatherSwitch.accessibilityLabel = "시연 날씨 전환"
+        weatherSwitch.addAction(UIAction { [weak self] _ in self?.cycleWeather() }, for: .touchUpInside)
+        let controls = JejuUI.stack(.horizontal, spacing: 8, [locationChip(themesSegue: Segue.themes), UIView(), weatherSwitch])
         let warning = warningButton(current)
         warning.translatesAutoresizingMaskIntoConstraints = false
 

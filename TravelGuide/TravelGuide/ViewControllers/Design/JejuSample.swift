@@ -186,6 +186,17 @@ enum JejuSample {
             Array(JejuSample.rankedPlaces(active: active, preferences: preferences, origin: origin).prefix(2))
         }
 
+        func recommendations(page: Int, indoor: Bool) -> [Place] {
+            var ranked = JejuSample.rankedPlaces(active: active, preferences: preferences, origin: origin)
+            if indoor {
+                let inside = ranked.filter { $0.isIndoor == true }
+                if inside.count >= 2 { ranked = inside }
+            }
+            guard ranked.count > 2 else { return ranked }
+            let start = (page * 2) % ranked.count
+            return Array(ranked[start...] + ranked[..<start])
+        }
+
         func list() -> [Place] {
             let featured = cards
             let ids = Set(featured.map(\.id))

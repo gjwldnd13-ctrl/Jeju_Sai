@@ -396,12 +396,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         image.contentMode = .scaleAspectFill
         sheetWeatherImageView = image
 
-        let dark = traitCollection.userInterfaceStyle == .dark
-        let tint = dark ? UIColor(hex: 0x173C64) : UIColor(hex: 0xEFF7FF)
+        let tint = UIColor(hex: 0x101B2C)
         let scrim = ScrimView(
-            colors: [tint.withAlphaComponent(0.85), tint.withAlphaComponent(dark ? 0.55 : 0.73),
-                     tint.withAlphaComponent(dark ? 0.1 : 0.15)],
-            locations: [0.05, 0.45, 1]
+            colors: [tint.withAlphaComponent(0.86), tint.withAlphaComponent(0.76), tint.withAlphaComponent(0.65)],
+            locations: [0.05, 0.62, 1]
         )
         let gradient = scrim.layer as! CAGradientLayer
         gradient.startPoint = CGPoint(x: 0, y: 0.5)
@@ -428,11 +426,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         weatherRefreshButton = refresh
         refresh.addAction(UIAction { [weak self] _ in self?.refreshWeatherHeader() }, for: .touchUpInside)
 
-        let title = JejuUI.label(weatherTitle, size: 26, weight: .heavy, color: .label)
+        let title = JejuUI.label(weatherTitle, size: 26, weight: .heavy, color: .white)
         title.accessibilityTraits.insert(.header)
         title.adjustsFontSizeToFitWidth = true
         title.minimumScaleFactor = 0.75
-        let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .label)
+        let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
         let location = locationChip(themesSegue: Segue.themes, location: region?.placeName ?? "애월")
         let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
@@ -496,7 +494,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         image.contentMode = .scaleAspectFill
         image.isUserInteractionEnabled = false
         image.translatesAutoresizingMaskIntoConstraints = false
-        let scrim = ScrimView(colors: [UIColor(hex: 0x0A1018, alpha: 0), UIColor(hex: 0x0A1018, alpha: 0.7)], locations: [0.3, 1])
+        let tint = UIColor(hex: 0x0A1018)
+        let scrim = ScrimView(
+            colors: [tint.withAlphaComponent(0.05), tint.withAlphaComponent(0.65), tint.withAlphaComponent(0.88)],
+            locations: [0, 0.42, 1]
+        )
         let small = JejuUI.label("즐기기", size: 12, weight: .bold, color: .white.withAlphaComponent(0.9))
         let title = JejuUI.label(current.guide.title, size: 24, weight: .heavy, color: .white, lines: 0)
         let sub = JejuUI.label(current.guide.subtitle, size: 13, color: .white.withAlphaComponent(0.92), lines: 0)

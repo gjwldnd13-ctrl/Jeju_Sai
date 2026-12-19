@@ -229,6 +229,10 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
                 course.draftDeparture = incoming.draftDeparture ?? course.draftDeparture
                 course.replacePlaceIDs(with: placeIDs)
             }
+            if let course = existing as? WeatherCourseViewController,
+               let incoming = destination as? WeatherCourseViewController, let sky = incoming.weatherSky {
+                course.weatherSky = sky
+            }
             if let heading { existing.updateHeading(heading) }
             if existing !== navigation.topViewController {
                 navigation.popToViewController(existing, animated: animated)

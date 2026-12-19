@@ -84,10 +84,16 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         if let selectedPlaceIDs { return selectedPlaceIDs }
         if let itineraryIDs { return itineraryIDs }
         if isWeather {
-            let category = JejuSample.weatherCategories[self.category]
-            return Array((plan == "B" ? category.planB : category.planA).prefix(2))
+            return weatherIDs(for: plan, category: category)
         }
         return JejuSample.routeDraft ?? Self.defaultRoute
+    }
+
+    func weatherIDs(for plan: String, category: Int) -> [String] {
+        if plan == self.plan, category == self.category, let selectedPlaceIDs { return selectedPlaceIDs }
+        if let edited = editedPlans[category]?[plan] { return edited }
+        let options = JejuSample.weatherCategories[category]
+        return Array((plan == "B" ? options.planB : options.planA).prefix(2))
     }
 
     private var courseTitle: String {
@@ -95,7 +101,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         if itineraryIDs != nil { return "내 일정" }
         guard isWeather else { return "제주 맞춤 코스" }
         let category = JejuSample.weatherCategories[self.category].name
-        let sky = JejuSample.weatherPreviews[JejuSample.weatherIndex].sky
+        let sky = (self as? WeatherCourseViewController)?.weatherSky
         let alternate = sky == .rain ? "비 오는 날" : sky == .snow ? "눈 오는 날" : "실내 대체"
         return "제주 \(plan == "B" ? alternate : "야외") \(category) 코스"
     }
@@ -809,6 +815,7 @@ final class WeatherCourseViewController: RouteFlowViewController {
     override var isWeather: Bool { true }
     override var showsSheetTabBar: Bool { false }
     override var detailSegue: String { "COU-VC-002-button-3-segue" }
+    var weatherSky: JejuWeatherPreview.Sky?
     private var departureClockTimer: Timer?
 
     override func viewDidLoad() {

@@ -93,7 +93,6 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     private enum Segue {
         static let avoid = "WEA-VC-001-button-3-segue"
         static let enjoy = "places:비 오는 날 즐기기"
-        static let rest = "places:비 오는 날 쉬기"
         static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
@@ -257,6 +256,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
         super.prepare(for: segue, sender: sender)
         (segue.destination as? WeatherCourseViewController)?.weatherSky = current?.sky
         if let discover = segue.destination as? DiscoverListViewController {
+            discover.initialScope = (sender as? DiscoverListViewController.Scope) ?? .all
             discover.editingRoute = recommendationCourse()
         } else if segue.identifier == Segue.localPlaceDetail,
                   let detail = segue.destination as? RainyDetailViewController,
@@ -438,7 +438,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     }
 
     private func avoidRestRow(_ current: JejuWeatherPreview) -> UIView {
-        func tile(symbol: String, title: String, text: String, segue: String) -> UIView {
+        func tile(symbol: String, title: String, text: String, onTap: @escaping () -> Void) -> UIView {
             let control = UIControl()
             control.backgroundColor = palette.option
             control.layer.cornerRadius = 19
@@ -458,12 +458,16 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
                 column.trailingAnchor.constraint(equalTo: control.trailingAnchor, constant: -12),
             ])
             control.accessibilityLabel = "\(title), \(text)"
-            control.addAction(UIAction { [weak self] _ in self?.go(segue) }, for: .touchUpInside)
+            control.addAction(UIAction { _ in onTap() }, for: .touchUpInside)
             return control
         }
         return JejuUI.stack(.horizontal, spacing: 10, [
-            tile(symbol: "☼", title: "피하기", text: current.guide.avoid, segue: Segue.avoid),
-            tile(symbol: "☕", title: "쉬기", text: current.guide.rest, segue: Segue.rest),
+            tile(symbol: "☼", title: "피하기", text: current.guide.avoid) { [weak self] in
+                self?.go(Segue.avoid)
+            },
+            tile(symbol: "☕", title: "쉬기", text: "취향에 맞는 실내 장소") { [weak self] in
+                self?.performSegue(withIdentifier: Segue.discover, sender: DiscoverListViewController.Scope.indoor)
+            },
         ]).distributed()
     }
 

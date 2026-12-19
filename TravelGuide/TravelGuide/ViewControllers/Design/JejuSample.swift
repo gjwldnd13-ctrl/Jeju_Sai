@@ -367,15 +367,15 @@ enum JejuSample {
 
     static let weatherPreviews: [JejuWeatherPreview] = [
         JejuWeatherPreview(sky: .rain, temperatureText: "14°C", detail: "비와 강풍", plan: "B", headline: "지금 여기는 비",
-                           guide: ("비가 반가운 제주", "폭포와 숲길에서 만나는 비 오는 날의 풍경", "도착할 때 비가 적은 권역")),
+                           guide: ("비가 반가운 제주", "폭포와 숲길에서 만나는 비 오는 날의 풍경", "권역별 비 여부 비교")),
         JejuWeatherPreview(sky: .wind, temperatureText: "15°C", detail: "돌풍", plan: "B", headline: "지금 여기는 강풍",
-                           guide: ("바람을 피해 걷는 제주", "바람이 덜한 숲길과 돌담 사이 풍경", "도착할 때 바람이 약한 권역")),
+                           guide: ("바람을 피해 즐기는 제주", "전시와 카페에서 둘러보는 제주", "권역별 돌풍 비교")),
         JejuWeatherPreview(sky: .clear, temperatureText: "18°C", detail: "맑음", plan: "A", headline: "지금 여기는 맑음",
-                           guide: ("맑아서 좋은 제주", "바다와 숲길이 또렷하게 보이는 풍경", "도착할 때 사람이 덜 붐비는 권역")),
+                           guide: ("맑아서 좋은 제주", "바다와 숲길이 또렷하게 보이는 풍경", "권역별 현재 날씨 비교")),
         JejuWeatherPreview(sky: .cloud, temperatureText: "16°C", detail: "흐림", plan: "A", headline: "지금 여기는 흐림",
-                           guide: ("흐려도 좋은 제주", "잔잔한 바다와 숲길에서 만나는 풍경", "도착할 때 날씨가 안정적인 권역")),
+                           guide: ("흐려도 좋은 제주", "잔잔한 바다와 숲길에서 만나는 풍경", "권역별 현재 날씨 비교")),
         JejuWeatherPreview(sky: .snow, temperatureText: "1°C", detail: "눈", plan: "B", headline: "지금 여기는 눈",
-                           guide: ("눈이 내린 고요한 제주", "눈 덮인 숲길과 따뜻한 실내의 풍경", "도착할 때 눈이 적은 권역")),
+                           guide: ("눈 오는 날 즐기는 제주", "따뜻한 전시 공간과 카페", "권역별 눈 소식 확인")),
     ]
 
     static let weatherCategories: [(name: String, planA: [String], planB: [String])] = {

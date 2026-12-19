@@ -334,6 +334,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         super.prepare(for: segue, sender: sender)
         (segue.destination as? WeatherCourseViewController)?.weatherSky = current?.sky
         (segue.destination as? AvoidViewController)?.editingCourse = weatherCourse
+        if let enjoy = segue.destination as? RainyPlacesViewController, let weather = sender as? JejuWeatherPreview {
+            enjoy.weather = weather
+            enjoy.updateHeading(weather.guide.title)
+        }
         if let discover = segue.destination as? DiscoverListViewController {
             discover.initialScope = (sender as? DiscoverListViewController.Scope) ?? .all
             discover.editingRoute = weatherCourse
@@ -490,7 +494,13 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         card.layer.cornerRadius = 19
         card.clipsToBounds = true
         card.translatesAutoresizingMaskIntoConstraints = false
-        let image = UIImageView(image: UIImage(named: "ArtFalls"))
+        let artwork = switch current.sky {
+        case .rain: "ArtFalls"
+        case .wind, .snow: "ArtGallery"
+        case .clear: "ArtCoast"
+        case .cloud: "ThemeGrove"
+        }
+        let image = UIImageView(image: UIImage(named: artwork))
         image.contentMode = .scaleAspectFill
         image.isUserInteractionEnabled = false
         image.translatesAutoresizingMaskIntoConstraints = false
@@ -516,7 +526,9 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             texts.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18),
         ])
         card.accessibilityLabel = "즐기기, \(current.guide.title), \(current.guide.subtitle)"
-        card.addAction(UIAction { [weak self] _ in self?.go(Segue.enjoy) }, for: .touchUpInside)
+        card.addAction(UIAction { [weak self] _ in
+            self?.performSegue(withIdentifier: Segue.enjoy, sender: current)
+        }, for: .touchUpInside)
         return card
     }
 

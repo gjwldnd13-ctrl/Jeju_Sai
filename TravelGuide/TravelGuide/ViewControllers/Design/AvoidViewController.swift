@@ -3,13 +3,27 @@ import UIKit
 /// 비 피하기 화면. 지도에서 권역을 선택하면 그 권역에서 갈 곳을 보여 준다.
 final class AvoidViewController: PageViewController {
     private enum Condition: CaseIterable {
-        case clear, cloud, rain
+        case clear, cloud, rain, wind, snow, unavailable
+
+        init(_ weather: CurrentWeather?) {
+            switch weather?.sky {
+            case .clear: self = .clear
+            case .cloud: self = .cloud
+            case .rain: self = .rain
+            case .wind: self = .wind
+            case .snow: self = .snow
+            case nil: self = .unavailable
+            }
+        }
 
         var appearance: (name: String, symbol: String, background: UIColor, foreground: UIColor) {
             switch self {
             case .clear: ("맑음", "sun.max.fill", UIColor(hex: 0xF29A55), UIColor(hex: 0x2D1909))
             case .cloud: ("흐림", "cloud.fill", UIColor(hex: 0x5A6675), .white)
             case .rain: ("비", "cloud.rain.fill", UIColor(hex: 0x2263A9), .white)
+            case .wind: ("강풍", "wind", UIColor(hex: 0x633A88), .white)
+            case .snow: ("눈", "snowflake", UIColor(hex: 0xA9DDF7), UIColor(hex: 0x18293F))
+            case .unavailable: ("미확인", "questionmark", UIColor(hex: 0x5A6675), .white)
             }
         }
     }
@@ -17,16 +31,8 @@ final class AvoidViewController: PageViewController {
     private struct Area {
         let region: Region
         let name: String
-        let condition: Condition
-        let detail: String
         /// 지도 위 위치(0~1).
         let point: CGPoint
-        let isRecommended: Bool
-        let isMine: Bool
-
-        var label: String {
-            "\(name) · \(condition.appearance.name)" + (isMine ? " (내 위치)" : "")
-        }
     }
 
     weak var editingCourse: WeatherCourseViewController?
@@ -34,6 +40,15 @@ final class AvoidViewController: PageViewController {
     // 지도상의 시내 권역과 읍을 구분한다. 서로 겹치는 시 전체나 주소 문자열로 추정하지 않는다.
     private enum Region {
         case jeju, seogwipo, seongsan, aewol
+
+        var weatherRegion: TravelRegion {
+            switch self {
+            case .jeju: .north
+            case .seogwipo: .south
+            case .seongsan: .east
+            case .aewol: .west
+            }
+        }
 
         func contains(_ place: Place) -> Bool {
             switch self {
@@ -46,19 +61,94 @@ final class AvoidViewController: PageViewController {
     }
 
     private let areas: [Area] = [
-        Area(region: .jeju, name: "제주시", condition: .rain, detail: "차로 약 35분 · 16시쯤 그쳐요", point: CGPoint(x: 0.39, y: 0.30), isRecommended: false, isMine: false),
-        Area(region: .seogwipo, name: "서귀포", condition: .clear, detail: "차로 약 50분 · 저녁까지 맑음", point: CGPoint(x: 0.42, y: 0.69), isRecommended: true, isMine: false),
-        Area(region: .seongsan, name: "성산", condition: .cloud, detail: "차로 약 1시간 20분 · 비는 안 와요", point: CGPoint(x: 0.69, y: 0.39), isRecommended: false, isMine: false),
-        Area(region: .aewol, name: "애월", condition: .rain, detail: "16시쯤 그쳐요", point: CGPoint(x: 0.13, y: 0.59), isRecommended: false, isMine: true),
+        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.39, y: 0.30)),
+        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.42, y: 0.69)),
+        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.69, y: 0.39)),
+        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.13, y: 0.59)),
     ]
 
-    private lazy var selected = areas.firstIndex(where: \.isRecommended)
+    private lazy var selected: Int? = {
+        let start = TripStartStore.resolved
+        let region = start.region == .all ? TravelRegion.nearest(to: start.coordinate) : start.region
+        return areas.firstIndex { $0.region.weatherRegion == region }
+    }()
     private var ranking: (region: Region, revision: UUID, preferences: Set<TravelPreference>, ids: [String])?
+    private var weatherByRegion: [Region: CurrentWeather] = [:]
+    private var missingRegions: Set<Region> = []
+    private var weatherTask: Task<Void, Never>?
+    private var isWeatherVisible = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(self, selector: #selector(catalogUpdated),
                                                name: PlaceCatalog.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshWeather),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(stopWeather),
+                                               name: UIApplication.willResignActiveNotification, object: nil)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        isWeatherVisible = true
+        refreshWeather()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isWeatherVisible = false
+        stopWeather()
+    }
+
+    isolated deinit {
+        weatherTask?.cancel()
+    }
+
+    @objc private func refreshWeather() {
+        guard isWeatherVisible, weatherTask == nil, UIApplication.shared.applicationState == .active else { return }
+        let regions = areas.map(\.region)
+        weatherTask = Task { [weak self] in
+            while !Task.isCancelled {
+                let readings = await withTaskGroup(of: (Region, CurrentWeather?).self) { group in
+                    for region in regions {
+                        let coordinate = region.weatherRegion.weatherCoordinate
+                        group.addTask {
+                            let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude,
+                                                                          longitude: coordinate.longitude)
+                            return (region, weather)
+                        }
+                    }
+                    var readings: [Region: CurrentWeather] = [:]
+                    for await (region, weather) in group { readings[region] = weather }
+                    return readings
+                }
+                guard !Task.isCancelled else { break }
+                let missing = Set(regions).subtracting(readings.keys)
+                self?.applyWeather(readings, missing: missing)
+                let now = Date.now
+                let retry = now.addingTimeInterval(15)
+                let next = regions.map { readings[$0]?.nextSampleCheck(after: now) ?? retry }.min() ?? retry
+                try? await Task.sleep(for: .seconds(max(1, next.timeIntervalSince(now))))
+            }
+        }
+    }
+
+    @objc private func stopWeather() {
+        weatherTask?.cancel()
+        weatherTask = nil
+    }
+
+    private func applyWeather(_ readings: [Region: CurrentWeather], missing: Set<Region>) {
+        let updated = weatherByRegion.merging(readings) { _, current in current }
+        guard weatherByRegion != updated || missingRegions != missing else { return }
+        weatherByRegion = updated
+        missingRegions = missing
+        reload()
+    }
+
+    private func weatherLabel(for area: Area) -> String {
+        let weather = weatherByRegion[area.region]
+        return "\(area.name) · \(weather?.conditionName ?? "미확인")"
     }
 
     @objc private func catalogUpdated() {
@@ -95,12 +185,20 @@ final class AvoidViewController: PageViewController {
             weatherLegend()
         ]
         if let area {
-            views.append(bodyText("\(area.label) · 예시 날씨\n\(area.detail)"))
+            let label = weatherLabel(for: area)
+            if let weather = weatherByRegion[area.region] {
+                let status = missingRegions.contains(area.region) ? " · 갱신 실패" : ""
+                views.append(bodyText("\(label) · \(weather.temperatureText)\n\(weather.detail)\(status)"))
+            } else {
+                let status = missingRegions.contains(area.region) ? "날씨를 불러오지 못했어요" : "현재 날씨를 불러오는 중"
+                views.append(bodyText("\(area.name) · \(status)"))
+            }
         }
         if let area, let course = editingCourse {
             let plan = course.plan
+            let planName = CoursePlan(key: plan).displayName
             let category = JejuSample.categoryIndex
-            views.append(heading("현재 플랜 \(plan)에 추가 · \(course.ids.count)곳 선택됨", size: 18))
+            views.append(heading("현재 \(planName) 코스에 추가 · \(course.ids.count)곳 선택됨", size: 18))
             let places = candidates(in: area.region, excluding: Set(course.ids))
             if places.isEmpty {
                 views.append(bodyText("추가할 장소가 없어요. 지도에서 다른 지역을 선택해 보세요."))
@@ -114,9 +212,9 @@ final class AvoidViewController: PageViewController {
                           let current = PlaceCatalog.shared.byID[place.id], area.region.contains(current) else { return }
                     course.replacePlaceIDs(with: course.ids + [place.id])
                     self.reload()
-                    self.showToast("\(place.name) · 플랜 \(plan)에 추가했어요.", bottomOffset: 98, duration: 1.5)
+                    self.showToast("\(place.name) · \(planName) 코스에 추가했어요.", bottomOffset: 98, duration: 1.5)
                 }
-                card.accessibilityHint = "현재 플랜 \(plan)에 추가합니다"
+                card.accessibilityHint = "현재 \(planName) 코스에 추가합니다"
                 views.append(card)
             }
         }
@@ -142,7 +240,8 @@ final class AvoidViewController: PageViewController {
     }
 
     private func weatherLegend() -> UIView {
-        let conditions = Condition.allCases.filter { condition in areas.contains { $0.condition == condition } }
+        let present = areas.map { Condition(weatherByRegion[$0.region]) }
+        let conditions = Condition.allCases.filter { present.contains($0) }
         let items = conditions.map { condition in
             let name = condition.appearance.name
             let label = JejuUI.label(name, size: 13, weight: .semibold, color: pagePalette.ink)
@@ -172,8 +271,9 @@ final class AvoidViewController: PageViewController {
 
         for (index, area) in areas.enumerated() {
             let isSelected = index == selected
-            let icon = weatherIcon(for: area.condition)
-            let label = PaddedLabel(text: area.label.replacingOccurrences(of: " (내 위치)", with: " (나)"),
+            let icon = weatherIcon(for: Condition(weatherByRegion[area.region]))
+            let name = weatherLabel(for: area)
+            let label = PaddedLabel(text: name,
                                     size: 13, weight: .heavy, color: .white,
                                     background: UIColor(hex: isSelected ? 0x26296C : 0x18293F))
             label.allowShrink()
@@ -194,7 +294,7 @@ final class AvoidViewController: PageViewController {
             let target = UIControl()
             target.translatesAutoresizingMaskIntoConstraints = false
             target.isAccessibilityElement = true
-            target.accessibilityLabel = area.isRecommended ? "\(area.label), 추천" : area.label
+            target.accessibilityLabel = name
             target.accessibilityTraits = isSelected ? [.button, .selected] : .button
             target.addAction(UIAction { [weak self] _ in self?.selectArea(index) }, for: .touchUpInside)
             container.addSubview(target)

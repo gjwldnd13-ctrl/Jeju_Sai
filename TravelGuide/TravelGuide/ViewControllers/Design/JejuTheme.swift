@@ -24,19 +24,27 @@ struct FlowPalette {
     let ctaText: UIColor
     let hero: UIColor
     /// 시트 안 하단 탭 바에서 현재 탭을 칠하는 색.
-    var selected: UIColor = UIColor(hex: 0xFAE0CE)
+    var selected: UIColor = UIColor(light: UIColor(hex: 0xFAE0CE), dark: UIColor(hex: 0x414569))
 
     static let warm = FlowPalette(
-        sheet: UIColor(hex: 0xFFFAF0), ink: UIColor(hex: 0x231F2B), muted: UIColor(hex: 0x6E626B),
-        line: UIColor(hex: 0xE5D9C8), option: UIColor(hex: 0xF2EBE3), card: UIColor(hex: 0xFCF7F0),
+        sheet: UIColor(light: UIColor(hex: 0xFFFAF0), dark: UIColor(hex: 0x17232C)),
+        ink: UIColor(light: UIColor(hex: 0x231F2B), dark: UIColor(hex: 0xF7F5EF)),
+        muted: UIColor(light: UIColor(hex: 0x6E626B), dark: UIColor(hex: 0xC2D1D8)),
+        line: UIColor(light: UIColor(hex: 0xE5D9C8), dark: UIColor(hex: 0x455861)),
+        option: UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49)),
+        card: UIColor(light: UIColor(hex: 0xFCF7F0), dark: UIColor(hex: 0x22333E)),
         accent: UIColor(hex: 0x3049D8), accentText: .white,
         cta: UIColor(hex: 0xB84A14), ctaText: .white, hero: UIColor(hex: 0x26296C))
 
     static let cool = FlowPalette(
-        sheet: UIColor(hex: 0xEEF3FC), ink: UIColor(hex: 0x18293F), muted: UIColor(hex: 0x4E6079),
-        line: UIColor(hex: 0xC5D3E8), option: UIColor(hex: 0xDCE6F5), card: UIColor(hex: 0xF7FAFF),
+        sheet: UIColor(light: UIColor(hex: 0xEEF3FC), dark: UIColor(hex: 0x141F32)),
+        ink: UIColor(light: UIColor(hex: 0x18293F), dark: UIColor(hex: 0xEEF4FF)),
+        muted: UIColor(light: UIColor(hex: 0x4E6079), dark: UIColor(hex: 0xBBCDE3)),
+        line: UIColor(light: UIColor(hex: 0xC5D3E8), dark: UIColor(hex: 0x415774)),
+        option: UIColor(light: UIColor(hex: 0xDCE6F5), dark: UIColor(hex: 0x2B405F)),
+        card: UIColor(light: UIColor(hex: 0xF7FAFF), dark: UIColor(hex: 0x1E304A)),
         accent: UIColor(hex: 0xA9D4FF), accentText: UIColor(hex: 0x18293F),
-        cta: UIColor(hex: 0xA9D4FF), ctaText: UIColor(hex: 0x18293F), hero: UIColor(hex: 0x1F3A68), selected: UIColor(hex: 0xCEE5FC))
+        cta: UIColor(hex: 0xA9D4FF), ctaText: UIColor(hex: 0x18293F), hero: UIColor(hex: 0x1F3A68), selected: UIColor(light: UIColor(hex: 0xCEE5FC), dark: UIColor(hex: 0x324969)))
 }
 
 enum JejuUI {

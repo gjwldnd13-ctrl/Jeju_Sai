@@ -47,7 +47,7 @@ final class CourseMapDelegate: NSObject, MKMapViewDelegate {
         let number = "\(pin.index + 1)"
         let alert = pin.warning != nil && pin.warning != .unverified
         view.accessibilityLabel = [number, pin.place.name, pin.warning?.text].compactMap { $0 }.joined(separator: ", ")
-        view.backgroundColor = UIColor(hex: 0xFCF8EE)
+        view.backgroundColor = UIColor(light: UIColor(hex: 0xFCF8EE), dark: UIColor(hex: 0x22333E))
         view.layer.cornerRadius = 10
         view.layer.borderWidth = 1.5
         let color = UIColor(hex: alert ? 0xA33822 : 0xB84A14)
@@ -60,7 +60,7 @@ final class CourseMapDelegate: NSObject, MKMapViewDelegate {
         view.addSubview(photo)
         let label = UILabel(frame: CGRect(x: 39, y: 3, width: 94, height: 32))
         label.font = .systemFont(ofSize: 11, weight: .heavy)
-        label.textColor = alert ? color : FlowPalette.warm.ink
+        label.textColor = alert ? UIColor(light: color, dark: UIColor(hex: 0xFFB796)) : FlowPalette.warm.ink
         label.numberOfLines = 2
         label.text = "\(alert ? "⚠ " : "")\(number). \(pin.place.name)"
         view.addSubview(label)

@@ -180,7 +180,8 @@ class ImmersiveFlowViewController: ViewController {
             var text = AttributedString(linkTitle)
             text.font = .systemFont(ofSize: 14, weight: .heavy)
             config.attributedTitle = text
-            config.baseForegroundColor = palette.accent == UIColor(hex: 0xA9D4FF) ? UIColor(hex: 0x2E6FD0) : palette.accent
+            let linkColor = palette.accent == UIColor(hex: 0xA9D4FF) ? UIColor(hex: 0x2E6FD0) : palette.accent
+            config.baseForegroundColor = UIColor(light: linkColor, dark: UIColor(hex: 0xB4C6FF))
             config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 0)
             let button = UIButton(configuration: config)
             button.addAction(UIAction { _ in link() }, for: .touchUpInside)
@@ -246,14 +247,14 @@ class ImmersiveFlowViewController: ViewController {
     var prefersIndoor: Bool { false }
     private(set) var recommendationPage = 0
 
-    func refreshRecommendations() {
+    func refreshRecommendations(message: String = "추천 장소를 새로 불러왔어요.") {
         recommendationPage += 1
         let scroll = sheet.scrollView!
         let offset = scroll.contentOffset.y
         reloadSheet()
         view.layoutIfNeeded()
         scroll.contentOffset.y = max(0, min(offset, scroll.contentSize.height - scroll.bounds.height))
-        showToast("추천 장소를 새로 불러왔어요.", bottomOffset: 110, duration: 1.5)
+        showToast(message, bottomOffset: 110, duration: 1.5)
     }
 
     func localDiscoveryCards(detailSegue: String) -> UIView {

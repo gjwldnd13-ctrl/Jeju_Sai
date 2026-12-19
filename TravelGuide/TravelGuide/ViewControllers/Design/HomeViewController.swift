@@ -136,6 +136,10 @@ final class HomeViewController: ViewController {
 
     private func configureTemperatureTap() {
         guard let stack = temperatureValueLabel.superview as? UIStackView, let card = stack.superview else { return }
+        card.backgroundColor = UIColor(light: UIColor.white.withAlphaComponent(0.72),
+                                       dark: UIColor(hex: 0x17232C, alpha: 0.94))
+        temperatureTitleLabel.textColor = UIColor(light: UIColor(hex: 0x1E4A4A), dark: UIColor(hex: 0xBCE9E5))
+        temperatureValueLabel.textColor = temperatureTitleLabel.textColor
         hintLabel.text = "터치하여 날씨 지표 바꾸기"
         hintLabel.font = .systemFont(ofSize: 11)
         hintLabel.textColor = temperatureTitleLabel.textColor
@@ -199,8 +203,8 @@ final class HomeViewController: ViewController {
         saved.image = UIImage(systemName: "heart")
         saved.imagePadding = 8
         saved.title = "0"
-        saved.baseBackgroundColor = UIColor.white.withAlphaComponent(0.78)
-        saved.baseForegroundColor = UIColor(red: 0.10, green: 0.12, blue: 0.13, alpha: 1)
+        saved.baseBackgroundColor = PagePalette.adaptive.card.withAlphaComponent(0.85)
+        saved.baseForegroundColor = PagePalette.adaptive.ink
         saved.cornerStyle = .capsule
         saved.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
         saved.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
@@ -213,10 +217,16 @@ final class HomeViewController: ViewController {
     }
 
     private func configureSheet() {
+        sheetView.backgroundColor = FlowPalette.warm.sheet
+        regionLabel.textColor = PagePalette.adaptive.ink
+        statusLabel.textColor = PagePalette.adaptive.muted
         sheetView.layer.cornerRadius = 24
         sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         sheetView.layer.borderWidth = 1
-        sheetView.layer.borderColor = UIColor(red: 0.90, green: 0.88, blue: 0.80, alpha: 1).cgColor
+        sheetView.layer.borderColor = PagePalette.adaptive.line.resolvedColor(with: traitCollection).cgColor
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (screen: HomeViewController, _) in
+            screen.sheetView.layer.borderColor = PagePalette.adaptive.line.resolvedColor(with: screen.traitCollection).cgColor
+        }
     }
 
     private func updateCourseCard() {
@@ -226,8 +236,6 @@ final class HomeViewController: ViewController {
             button.superview?.accessibilityElements = [button]
         }
         weatherButton.superview?.isHidden = isMountain
-        courseButton.superview?.layer.borderWidth = isMountain ? 0 : 2
-        courseButton.superview?.layer.borderColor = UIColor.systemOrange.cgColor
         themePhoto.image = UIImage(named: isMountain ? "HallaSpring" : "CourseLocalMood")
         themeTitle.text = isMountain ? "한라산 등반" : "제주 로컬 무드"
         themeSubtitle.text = isMountain ? "탐방로 추천과 산행 일정" : "취향에 맞는 코스"

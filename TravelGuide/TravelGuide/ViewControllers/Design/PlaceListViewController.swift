@@ -117,7 +117,7 @@ class PlaceListViewController: PageViewController {
     /// 선택 버튼 색은 시안의 파란색을 쓴다.
     private var flowPalette: FlowPalette {
         FlowPalette(sheet: pagePalette.background, ink: pagePalette.ink, muted: pagePalette.muted, line: pagePalette.line,
-                    option: UIColor(hex: 0xF2EBE3), card: pagePalette.card, accent: pagePalette.accent, accentText: .white,
+                    option: FlowPalette.warm.option, card: pagePalette.card, accent: pagePalette.accent, accentText: .white,
                     cta: pagePalette.cta, ctaText: .white, hero: pagePalette.accent)
     }
 
@@ -169,10 +169,10 @@ class PlaceListViewController: PageViewController {
         for (index, name) in filters.enumerated() {
             var config = UIButton.Configuration.filled()
             config.cornerStyle = .capsule
-            config.baseBackgroundColor = index == filterIndex ? pagePalette.accent : UIColor(hex: 0xF2EBE3)
+            config.baseBackgroundColor = index == filterIndex ? FlowPalette.warm.accent : FlowPalette.warm.option
             config.baseForegroundColor = index == filterIndex ? .white : pagePalette.ink
             config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 13, bottom: 9, trailing: 13)
-            config.background.strokeColor = index == filterIndex ? pagePalette.accent : pagePalette.line
+            config.background.strokeColor = index == filterIndex ? FlowPalette.warm.accent : pagePalette.line
             config.background.strokeWidth = 1
             var title = AttributedString(name)
             title.font = .systemFont(ofSize: 13, weight: .heavy)
@@ -189,9 +189,9 @@ class PlaceListViewController: PageViewController {
                 self.filterIndex = index
                 for (position, item) in self.chipButtons.enumerated() {
                     let selected = position == index
-                    item.configuration?.baseBackgroundColor = selected ? self.pagePalette.accent : UIColor(hex: 0xF2EBE3)
+                    item.configuration?.baseBackgroundColor = selected ? FlowPalette.warm.accent : FlowPalette.warm.option
                     item.configuration?.baseForegroundColor = selected ? .white : self.pagePalette.ink
-                    item.configuration?.background.strokeColor = selected ? self.pagePalette.accent : self.pagePalette.line
+                    item.configuration?.background.strokeColor = selected ? FlowPalette.warm.accent : self.pagePalette.line
                     item.accessibilityTraits = selected ? [.button, .selected] : .button
                 }
                 self.updateList()
@@ -306,7 +306,7 @@ class PlaceListViewController: PageViewController {
 
         let theme = currentTheme ?? TravelPreference.allCases.first { $0.matches(entry) }
         let badgeTitle = discovery == nil ? entry.categoryName : (theme?.badgeTitle ?? entry.categoryName)
-        let badge = PaddedLabel(text: discovery == nil ? entry.categoryName + " · 대표 이미지" : badgeTitle, size: 13, weight: .heavy, color: pagePalette.ink, background: UIColor(hex: 0xF7F1C9))
+        let badge = PaddedLabel(text: discovery == nil ? entry.categoryName + " · 대표 이미지" : badgeTitle, size: 13, weight: .heavy, color: pagePalette.ink, background: UIColor(light: UIColor(hex: 0xF7F1C9), dark: UIColor(hex: 0x50452C)))
         let credit = PaddedLabel(text: "대표 이미지", size: 10, weight: .medium, color: .white, background: .black.withAlphaComponent(0.55))
         credit.translatesAutoresizingMaskIntoConstraints = false
         credit.isHidden = discovery == nil
@@ -328,8 +328,8 @@ class PlaceListViewController: PageViewController {
         if discovery != nil { summary.numberOfLines = 2 }
         let secondaryTag = discovery == nil ? (entry.district ?? entry.categoryName) : "로컬 큐레이션"
         let tags = JejuUI.stack(.horizontal, spacing: 6, [
-            PaddedLabel(text: entry.visitLabel, size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(hex: 0xEFE9E0)),
-            PaddedLabel(text: secondaryTag, size: 12, weight: .heavy, color: pagePalette.accent, background: UIColor(hex: 0xE8EBFF)),
+            PaddedLabel(text: entry.visitLabel, size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(light: UIColor(hex: 0xEFE9E0), dark: UIColor(hex: 0x314350))),
+            PaddedLabel(text: secondaryTag, size: 12, weight: .heavy, color: pagePalette.accent, background: UIColor(light: UIColor(hex: 0xE8EBFF), dark: UIColor(hex: 0x263454))),
             UIView(),
         ])
 
@@ -403,7 +403,7 @@ class PlaceListViewController: PageViewController {
         var config = UIButton.Configuration.filled()
         let liked = JourneyStore.shared.ids(.favorite).contains(entry.id)
         config.image = UIImage(systemName: liked ? "heart.fill" : "heart", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .bold))
-        config.baseBackgroundColor = UIColor(hex: 0xFCF7F0, alpha: 0.92)
+        config.baseBackgroundColor = pagePalette.card.withAlphaComponent(0.92)
         config.baseForegroundColor = liked ? (discovery == nil ? UIColor(hex: 0xD6336C) : pagePalette.highlight) : pagePalette.ink
         config.cornerStyle = .capsule
         let button = UIButton(configuration: config)
@@ -506,7 +506,9 @@ final class DiscoverListViewController: PlaceListViewController {
     @IBOutlet private weak var backdrop: UIImageView!
     @IBOutlet private weak var backdropShade: ScrimView!
     override var hidesJourneyBar: Bool { true }
+    weak var editingMood: MoodViewController?
     weak var editingRoute: RouteFlowViewController?
+    var addBeforeHike: Bool?
     weak var editingHalla: HallasanCourseViewController?
     fileprivate var allowsEmptyCourse: Bool { editingHalla != nil }
 
@@ -514,6 +516,7 @@ final class DiscoverListViewController: PlaceListViewController {
     @IBOutlet private weak var kicker: UILabel!
 
     @IBOutlet private weak var courseNotice: UIButton!
+    @IBOutlet private weak var noticeTop: NSLayoutConstraint!
     private var noticeTask: Task<Void, Never>?
     var moodIDs: [String]?
     var moodTransport: String?
@@ -539,7 +542,7 @@ final class DiscoverListViewController: PlaceListViewController {
         let ids = courseIDs
         let remove = ids.contains(id)
         if let editingHalla {
-            editingHalla.changeExtra(id, from: sheet ?? self) { [weak self, weak sheet] in
+            editingHalla.changeExtra(id, from: sheet ?? self, before: addBeforeHike) { [weak self, weak sheet] in
                 self?.courseChanged(remove: remove, sheet: sheet)
             }
             return
@@ -565,14 +568,16 @@ final class DiscoverListViewController: PlaceListViewController {
         courseNotice.isHidden = true
         let message = remove ? "코스에서 뺐어요." : "코스에 추가했어요."
         button.configuration?.baseBackgroundColor = pagePalette.ink
-        button.configuration?.baseForegroundColor = .white
-        button.configuration?.title = message + "   코스 보기 →"
-        button.accessibilityLabel = "코스 보기"
+        button.configuration?.baseForegroundColor = pagePalette.background
+        let action = editingMood == nil ? "코스 보기" : "편집으로 돌아가기"
+        button.configuration?.title = message + "   " + action + " →"
+        button.accessibilityLabel = action
         button.accessibilityValue = message
         button.isHidden = false
-        UIAccessibility.post(notification: .announcement, argument: message + " 코스 보기")
+        UIAccessibility.post(notification: .announcement, argument: message + " " + action)
+        let duration: Duration = editingMood == nil ? .milliseconds(3200) : .seconds(5)
         noticeTask = Task { [weak button] in
-            try? await Task.sleep(for: .milliseconds(3200))
+            try? await Task.sleep(for: duration)
             if !Task.isCancelled { button?.isHidden = true }
         }
     }
@@ -580,7 +585,7 @@ final class DiscoverListViewController: PlaceListViewController {
     fileprivate func showCourse() {
         noticeTask?.cancel()
         courseNotice.isHidden = true
-        if let editor = (editingRoute as UIViewController?) ?? editingHalla {
+        if let editor = (editingMood as UIViewController?) ?? editingRoute ?? editingHalla {
             if let target = editor.navigationController, target !== navigationController {
                 navigationController?.popViewController(animated: false)
                 target.popToViewController(editor, animated: false)
@@ -633,11 +638,14 @@ final class DiscoverListViewController: PlaceListViewController {
         if let initialScope { segmentIndex = initialScope.rawValue }
         // 스토리보드의 기존 상단 페이지 영역은 여백까지 제거하고 하단에서만 이동한다.
         view.viewWithTag(1314)?.removeFromSuperview()
+        // 무드에서 열린 목록은 상세와 같이 하단에서 편집으로 복귀한다.
+        if editingMood != nil { noticeTop.isActive = false }
         courseNotice.addAction(UIAction { [weak self] _ in self?.showCourse() }, for: .touchUpInside)
         view.backgroundColor = pagePalette.background
         backdrop.isHidden = true
         backdropShade.isHidden = true
         kicker.attributedText = NSAttributedString(string: "LOCAL DISCOVERY", attributes: [.kern: 1.8])
+        contextLabel.textColor = pagePalette.muted
         contextLabel.text = "제주 · 취향에 맞는 장소"
         if let start = TripStartStore.current, start.source == .gps {
             let point = CLLocation(latitude: start.coordinate.latitude, longitude: start.coordinate.longitude)
@@ -761,9 +769,9 @@ class PlaceDetailViewController: PageViewController {
         let stayLabel = knownStay == nil ? "체류 예시" : "예상 체류"
         let stay = courseVisit?.stop.stay ?? knownStay ?? Int(entry.stayMinutes)
         let tags = JejuUI.stack(.horizontal, spacing: 6, [
-            PaddedLabel(text: entry.badge, size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(hex: 0xF7F1C9)),
+            PaddedLabel(text: entry.badge, size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(light: UIColor(hex: 0xF7F1C9), dark: UIColor(hex: 0x50452C))),
             PaddedLabel(text: indoor, size: 12, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFEBDD)),
-            PaddedLabel(text: "◷ \(stayLabel) \(stay)분", size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(hex: 0xEFE9E0)),
+            PaddedLabel(text: "◷ \(stayLabel) \(stay)분", size: 12, weight: .heavy, color: pagePalette.ink, background: UIColor(light: UIColor(hex: 0xEFE9E0), dark: UIColor(hex: 0x314350))),
             UIView(),
         ])
         let why = JejuUI.stack(.vertical, spacing: 6, [

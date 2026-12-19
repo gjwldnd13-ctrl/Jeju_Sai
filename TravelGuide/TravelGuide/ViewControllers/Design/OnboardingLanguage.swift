@@ -34,7 +34,23 @@ enum OnboardingLanguage: String, CaseIterable {
         String(format: text(key), locale: Locale(identifier: rawValue), arguments: values)
     }
 
+    func tripSummary(_ trip: ClosedRange<Date>) -> String {
+        let style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: Locale(identifier: rawValue), timeZone: OnboardingStore.calendar.timeZone)
+        let nights = OnboardingStore.calendar.dateComponents([.day], from: trip.lowerBound, to: trip.upperBound).day ?? 0
+        let length = nights == 0 ? text("당일치기") : format("%d박 %d일", nights, nights + 1)
+        let start = trip.lowerBound.formatted(style)
+        return (nights == 0 ? start : start + " ~ " + trip.upperBound.formatted(style)) + " · " + length
+    }
+
     private static let translations: [String: (english: String, japanese: String)] = [
+        "제주에는 언제부터 언제까지 있을 거야?": ("When will you be in Jeju?", "済州にはいつからいつまでいる予定？"),
+        "여행 기간 선택": ("Choose trip dates", "旅行期間を選択"),
+        "시작일을 선택해 줘": ("Choose your start date", "開始日を選んでね"),
+        "종료일 선택 또는 당일치기 확정": ("Choose an end date or confirm a day trip", "終了日を選ぶか日帰りで確定"),
+        "종료일 변경": ("Change end date", "終了日を変更"),
+        "여행 기간 확정": ("Confirm dates", "旅行期間を確定"),
+        "당일치기": ("Day trip", "日帰り"),
+        "%d박 %d일": ("%d nights, %d days", "%d泊%d日"),
         "언어": ("Language", "言語"),
         "제주 사는 친구 · 방금": ("A friend in Jeju · Just now", "済州に住む友だち · たった今"),
         "시연 값": ("Sample", "サンプル"),

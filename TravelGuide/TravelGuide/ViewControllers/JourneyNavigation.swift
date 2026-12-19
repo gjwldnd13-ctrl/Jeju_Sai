@@ -61,6 +61,8 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
     }
 
     private var showsWeather = false
+    // 홈에서 다른 테마를 둘러보고 돌아와도 편집 중인 일정과 플랜은 유지한다.
+    private var inactiveTheme: (discover: DiscoverySheetViewController, course: RouteFlowViewController)?
     private weak var savedReturnTab: UIViewController?
     private weak var discoverReturnCourse: HallasanCourseViewController?
 
@@ -120,12 +122,14 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         didSet { refreshBar(animated: false) }
     }
 
-    func showSaved(_ section: SavedViewController.Section) {
+    func showSaved(_ section: SavedViewController.Section, returningToCourse: Bool = false) {
         guard let tabs = viewControllers as? [UINavigationController],
               let saved = tabs[Tab.saved.rawValue].viewControllers.first as? SavedViewController else { return }
+        let previous = selectedViewController
         saved.section = section
         tabs[Tab.saved.rawValue].popToRootViewController(animated: false)
         selectedIndex = Tab.saved.rawValue
+        savedReturnTab = returningToCourse && previous !== tabs[Tab.saved.rawValue] ? previous : nil
     }
 
     func showHomeMap() {
@@ -208,9 +212,7 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         let previous = selectedViewController as? UINavigationController
         if route == .saved,
            previous?.topViewController is RouteFlowViewController || previous?.topViewController is HallasanCourseViewController {
-            showSaved(.courses)
-            // 저장 탭에서 연 내 일정이나 편집 화면은 같은 탭으로 돌아갈 필요가 없다.
-            if previous !== tabs[Tab.saved.rawValue] { savedReturnTab = previous }
+            showSaved(.courses, returningToCourse: true)
             return
         }
         if let usesWeather = route.usesWeather, usesWeather != showsWeather {
@@ -223,10 +225,12 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
             if let course = existing as? LocalCourseViewController,
                let incoming = destination as? LocalCourseViewController,
                let placeIDs = incoming.selectedPlaceIDs {
+                course.onMoodEdit = nil
                 course.transport = incoming.transport
                 course.origin = incoming.origin
                 course.draftDeparture = incoming.draftDeparture ?? course.draftDeparture
                 course.replacePlaceIDs(with: placeIDs)
+                course.onMoodEdit = incoming.onMoodEdit
             }
             if let course = existing as? WeatherCourseViewController {
                 if let incoming = destination as? WeatherCourseViewController, let sky = incoming.weatherSky {
@@ -245,6 +249,19 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
     }
 
     private func switchRecommendationTabs(_ tabs: [UINavigationController], toWeather: Bool) {
+        let previous = inactiveTheme
+        if let discover = tabs[Tab.discover.rawValue].viewControllers.first as? DiscoverySheetViewController,
+           let course = tabs[Tab.course.rawValue].viewControllers.first as? RouteFlowViewController {
+            inactiveTheme = (discover, course)
+        } else {
+            inactiveTheme = nil
+        }
+        if let previous, previous.course.isWeather == toWeather {
+            tabs[Tab.discover.rawValue].setViewControllers([previous.discover], animated: false)
+            tabs[Tab.course.rawValue].setViewControllers([previous.course], animated: false)
+            showsWeather = toWeather
+            return
+        }
         let discover = UIStoryboard(name: toWeather ? "Weather" : "Discover", bundle: nil)
             .instantiateViewController(withIdentifier: toWeather ? Route.weather.rawValue : Route.mood.rawValue)
         let course = UIStoryboard(name: "Course", bundle: nil)

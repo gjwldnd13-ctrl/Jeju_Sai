@@ -23,7 +23,8 @@ enum HallaDesign {
     }
 
     /// 기본 화면에는 핵심 상태만 남기고 개별 마감 안내는 펼쳐서 확인한다.
-    static func entryDetails(_ planner: HallaPlanner, course: HallaCourse) -> UIView {
+    static func entryDetails(_ planner: HallaPlanner, course: HallaCourse, expanded: Bool = false,
+                             onToggle: ((Bool) -> Void)? = nil) -> UIView {
         let box = view("hallaEntryDetails")
         let summary = HallaUI.entrySummary(planner, course: course)
         label(box, 111, summary.text, color: summary.tone == .ok ? FlowPalette.hallasan.muted : UIColor(hex: 0xC0261A))
@@ -47,12 +48,14 @@ enum HallaDesign {
         }
         let collapsedConfiguration = configuration(expanded: false)
         let expandedConfiguration = configuration(expanded: true)
-        button.configuration = collapsedConfiguration
-        button.accessibilityLabel = "입산·통제·하산 시간 상세 보기"
-        button.accessibilityValue = "접힘"
+        details.isHidden = !expanded
+        button.configuration = expanded ? expandedConfiguration : collapsedConfiguration
+        button.accessibilityLabel = expanded ? "입산·통제·하산 시간 상세 닫기" : "입산·통제·하산 시간 상세 보기"
+        button.accessibilityValue = expanded ? "펼쳐짐" : "접힘"
         button.addAction(UIAction { [weak details, weak button] _ in
             guard let details, let button else { return }
             details.isHidden.toggle()
+            onToggle?(!details.isHidden)
             button.configuration = details.isHidden ? collapsedConfiguration : expandedConfiguration
             button.accessibilityLabel = details.isHidden ? "입산·통제·하산 시간 상세 보기" : "입산·통제·하산 시간 상세 닫기"
             button.accessibilityValue = details.isHidden ? "접힘" : "펼쳐짐"
@@ -76,10 +79,14 @@ enum HallaDesign {
         card.viewWithTag(114)?.backgroundColor = manuallySelected
             ? UIColor(light: UIColor(hex: 0xE8ECFF), dark: UIColor(hex: 0xD8DFFF))
             : UIColor(hex: 0xFFEBDD)
-        label(card, 115, "\(course.type) · 상세 보기", color: palette.muted)
+        let sections = course.difficultySections
+        let hardest = sections.min { $0.difficulty < $1.difficulty }?.difficultyLabel
+        let level = sections.allSatisfy { $0.difficultyLabel != nil } ? hardest : nil
+        label(card, 115, level.map { "\(course.type) · 최고 난이도 \($0)" } ?? course.type, color: palette.muted)
         (card.viewWithTag(117) as? UIImageView)?.tintColor = palette.muted
         facts(in: card, course: course)
-        label(card, 116, planner.candidates().first { $0.course.id == course.id }?.reason, color: palette.muted)
+        let candidate = planner.candidates().first { $0.course.id == course.id }
+        label(card, 116, candidate?.additionalReason, color: palette.muted)
         (card.viewWithTag(130) as! UIStackView).addArrangedSubview(HallaUI.compactEntryBanner(planner, course: course))
         card.accessibilityLabel = "\(course.name)\(recommended ? ", 추천" : (manuallySelected ? ", 선택됨" : ""))"
         card.isAccessibilityElement = true

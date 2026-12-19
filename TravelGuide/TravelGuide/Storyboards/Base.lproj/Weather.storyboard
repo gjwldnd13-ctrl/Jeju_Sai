@@ -659,6 +659,23 @@
             </objects>
             <point key="canvasLocation" x="352" y="710"/>
         </scene>
+        <scene sceneID="weatherExampleSwitch-scene">
+            <objects>
+                <viewController storyboardIdentifier="weatherExampleSwitch" id="weatherExampleSwitch-controller" sceneMemberID="viewController">
+                    <button key="view" opaque="NO" id="weatherExampleSwitch-button">
+                        <rect key="frame" x="0" y="0" width="116" height="40"/>
+                        <buttonConfiguration key="configuration" style="filled" title="예시 날씨 변경" cornerStyle="capsule">
+                            <fontDescription key="titleFontDescription" type="boldSystem" pointSize="13"/>
+                            <color key="baseForegroundColor" white="0.1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            <color key="baseBackgroundColor" white="1" alpha="0.9" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        </buttonConfiguration>
+                    </button>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="weatherExampleSwitch-first" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4700" y="3400"/>
+        </scene>
     </scenes>
     <inferredMetricsTieBreakers>
         <segue reference="WEA-VC-001-button-2-segue"/>

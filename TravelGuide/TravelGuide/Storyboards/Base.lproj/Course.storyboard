@@ -751,6 +751,13 @@
                                         </constraints>
                                         <buttonConfiguration key="configuration" style="plain" title="＋ 장소 추가"/>
                                     </button>
+                                    <segmentedControl hidden="YES" opaque="NO" contentMode="scaleToFill" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-source">
+                                        <rect key="frame" x="0.0" y="52" width="353" height="0.0"/>
+                                        <segments>
+                                            <segment title="추천 장소"/>
+                                            <segment title="내 저장 장소에서 추가"/>
+                                        </segments>
+                                    </segmentedControl>
                                     <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="add-place-rows">
                                         <rect key="frame" x="0.0" y="60" width="353" height="0.0"/>
                                     </stackView>
@@ -773,6 +780,7 @@
                     </view>
                     <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
                     <connections>
+                        <outlet property="source" destination="add-place-source" id="add-out-source"/>
                         <outlet property="toggle" destination="add-place-toggle" id="add-out-toggle"/>
                         <outlet property="rows" destination="add-place-rows" id="add-out-rows"/>
                         <outlet property="more" destination="add-place-more" id="add-out-more"/>
@@ -781,6 +789,60 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="add-place-responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="2400" y="1400"/>
+        </scene>
+        <scene sceneID="Preview-163">
+            <objects>
+                <viewController storyboardIdentifier="courseInlineMap" id="Preview-164" sceneMemberID="viewController">
+                    <view key="view" clipsSubviews="YES" contentMode="scaleToFill" id="Preview-147">
+                        <rect key="frame" x="0.0" y="0.0" width="340" height="210"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view tag="151" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="Preview-148" customClass="CourseMapView" customModule="TravelGuide" customModuleProvider="target">
+                                <rect key="frame" x="0.0" y="0.0" width="340" height="210"/>
+                            </view>
+                            <label opaque="NO" userInteractionEnabled="NO" tag="152" contentMode="scaleToFill" text="경로 조회 중" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="Preview-149">
+                                <rect key="frame" x="8.0000000000000036" y="190" width="49.333333333333343" height="12"/>
+                                <color key="backgroundColor" white="1" alpha="0.92000000000000004" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <fontDescription key="fontDescription" type="system" pointSize="10"/>
+                                <color key="textColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            </label>
+                            <button opaque="NO" tag="153" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Preview-150">
+                                <rect key="frame" x="288" y="158" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="Preview-161"/>
+                                    <constraint firstAttribute="height" constant="44" id="Preview-162"/>
+                                </constraints>
+                                <buttonConfiguration key="configuration" style="filled" image="scope" catalog="system" cornerStyle="capsule">
+                                    <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                                    <color key="baseForegroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <color key="baseBackgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                </buttonConfiguration>
+                            </button>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="Preview-safe"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="210" id="Preview-151"/>
+                            <constraint firstItem="Preview-148" firstAttribute="top" secondItem="Preview-147" secondAttribute="top" id="Preview-152"/>
+                            <constraint firstItem="Preview-148" firstAttribute="bottom" secondItem="Preview-147" secondAttribute="bottom" id="Preview-153"/>
+                            <constraint firstItem="Preview-148" firstAttribute="leading" secondItem="Preview-147" secondAttribute="leading" id="Preview-154"/>
+                            <constraint firstItem="Preview-148" firstAttribute="trailing" secondItem="Preview-147" secondAttribute="trailing" id="Preview-155"/>
+                            <constraint firstItem="Preview-149" firstAttribute="leading" secondItem="Preview-147" secondAttribute="leading" constant="8" id="Preview-156"/>
+                            <constraint firstAttribute="bottom" secondItem="Preview-149" secondAttribute="bottom" constant="8" id="Preview-157"/>
+                            <constraint firstAttribute="trailing" secondItem="Preview-150" secondAttribute="trailing" constant="8" id="Preview-158"/>
+                            <constraint firstAttribute="bottom" secondItem="Preview-150" secondAttribute="bottom" constant="8" id="Preview-159"/>
+                            <constraint firstItem="Preview-150" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Preview-149" secondAttribute="trailing" constant="8" id="Preview-160"/>
+                        </constraints>
+                        <userDefinedRuntimeAttributes>
+                            <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                <real key="value" value="18"/>
+                            </userDefinedRuntimeAttribute>
+                        </userDefinedRuntimeAttributes>
+                    </view>
+                    <size key="freeformSize" width="340" height="210"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="Preview-165" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4200" y="3100"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

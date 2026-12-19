@@ -2,6 +2,8 @@ import UIKit
 
 /// 한라산에서 여는 장소 상세. 공통 화면 코드는 수정하지 않고 기존 조회·표시 기능만 사용한다.
 final class HallaPlaceDetailViewController: PageViewController {
+    weak var editor: HallasanCourseViewController?
+    var preferredPosition: FacilityDetail.Position?
     var entry: Place?
     var onCourseChanged: (() -> Void)?
     private var facility: FacilityDetail?
@@ -32,10 +34,7 @@ final class HallaPlaceDetailViewController: PageViewController {
         super.viewDidLoad()
         preferredContentSize = CGSize(width: 490, height: 720)
         if let item = facility?.item {
-            photo.image = HallaExtras.tile(for: item.type)
-            photo.contentMode = .scaleAspectFit
-            photo.backgroundColor = HallaExtras.tileColor(for: item.type)
-            photoCaption.isHidden = true
+            PlacePhoto.show(item.place, in: photo) { [weak self] in self?.photoCaption.isHidden = true }
         } else if let entry {
             PlacePhoto.show(entry, in: photo) { [weak self] in self?.photoCaption.isHidden = true }
         }
@@ -62,10 +61,21 @@ final class HallaPlaceDetailViewController: PageViewController {
 
         let position: FacilityDetail.Position? = HallaSelection.before.contains(place.id) ? .before
             : HallaSelection.after.contains(place.id) ? .after : nil
-        let added = facility.map { $0.current != nil } ?? (position != nil)
+        let added = editor.map { $0.position(of: place.id) != nil } ?? facility.map { $0.current != nil } ?? (position != nil)
         actions.update(id: place.id, added: added, course: { [weak self] in
             guard let self else { return }
-            if let facility = self.facility {
+            if let editor = self.editor {
+                let current = editor.position(of: place.id)
+                if let preferredPosition = self.preferredPosition, current == nil {
+                    self.dismiss(animated: true) {
+                        editor.setPosition(preferredPosition, for: place.id)
+                    }
+                } else {
+                    self.choosePosition(name: place.name, current: current) { [weak editor] in
+                        editor?.setPosition($0, for: place.id)
+                    }
+                }
+            } else if let facility = self.facility {
                 self.choosePosition(name: facility.item.place.name, current: facility.current,
                                     onChange: facility.onChange)
             } else {

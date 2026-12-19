@@ -262,7 +262,13 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
                   let detail = segue.destination as? RainyDetailViewController,
                   let place = sender as? Place {
             detail.place = place
-            detail.sourceCourse = recommendationCourse()
+            if let course = recommendationCourse() {
+                detail.sourceCourse = course
+                detail.onDraftChange = { [weak self, weak course] ids in
+                    course?.replacePlaceIDs(with: ids)
+                    self?.reloadSheet()
+                }
+            }
         }
     }
 

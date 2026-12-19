@@ -692,21 +692,42 @@ final class DiscoverListViewController: PlaceListViewController {
     }
 }
 
-/// 날씨 지도에서 이어지는 "비 오는 날 갈 곳" 목록.
+/// 날씨 지도에서 선택한 날씨에 맞는 즐기기 장소 목록.
 final class RainyPlacesViewController: PlaceListViewController {
-    override var eyebrow: String { "RAINY DAY DISCOVERY" }
-    override var headline: String { "비가 와서 더 좋은\n진짜 제주." }
-    override var subtitle: String { "비 오는 날 추천 장소" }
-    override var searchPlaceholder: String { "폭포, 숲길, 미술관을 찾아보세요" }
+    var weather: JejuWeatherPreview?
+    private var sky: JejuWeatherPreview.Sky { weather?.sky ?? .rain }
+    private var usesIndoorPlaces: Bool { sky == .wind || sky == .snow }
+
+    override var eyebrow: String { "제주 · 즐기기" }
+    override var headline: String { weather?.guide.title ?? "비가 반가운 제주" }
+    override var subtitle: String { weather?.guide.subtitle ?? "비 오는 날 추천 장소" }
+    override var searchPlaceholder: String {
+        if usesIndoorPlaces { return "미술관, 카페, 실내 관광지를 찾아보세요" }
+        return sky == .rain ? "폭포, 숲길, 미술관을 찾아보세요" : "해안, 공원, 숲길을 찾아보세요"
+    }
     override var filters: [String] { ["전체"] }
-    override var listHint: String { "비가 많이 오면 숲길이나 전망대가 통제될 수 있어요." }
+    override var listHint: String {
+        sky == .rain ? "비가 많이 오면 숲길이나 전망대가 통제될 수 있어요." : "방문 전 운영 여부를 확인해 주세요."
+    }
     override var detailSegue: String { "WEA-VC-003-button-1-segue" }
-    override func entries(forSegment index: Int) -> [Place] { JejuSample.rainPlaces }
+    override func entries(forSegment index: Int) -> [Place] {
+        if sky == .rain { return JejuSample.rainPlaces }
+        let places: [Place]
+        if usesIndoorPlaces {
+            let categories = ["museum", "cafe", "market", "touristAttraction"]
+            places = JejuSample.indoorEntries.filter { categories.contains($0.category) }
+        } else {
+            let categories = ["beach", "park", "walkingTrail", "touristAttraction"]
+            places = JejuSample.catalogPlaces.filter { $0.isIndoor == false && categories.contains($0.category) }
+        }
+        return TravelPreference.ranked(places, by: TravelPreference.selected)
+    }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
         guard let detail = segue.destination as? RainyDetailViewController, let place = sender as? Place else { return }
         detail.place = place
+        detail.enjoySky = sky
     }
 }
 

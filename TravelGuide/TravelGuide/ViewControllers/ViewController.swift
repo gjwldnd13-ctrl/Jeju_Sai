@@ -34,7 +34,12 @@ class ViewController: UIViewController {
     }
 
     @IBAction private func choosePlan(_ sender: UIButton) {
-        updateHeading(sender.tag == 2 ? CoursePlan.alternative.title : CoursePlan.standard.title)
+        let plan: CoursePlan = sender.tag == 2 ? .alternative : .standard
+        if let course = self as? WeatherCourseViewController {
+            course.openPlan(plan)
+        } else {
+            updateHeading(plan.title)
+        }
     }
 
     @IBAction func unwindFromPlaceDetail(_ segue: UIStoryboardSegue) {}

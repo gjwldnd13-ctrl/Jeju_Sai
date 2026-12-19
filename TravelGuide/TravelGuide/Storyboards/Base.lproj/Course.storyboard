@@ -282,10 +282,10 @@
             </objects>
             <point key="canvasLocation" x="-1215" y="0.0"/>
         </scene>
-        <!--날씨 맞춤 코스 · 플랜 A-->
+        <!--날씨 맞춤 코스 · 야외-->
         <scene sceneID="COU-VC-002-scene">
             <objects>
-                <viewController restorationIdentifier="weatherCourse" storyboardIdentifier="weatherCourse" title="날씨 맞춤 코스 · 플랜 A" id="COU-VC-002" customClass="WeatherCourseViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                <viewController restorationIdentifier="weatherCourse" storyboardIdentifier="weatherCourse" title="날씨 맞춤 코스 · 야외" id="COU-VC-002" customClass="WeatherCourseViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
                     <view key="view" contentMode="scaleToFill" id="COU-VC-002-view">
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>

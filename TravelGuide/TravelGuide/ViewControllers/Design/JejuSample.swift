@@ -51,6 +51,17 @@ struct SavedCourse: Codable, Equatable {
 }
 
 extension SavedCourse {
+    var displayTitle: String {
+        guard mode == "weather", title.hasPrefix("제주 ") else { return title }
+        for option in CoursePlan.allCases {
+            let suffix = " · 플랜 \(option.key)"
+            if title.hasSuffix(" 코스" + suffix) {
+                return String(title.dropLast(suffix.count)) + " · " + option.displayName
+            }
+        }
+        return title
+    }
+
     /// 저장 목록과 마이 화면에 보여 주는 경로 요약.
     var routeSummary: String {
         guard let halla, let course = CatalogHallaData().course(halla.courseID) else {
@@ -101,13 +112,12 @@ extension Place {
 struct JejuWeatherPreview {
     enum Sky { case rain, wind, clear, cloud, snow }
     let sky: Sky
-    let label: String
-    let temperature: Int
+    let temperatureText: String
     let detail: String
     /// 추천 플랜. A는 야외, B는 실내 대체.
     let plan: String
     let headline: String
-    let guide: (title: String, subtitle: String, avoid: String, rest: String)
+    let guide: (title: String, subtitle: String, avoid: String)
 }
 
 enum JejuSample {
@@ -123,7 +133,6 @@ enum JejuSample {
     static var discoverEntries: [PlaceEntry] {
         [PlaceEntry(place: catalogPlaces.first)]
     }
-    static var weatherIndex = 0
     static var categoryIndex = 0
     static var routeDraft: [String]?
 
@@ -357,16 +366,16 @@ enum JejuSample {
     }
 
     static let weatherPreviews: [JejuWeatherPreview] = [
-        JejuWeatherPreview(sky: .rain, label: "비", temperature: 14, detail: "비와 강풍", plan: "B", headline: "지금 여기는 비",
-                           guide: ("비가 반가운 제주", "폭포와 숲길에서 만나는 비 오는 날의 풍경", "도착할 때 비가 적은 권역", "가까운 실내, 영업 중인 곳")),
-        JejuWeatherPreview(sky: .wind, label: "강풍", temperature: 15, detail: "돌풍", plan: "B", headline: "지금 여기는 강풍",
-                           guide: ("바람을 피해 걷는 제주", "바람이 덜한 숲길과 돌담 사이 풍경", "도착할 때 바람이 약한 권역", "가까운 실내, 영업 중인 곳")),
-        JejuWeatherPreview(sky: .clear, label: "맑음", temperature: 18, detail: "맑음", plan: "A", headline: "지금 여기는 맑음",
-                           guide: ("맑아서 좋은 제주", "바다와 숲길이 또렷하게 보이는 풍경", "도착할 때 사람이 덜 붐비는 권역", "가까운 카페, 영업 중인 곳")),
-        JejuWeatherPreview(sky: .cloud, label: "흐림", temperature: 16, detail: "흐림", plan: "A", headline: "지금 여기는 흐림",
-                           guide: ("흐려도 좋은 제주", "잔잔한 바다와 숲길에서 만나는 풍경", "도착할 때 날씨가 안정적인 권역", "가까운 카페, 영업 중인 곳")),
-        JejuWeatherPreview(sky: .snow, label: "눈", temperature: 1, detail: "눈", plan: "B", headline: "지금 여기는 눈",
-                           guide: ("눈이 내린 고요한 제주", "눈 덮인 숲길과 따뜻한 실내의 풍경", "도착할 때 눈이 적은 권역", "가까운 실내, 영업 중인 곳")),
+        JejuWeatherPreview(sky: .rain, temperatureText: "14°C", detail: "비와 강풍", plan: "B", headline: "지금 여기는 비",
+                           guide: ("비가 반가운 제주", "폭포와 숲길에서 만나는 비 오는 날의 풍경", "도착할 때 비가 적은 권역")),
+        JejuWeatherPreview(sky: .wind, temperatureText: "15°C", detail: "돌풍", plan: "B", headline: "지금 여기는 강풍",
+                           guide: ("바람을 피해 걷는 제주", "바람이 덜한 숲길과 돌담 사이 풍경", "도착할 때 바람이 약한 권역")),
+        JejuWeatherPreview(sky: .clear, temperatureText: "18°C", detail: "맑음", plan: "A", headline: "지금 여기는 맑음",
+                           guide: ("맑아서 좋은 제주", "바다와 숲길이 또렷하게 보이는 풍경", "도착할 때 사람이 덜 붐비는 권역")),
+        JejuWeatherPreview(sky: .cloud, temperatureText: "16°C", detail: "흐림", plan: "A", headline: "지금 여기는 흐림",
+                           guide: ("흐려도 좋은 제주", "잔잔한 바다와 숲길에서 만나는 풍경", "도착할 때 날씨가 안정적인 권역")),
+        JejuWeatherPreview(sky: .snow, temperatureText: "1°C", detail: "눈", plan: "B", headline: "지금 여기는 눈",
+                           guide: ("눈이 내린 고요한 제주", "눈 덮인 숲길과 따뜻한 실내의 풍경", "도착할 때 눈이 적은 권역")),
     ]
 
     static let weatherCategories: [(name: String, planA: [String], planB: [String])] = {

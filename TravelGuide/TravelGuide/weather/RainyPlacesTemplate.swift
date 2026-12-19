@@ -8,7 +8,13 @@ enum RainyPlacesTemplate {
         case rest = "비 오는 날 쉬기"
     }
 
-    static func make(section: Section = .enjoy) -> RainyPlacesViewController {
+    static func make(section: Section = .enjoy) -> PlaceListViewController {
+        if section == .rest {
+            let screen: DiscoverListViewController = UIStoryboard(name: "Discover", bundle: nil)
+                .instantiateViewController(identifier: "discover")
+            screen.initialScope = .indoor
+            return screen
+        }
         let screen: RainyPlacesViewController = UIStoryboard(name: "Weather", bundle: nil)
             .instantiateViewController(identifier: "rainyPlaces")
         screen.updateHeading(section.rawValue)

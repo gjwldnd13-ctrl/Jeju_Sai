@@ -91,19 +91,26 @@ final class WeatherEffectView: UIView {
 /// 날씨 지도 화면. 지금 날씨를 사진 위에 보여 주고, 시트에서 날씨에 맞는 코스와 장소를 고른다.
 final class WeatherFlowViewController: DiscoverySheetViewController {
     private enum Segue {
-        static let planA = "plan-a"
         static let avoid = "WEA-VC-001-button-3-segue"
         static let enjoy = "places:비 오는 날 즐기기"
-        static let rest = "places:비 오는 날 쉬기"
         static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
 
-    private var weatherIndex: Int {
-        get { JejuSample.weatherIndex }
-        set { JejuSample.weatherIndex = newValue }
-    }
+    private var current: JejuWeatherPreview?
+    private var region: TravelRegion?
+    private var loadedAt: Date?
+    private var request: Task<Void, Never>?
+    private var refreshFailed = false
+    private var followsWeatherRecommendation = true
+    private var demoIndex: Int? = {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "weatherDemo") { return 0 }
+        #endif
+        return nil
+    }()
+
     private var categoryIndex: Int {
         get { JejuSample.categoryIndex }
         set { JejuSample.categoryIndex = newValue }
@@ -113,55 +120,144 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     @IBOutlet private weak var readingStack: UIStackView!
 
     override var showsSheetTabBar: Bool { false }
-    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "다른 추천 장소 보기") }
-    override var prefersIndoor: Bool { preview.plan == "B" || weatherCourse?.plan == "B" }
+    override var trailingButtonSpec: (symbol: String, label: String)? {
+        ("arrow.clockwise", "다른 추천 장소 보기")
+    }
+    override var prefersIndoor: Bool { current?.plan == "B" || weatherCourse?.plan == "B" }
 
-    private var preview: JejuWeatherPreview { JejuSample.weatherPreviews[weatherIndex] }
+    private var weatherRefreshLabel: String { demoIndex == nil ? "현재 날씨 새로고침" : "시연 날씨 전환" }
+    private var weatherTitle: String { current?.headline ?? "현재 날씨" }
+    private var recommendedPlan: CoursePlan { CoursePlan(key: current?.plan ?? "A") }
+    private var weatherReading: String {
+        if let current {
+            let detail = refreshFailed ? "갱신 실패 · 이전 날씨" : current.detail
+            return "\(current.temperatureText) · \(detail)"
+        }
+        return refreshFailed ? "날씨를 불러오지 못했어요" : "날씨 정보를 불러오는 중"
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: WeatherFlowViewController, _) in
             controller.reloadSheet()
         }
-        applyWeather()
+        if let demoIndex { current = JejuSample.weatherPreviews[demoIndex] }
+        updateEffects()
+        renderWeather()
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        if restoreDiscoveryIfNeeded() { return }
-        let start = TripStartStore.resolved.coordinate
-        weatherCourse?.origin = .init(latitude: start.latitude, longitude: start.longitude)
-        showEditor()
+        if !restoreDiscoveryIfNeeded() {
+            let start = TripStartStore.resolved.coordinate
+            weatherCourse?.origin = .init(latitude: start.latitude, longitude: start.longitude)
+            showEditor()
+        }
+        if demoIndex == nil {
+            refreshWeather()
+        } else if weatherCourse?.weatherSky == nil {
+            syncWeatherCourse(previousPlan: nil)
+            reloadSheet()
+        }
     }
 
     private var backgroundTask: Task<Void, Never>?
     private weak var sheetWeatherImageView: UIImageView?
 
-    private func applyWeather() {
-        let current = preview
-        eyebrowLabel?.text = "날씨 지도 · 예시 날씨"
-        titleLabel.text = current.headline
-        readingLabel.text = "\(current.temperature)°C · \(current.detail)"
-        effects.apply(current.sky)
+    isolated deinit {
+        request?.cancel()
         backgroundTask?.cancel()
+    }
+
+    private func refreshWeather(force: Bool = false) {
+        let start = TripStartStore.resolved
+        let nextRegion = start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
+        if nextRegion != region {
+            request?.cancel()
+            request = nil
+            region = nextRegion
+            current = nil
+            loadedAt = nil
+            followsWeatherRecommendation = true
+            weatherCourse?.weatherSky = nil
+            updateEffects()
+        }
+        guard request == nil else { return }
+        if !force, !refreshFailed, let loadedAt, Date().timeIntervalSince(loadedAt) < 600 { return }
+
+        refreshFailed = false
+        let coordinate = nextRegion.weatherCoordinate
+        request = Task { [weak self] in
+            let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            guard !Task.isCancelled, let self else { return }
+            if let weather, let preset = JejuSample.weatherPreviews.first(where: { $0.sky == weather.sky }) {
+                let previousSky = current?.sky
+                let previousPlan = current?.plan
+                current = JejuWeatherPreview(sky: weather.sky, temperatureText: weather.temperatureText,
+                                             detail: weather.detail, plan: preset.plan,
+                                             headline: weather.conditionName, guide: preset.guide)
+                loadedAt = .now
+                syncWeatherCourse(previousPlan: previousPlan)
+                if previousSky != weather.sky { updateEffects() }
+            } else {
+                refreshFailed = true
+            }
+            request = nil
+            renderWeather()
+        }
+        renderWeather()
+    }
+
+    private func renderWeather() {
+        eyebrowLabel?.text = region.map { "날씨 지도 · \($0.placeName) · Open-Meteo" } ?? "날씨 지도 · 애월"
+        titleLabel.text = weatherTitle
+        readingLabel.text = weatherReading
+        reloadSheet()
+    }
+
+    private func updateEffects() {
+        effects.apply(current?.sky ?? .clear)
+        backgroundTask?.cancel()
+        let fallback = UIImage(named: "WeatherSheetCoast")
+        guard let sky = current?.sky else {
+            backgroundImageView.image = fallback
+            return
+        }
         backgroundTask = TravelBackground.show(
-            String(describing: current.sky),
+            String(describing: sky),
             in: backgroundImageView,
-            fallbackImage: UIImage(named: "WeatherSheetCoast"),
+            fallbackImage: fallback,
             allowsTimeFallback: false,
             onImageLoaded: { [weak self] image in
                 self?.sheetWeatherImageView?.image = image
             }
         )
-        reloadSheet()
     }
 
     override func trailingTapped() { refreshRecommendations() }
 
-    private func cycleWeather() {
-        weatherIndex = (weatherIndex + 1) % JejuSample.weatherPreviews.count
-        applyWeather()
-        showToast("예시 날씨 · \(preview.headline) · \(preview.temperature)°C", bottomOffset: 110, duration: 2)
+    private func refreshWeatherHeader() {
+        guard let demoIndex else {
+            refreshWeather(force: true)
+            return
+        }
+        let previousPlan = current?.plan
+        let nextIndex = (demoIndex + 1) % JejuSample.weatherPreviews.count
+        self.demoIndex = nextIndex
+        current = JejuSample.weatherPreviews[nextIndex]
+        syncWeatherCourse(previousPlan: previousPlan)
+        updateEffects()
+        renderWeather()
+    }
+
+    private func syncWeatherCourse(previousPlan: String?) {
+        guard let course = weatherCourse else { return }
+        course.weatherSky = current?.sky
+        let next = recommendedPlan.key
+        // 새 날씨의 추천을 적용하되 이미 다른 코스를 고른 경우에는 그 선택을 유지한다.
+        if followsWeatherRecommendation, course.plan != next, previousPlan == nil || course.plan == previousPlan {
+            course.selectPlan(next)
+        }
     }
 
     override func editStops(_ ids: [String]) {
@@ -177,18 +273,32 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         saveRecommendation(course.course)
     }
 
-    private func showMap() { go(weatherCourse?.plan == "B" ? CoursePlan.alternative.rawValue : Segue.planA) }
+    private func showMap(_ plan: CoursePlan? = nil) {
+        if plan != nil { followsWeatherRecommendation = false }
+        let selected = plan ?? CoursePlan(key: weatherCourse?.plan ?? recommendedPlan.key)
+        go(selected.rawValue)
+    }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
-        (segue.destination as? DiscoverListViewController)?.editingRoute = weatherCourse
+        (segue.destination as? WeatherCourseViewController)?.weatherSky = current?.sky
         (segue.destination as? AvoidViewController)?.editingCourse = weatherCourse
-        guard segue.identifier == Segue.localPlaceDetail,
-              let detail = segue.destination as? RainyDetailViewController,
-              let place = sender as? Place else { return }
-        openingDiscoveryDetail(detail)
-        detail.place = place
-        detail.sourceCourse = weatherCourse
+        if let discover = segue.destination as? DiscoverListViewController {
+            discover.initialScope = (sender as? DiscoverListViewController.Scope) ?? .all
+            discover.editingRoute = weatherCourse
+        } else if segue.identifier == Segue.localPlaceDetail,
+                  let detail = segue.destination as? RainyDetailViewController,
+                  let place = sender as? Place {
+            openingDiscoveryDetail(detail)
+            detail.place = place
+            if let course = weatherCourse {
+                detail.sourceCourse = course
+                detail.onDraftChange = { [weak self, weak course] ids in
+                    course?.replacePlaceIDs(with: ids)
+                    self?.reloadAfterDraftChange()
+                }
+            }
+        }
     }
 
     override func sheetStateChanged(_ expanded: Bool) {
@@ -199,20 +309,20 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     // MARK: 시트 내용
 
     override func buildSheetContent() -> [UIView] {
-        let current = preview
         let course = weatherCourse
-        var views = [
-            weatherHeader(current),
-            enjoyCard(current),
-            avoidRestRow(current)
-        ]
+        var views = [weatherHeader()]
+        if let current { views.append(enjoyCard(current)) }
+        views.append(avoidRestRow(avoidText: current?.guide.avoid ?? "날씨에 따른 이동 안내"))
         views += courseHeader(course?.course) { [weak self] in self?.showMap() }
         views.append(categoryRow())
-        let plans = ["A", "B"].map { plan in
-            let button = OptionButton(title: course?.planTitle(plan) ?? "플랜 \(plan)", palette: palette, height: 44)
-            button.isSelected = course?.plan == plan
+
+        let plans = CoursePlan.allCases.map { option in
+            let button = OptionButton(title: course?.planTitle(option.key) ?? option.displayName,
+                                      palette: palette, height: 44)
+            button.isSelected = course?.plan == option.key
             button.addAction(UIAction { [weak self] _ in
-                self?.weatherCourse?.selectPlan(plan)
+                self?.followsWeatherRecommendation = false
+                self?.weatherCourse?.selectPlan(option.key)
                 self?.reloadSheet()
             }, for: .touchUpInside)
             return button
@@ -224,7 +334,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         return views
     }
 
-    private func weatherHeader(_ current: JejuWeatherPreview) -> UIView {
+    private func weatherHeader() -> UIView {
         let header = UIView()
         let photo = UIView()
         photo.translatesAutoresizingMaskIntoConstraints = false
@@ -247,7 +357,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         gradient.endPoint = CGPoint(x: 1, y: 0.5)
 
         let sheetEffects = WeatherEffectView()
-        sheetEffects.apply(current.sky)
+        sheetEffects.apply(current?.sky ?? .clear)
         for layerView in [image, scrim, sheetEffects] {
             layerView.translatesAutoresizingMaskIntoConstraints = false
             photo.addSubview(layerView)
@@ -259,22 +369,23 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             ])
         }
 
+        let refresh = UIStoryboard(name: "Weather", bundle: nil)
+            .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
+        refresh.configuration?.title = weatherRefreshLabel
+        refresh.accessibilityLabel = weatherRefreshLabel
+        refresh.isEnabled = request == nil
+        refresh.addAction(UIAction { [weak self] _ in self?.refreshWeatherHeader() }, for: .touchUpInside)
 
-        let title = JejuUI.label(current.headline, size: 26, weight: .heavy, color: .label)
+        let title = JejuUI.label(weatherTitle, size: 26, weight: .heavy, color: .label)
         title.accessibilityTraits.insert(.header)
         title.adjustsFontSizeToFitWidth = true
         title.minimumScaleFactor = 0.75
-        let reading = JejuUI.label("예시 날씨 · \(current.temperature)°C · \(current.detail)", size: 14, weight: .bold, color: .label)
+        let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .label)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let weatherSwitch = UIStoryboard(name: "Weather", bundle: nil)
-            .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
-        weatherSwitch.accessibilityLabel = "시연 날씨 전환"
-        weatherSwitch.addAction(UIAction { [weak self] _ in self?.cycleWeather() }, for: .touchUpInside)
-        let controls = JejuUI.stack(.horizontal, spacing: 8, [locationChip(themesSegue: Segue.themes), UIView(), weatherSwitch])
-        let warning = warningButton(current)
-        warning.translatesAutoresizingMaskIntoConstraints = false
+        let location = locationChip(themesSegue: Segue.themes, location: region?.placeName ?? "애월")
+        let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
 
-        [photo, controls, labels, warning].forEach(header.addSubview)
+        [photo, controls, labels].forEach(header.addSubview)
         // 사진을 스크롤 영역 끝까지 펼친다. 스토리보드에서 내용의 양옆 여백은 20pt, 위 여백은 4pt다.
         NSLayoutConstraint.activate([
             photo.topAnchor.constraint(equalTo: header.topAnchor, constant: -4),
@@ -287,11 +398,20 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             labels.topAnchor.constraint(equalTo: controls.bottomAnchor),
             labels.leadingAnchor.constraint(equalTo: header.leadingAnchor),
             labels.trailingAnchor.constraint(equalTo: header.trailingAnchor),
-            warning.topAnchor.constraint(equalTo: photo.bottomAnchor, constant: -12),
-            warning.leadingAnchor.constraint(equalTo: header.leadingAnchor),
-            warning.trailingAnchor.constraint(equalTo: header.trailingAnchor),
-            warning.bottomAnchor.constraint(equalTo: header.bottomAnchor),
         ])
+        if let current {
+            let warning = warningButton(current)
+            warning.translatesAutoresizingMaskIntoConstraints = false
+            header.addSubview(warning)
+            NSLayoutConstraint.activate([
+                warning.topAnchor.constraint(equalTo: photo.bottomAnchor, constant: -12),
+                warning.leadingAnchor.constraint(equalTo: header.leadingAnchor),
+                warning.trailingAnchor.constraint(equalTo: header.trailingAnchor),
+                warning.bottomAnchor.constraint(equalTo: header.bottomAnchor),
+            ])
+        } else {
+            photo.bottomAnchor.constraint(equalTo: header.bottomAnchor).isActive = true
+        }
         return header
     }
 
@@ -311,7 +431,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         config.attributedTitle = title
         let button = UIButton(configuration: config)
         button.contentHorizontalAlignment = .fill
-        button.addAction(UIAction { [weak self] _ in self?.showMap() }, for: .touchUpInside)
+        button.addAction(UIAction { [weak self] _ in self?.showMap(.alternative) }, for: .touchUpInside)
         return button
     }
 
@@ -346,8 +466,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         return card
     }
 
-    private func avoidRestRow(_ current: JejuWeatherPreview) -> UIView {
-        func tile(symbol: String, title: String, text: String, segue: String) -> UIView {
+    private func avoidRestRow(avoidText: String) -> UIView {
+        func tile(symbol: String, title: String, text: String, onTap: @escaping () -> Void) -> UIView {
             let control = UIControl()
             control.backgroundColor = palette.option
             control.layer.cornerRadius = 19
@@ -367,12 +487,16 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
                 column.trailingAnchor.constraint(equalTo: control.trailingAnchor, constant: -12),
             ])
             control.accessibilityLabel = "\(title), \(text)"
-            control.addAction(UIAction { [weak self] _ in self?.go(segue) }, for: .touchUpInside)
+            control.addAction(UIAction { _ in onTap() }, for: .touchUpInside)
             return control
         }
         return JejuUI.stack(.horizontal, spacing: 10, [
-            tile(symbol: "☼", title: "피하기", text: current.guide.avoid, segue: Segue.avoid),
-            tile(symbol: "☕", title: "쉬기", text: current.guide.rest, segue: Segue.rest),
+            tile(symbol: "☼", title: "피하기", text: avoidText) { [weak self] in
+                self?.go(Segue.avoid)
+            },
+            tile(symbol: "☕", title: "쉬기", text: "취향에 맞는 실내 장소") { [weak self] in
+                self?.performSegue(withIdentifier: Segue.discover, sender: DiscoverListViewController.Scope.indoor)
+            },
         ]).distributed()
     }
 
@@ -383,7 +507,9 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             button.addAction(UIAction { [weak self] _ in
                 guard let self, categoryIndex != index else { return }
                 categoryIndex = index
-                weatherCourse?.updateHeading(CoursePlan.standard.title)
+                if let course = weatherCourse {
+                    course.openPlan(CoursePlan(key: course.plan))
+                }
                 reloadSheet()
             }, for: .touchUpInside)
             return button

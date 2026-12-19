@@ -282,9 +282,8 @@
                         <segue destination="WEA-RF-001" kind="custom" identifier="plan-b" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-2-segue"/>
                         <segue destination="WEA-VC-002" kind="show" identifier="WEA-VC-001-button-3-segue" id="WEA-VC-001-button-3-segue"/>
                         <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 즐기기" id="WEA-VC-001-button-4-segue"/>
-                        <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 쉬기" id="WEA-VC-001-button-5-segue"/>
                         <segue destination="WEA-RF-002" kind="custom" identifier="WEA-VC-001-button-6-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-6-segue"/>
-                        <segue destination="WEA-VC-004" kind="show" identifier="WEA-VC-001-local-place-detail" id="WEA-VC-001-local-place-detail"/>
+                        <segue destination="WEA-VC-004" kind="presentation" identifier="WEA-VC-001-local-place-detail" id="WEA-VC-001-local-place-detail"/>
                         <segue destination="WEA-RF-003" kind="show" identifier="WEA-VC-001-discover" id="WEA-VC-001-discover"/>
                     </connections>
                 </viewController>
@@ -680,7 +679,6 @@
     </scenes>
     <inferredMetricsTieBreakers>
         <segue reference="WEA-VC-001-button-2-segue"/>
-        <segue reference="WEA-VC-001-button-5-segue"/>
     </inferredMetricsTieBreakers>
     <resources>
         <image name="ArtCoast" width="1280" height="854"/>

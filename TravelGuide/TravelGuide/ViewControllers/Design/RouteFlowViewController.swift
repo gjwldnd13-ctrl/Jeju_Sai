@@ -85,18 +85,24 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         if let selectedPlaceIDs { return selectedPlaceIDs }
         if let itineraryIDs { return itineraryIDs }
         if isWeather {
-            let category = JejuSample.weatherCategories[self.category]
-            return Array((plan == "B" ? category.planB : category.planA).prefix(2))
+            return weatherIDs(for: plan, category: category)
         }
         return JejuSample.routeDraft ?? Self.defaultRoute
     }
 
+    func weatherIDs(for plan: String, category: Int) -> [String] {
+        if plan == self.plan, category == self.category, let selectedPlaceIDs { return selectedPlaceIDs }
+        if let edited = editedPlans[category]?[plan] { return edited }
+        let options = JejuSample.weatherCategories[category]
+        return Array((plan == "B" ? options.planB : options.planA).prefix(2))
+    }
+
     private var courseTitle: String {
-        if let original { return original.title }
+        if let original { return original.displayTitle }
         if itineraryIDs != nil { return "내 일정" }
         guard isWeather else { return "제주 맞춤 코스" }
         let category = JejuSample.weatherCategories[self.category].name
-        let sky = JejuSample.weatherPreviews[JejuSample.weatherIndex].sky
+        let sky = (self as? WeatherCourseViewController)?.weatherSky
         let alternate = sky == .rain ? "비 오는 날" : sky == .snow ? "눈 오는 날" : "실내 대체"
         return "제주 \(plan == "B" ? alternate : "야외") \(category) 코스"
     }
@@ -104,7 +110,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     var course: SavedCourse {
         let mode = original?.mode ?? (itineraryIDs != nil ? "itinerary" : (isWeather ? "weather" : "mood"))
         return SavedCourse(key: original?.key ?? UUID().uuidString,
-                           title: original?.title ?? (courseTitle + (isWeather ? " · 플랜 \(plan)" : "")),
+                           title: original?.title ?? (courseTitle + (isWeather ? " · \(CoursePlan(key: plan).displayName)" : "")),
                            mode: mode, transport: transport, ids: ids, savedAt: original?.savedAt,
                            savedArea: original?.savedArea, savedPlan: isWeather ? plan : nil,
                            departureMinutes: startMinutes, travelMinutes: schedule.travelMinutes,
@@ -137,10 +143,8 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     // 사용자가 바꾼 코스도 현재 장소에 맞춰 설명한다.
     func planTitle(_ key: String) -> String {
-        let options = JejuSample.weatherCategories[category]
-        let defaults = key == "B" ? options.planB : options.planA
-        let places = (key == plan ? ids : editedPlans[category]?[key] ?? defaults)
-            .compactMap { PlaceCatalog.shared.byID[$0] }
+        let name = CoursePlan(key: key).displayName
+        let places = weatherIDs(for: key, category: category).compactMap { PlaceCatalog.shared.byID[$0] }
         let summary: String
         if places.isEmpty {
             summary = "장소 없음"
@@ -153,16 +157,16 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         } else {
             summary = places[0].categoryName
         }
-        return "플랜 \(key) · \(summary)"
+        return name == summary ? name : "\(name) · \(summary)"
     }
 
     private func rebuildPlanBar() {
         guard let planBar else { return }
         planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for key in ["A", "B"] {
-            let button = OptionButton(title: planTitle(key), palette: palette, height: 38, fontSize: 13)
-            button.isSelected = plan == key
-            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+        for option in CoursePlan.allCases {
+            let button = OptionButton(title: planTitle(option.key), palette: palette, height: 38, fontSize: 13)
+            button.isSelected = plan == option.key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(option.key) }, for: .touchUpInside)
             planBar.addArrangedSubview(button)
         }
     }
@@ -188,10 +192,9 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         refresh()
     }
 
-    override func updateHeading(_ heading: String) {
-        super.updateHeading(heading)
-        guard isWeather else { return }
-        let next = heading.hasSuffix("B") ? "B" : "A"
+    func openPlan(_ option: CoursePlan) {
+        updateHeading(option.title)
+        let next = option.key
         let nextCategory = original == nil ? JejuSample.categoryIndex : category
         if next != plan || nextCategory != category {
             switchPlan(to: next, category: nextCategory)
@@ -389,7 +392,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         back.tintColor = palette.ink
         back.accessibilityLabel = "추천 화면으로 돌아가기"
         back.addAction(UIAction { [weak self] _ in self?.goBack() }, for: .touchUpInside)
-        let title = JejuUI.label(plan == "B" ? "대체 코스" : "기본 코스", size: 18, weight: .heavy, color: palette.ink)
+        let title = JejuUI.label("\(CoursePlan(key: plan).displayName) 코스", size: 18, weight: .heavy, color: palette.ink)
         title.textAlignment = .center
         let heart = UIButton(type: .system)
         heart.setImage(UIImage(systemName: isSaved ? "heart.fill" : "heart", withConfiguration: UIImage.SymbolConfiguration(weight: .bold)), for: .normal)
@@ -405,10 +408,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     private func planSegment() -> UIView {
-        let buttons = ["A", "B"].map { key in
-            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 44)
-            button.isSelected = plan == key
-            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+        let buttons = CoursePlan.allCases.map { option in
+            let button = OptionButton(title: option.displayName, palette: palette, height: 44)
+            button.isSelected = plan == option.key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(option.key) }, for: .touchUpInside)
             return button
         }
         return JejuUI.stack(.horizontal, spacing: 6, buttons).distributed()
@@ -971,6 +974,7 @@ final class WeatherCourseViewController: RouteFlowViewController {
     override var isWeather: Bool { true }
     override var showsSheetTabBar: Bool { false }
     override var detailSegue: String { "COU-VC-002-button-3-segue" }
+    var weatherSky: JejuWeatherPreview.Sky?
     private var departureClockTimer: Timer?
 
     override func viewDidLoad() {

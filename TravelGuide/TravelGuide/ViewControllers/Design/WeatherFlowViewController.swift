@@ -98,9 +98,12 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
 
+    private static let retryDelay: TimeInterval = 15
     private var current: JejuWeatherPreview?
+    private var lastWeather: CurrentWeather?
     private var region: TravelRegion?
-    private var loadedAt: Date?
+    private var refreshTimer: Timer?
+    private var isWeatherVisible = false
     private var request: Task<Void, Never>?
     private var refreshFailed = false
     private var followsWeatherRecommendation = true
@@ -121,7 +124,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     override var showsSheetTabBar: Bool { false }
     override var trailingButtonSpec: (symbol: String, label: String)? {
-        ("arrow.clockwise", "다른 추천 장소 보기")
+        ("shuffle", "다른 추천 장소 보기")
     }
     override var prefersIndoor: Bool { current?.plan == "B" || weatherCourse?.plan == "B" }
 
@@ -141,6 +144,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: WeatherFlowViewController, _) in
             controller.reloadSheet()
         }
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshWeatherIfVisible),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
         if let demoIndex { current = JejuSample.weatherPreviews[demoIndex] }
         updateEffects()
         renderWeather()
@@ -153,23 +158,53 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             weatherCourse?.origin = .init(latitude: start.latitude, longitude: start.longitude)
             showEditor()
         }
-        if demoIndex == nil {
-            refreshWeather()
-        } else if weatherCourse?.weatherSky == nil {
+        if demoIndex != nil, weatherCourse?.weatherSky == nil {
             syncWeatherCourse(previousPlan: nil)
             reloadSheet()
         }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        isWeatherVisible = true
+        refreshWeatherIfVisible()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isWeatherVisible = false
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+    }
+
     private var backgroundTask: Task<Void, Never>?
     private weak var sheetWeatherImageView: UIImageView?
+    private weak var weatherRefreshButton: UIButton?
 
     isolated deinit {
         request?.cancel()
         backgroundTask?.cancel()
+        refreshTimer?.invalidate()
     }
 
-    private func refreshWeather(force: Bool = false) {
+    @objc private func refreshWeatherIfVisible() {
+        guard demoIndex == nil, isWeatherVisible, UIApplication.shared.applicationState == .active else { return }
+        refreshWeather()
+    }
+
+    private func scheduleWeatherRefresh(from weather: CurrentWeather?) {
+        refreshTimer?.invalidate()
+        guard isWeatherVisible, UIApplication.shared.applicationState == .active else { return }
+        let now = Date.now
+        let nextCheck = weather?.nextSampleCheck(after: now) ?? now.addingTimeInterval(Self.retryDelay)
+        let timer = Timer(fire: nextCheck, interval: 0, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshWeatherIfVisible() }
+        }
+        refreshTimer = timer
+        RunLoop.main.add(timer, forMode: .default)
+    }
+
+    private func refreshWeather() {
         let start = TripStartStore.resolved
         let nextRegion = start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
         if nextRegion != region {
@@ -177,35 +212,51 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             request = nil
             region = nextRegion
             current = nil
-            loadedAt = nil
+            lastWeather = nil
+            refreshFailed = false
             followsWeatherRecommendation = true
             weatherCourse?.weatherSky = nil
             updateEffects()
         }
         guard request == nil else { return }
-        if !force, !refreshFailed, let loadedAt, Date().timeIntervalSince(loadedAt) < 600 { return }
 
-        refreshFailed = false
+        refreshTimer?.invalidate()
+        refreshTimer = nil
         let coordinate = nextRegion.weatherCoordinate
         request = Task { [weak self] in
             let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude, longitude: coordinate.longitude)
             guard !Task.isCancelled, let self else { return }
+            let wasFailed = refreshFailed
+            var changed = false
             if let weather, let preset = JejuSample.weatherPreviews.first(where: { $0.sky == weather.sky }) {
-                let previousSky = current?.sky
-                let previousPlan = current?.plan
-                current = JejuWeatherPreview(sky: weather.sky, temperatureText: weather.temperatureText,
-                                             detail: weather.detail, plan: preset.plan,
-                                             headline: weather.conditionName, guide: preset.guide)
-                loadedAt = .now
-                syncWeatherCourse(previousPlan: previousPlan)
-                if previousSky != weather.sky { updateEffects() }
+                refreshFailed = false
+                if weather != lastWeather {
+                    let previousSky = current?.sky
+                    let previousPlan = current?.plan
+                    current = JejuWeatherPreview(sky: weather.sky, temperatureText: weather.temperatureText,
+                                                 detail: weather.detail, plan: preset.plan,
+                                                 headline: weather.conditionName, guide: preset.guide)
+                    lastWeather = weather
+                    changed = true
+                    syncWeatherCourse(previousPlan: previousPlan)
+                    if previousSky != weather.sky { updateEffects() }
+                }
             } else {
                 refreshFailed = true
             }
             request = nil
-            renderWeather()
+            if changed || refreshFailed != wasFailed {
+                renderWeather()
+            } else {
+                weatherRefreshButton?.isEnabled = true
+            }
+            scheduleWeatherRefresh(from: weather)
         }
-        renderWeather()
+        if current == nil, !refreshFailed {
+            renderWeather()
+        } else {
+            weatherRefreshButton?.isEnabled = false
+        }
     }
 
     private func renderWeather() {
@@ -238,7 +289,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     private func refreshWeatherHeader() {
         guard let demoIndex else {
-            refreshWeather(force: true)
+            refreshWeather()
             return
         }
         let previousPlan = current?.plan
@@ -371,9 +422,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         let refresh = UIStoryboard(name: "Weather", bundle: nil)
             .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
-        refresh.configuration?.title = weatherRefreshLabel
+        refresh.configuration?.image = UIImage(systemName: "shuffle")
         refresh.accessibilityLabel = weatherRefreshLabel
         refresh.isEnabled = request == nil
+        weatherRefreshButton = refresh
         refresh.addAction(UIAction { [weak self] _ in self?.refreshWeatherHeader() }, for: .touchUpInside)
 
         let title = JejuUI.label(weatherTitle, size: 26, weight: .heavy, color: .label)

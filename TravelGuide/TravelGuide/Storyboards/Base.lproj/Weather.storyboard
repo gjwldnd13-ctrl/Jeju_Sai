@@ -662,12 +662,16 @@
         <scene sceneID="weatherExampleSwitch-scene">
             <objects>
                 <viewController storyboardIdentifier="weatherExampleSwitch" id="weatherExampleSwitch-controller" sceneMemberID="viewController">
-                    <button key="view" opaque="NO" id="weatherExampleSwitch-button">
-                        <rect key="frame" x="0" y="0" width="116" height="40"/>
-                        <buttonConfiguration key="configuration" style="filled" title="예시 날씨 변경" cornerStyle="capsule">
-                            <fontDescription key="titleFontDescription" type="boldSystem" pointSize="13"/>
-                            <color key="baseForegroundColor" white="0.1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                            <color key="baseBackgroundColor" white="1" alpha="0.9" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                    <button key="view" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" id="weatherExampleSwitch-button">
+                        <rect key="frame" x="0" y="0" width="44" height="44"/>
+                        <constraints>
+                            <constraint firstAttribute="height" constant="44" id="weatherExampleSwitch-height"/>
+                            <constraint firstAttribute="width" constant="44" id="weatherExampleSwitch-width"/>
+                        </constraints>
+                        <buttonConfiguration key="configuration" style="filled" cornerStyle="capsule">
+                            <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
+                            <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                            <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
                         </buttonConfiguration>
                     </button>
                     <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>

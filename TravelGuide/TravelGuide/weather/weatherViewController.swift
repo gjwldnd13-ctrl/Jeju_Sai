@@ -38,8 +38,9 @@ enum OpenMeteoWeather {
     }
 }
 
-struct CurrentWeather: Decodable {
+struct CurrentWeather: Decodable, Equatable {
     let time: Date
+    let interval: TimeInterval?
     let temperature: Double
     let code: Int
     let gusts: Double
@@ -49,11 +50,19 @@ struct CurrentWeather: Decodable {
 
     private enum CodingKeys: String, CodingKey {
         case time
+        case interval
         case temperature = "temperature_2m"
         case code = "weather_code"
         case gusts = "wind_gusts_10m"
         case cloudCover = "cloud_cover"
         case windDirection = "wind_direction_10m"
+    }
+
+    func nextSampleCheck(after now: Date) -> Date? {
+        guard let interval, interval > 0 else { return nil }
+        let nextSample = time.addingTimeInterval(interval)
+        guard nextSample > now else { return nil }
+        return min(nextSample, now.addingTimeInterval(interval))
     }
 
     var sky: JejuWeatherPreview.Sky {

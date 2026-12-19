@@ -51,6 +51,17 @@ struct SavedCourse: Codable, Equatable {
 }
 
 extension SavedCourse {
+    var displayTitle: String {
+        guard mode == "weather", title.hasPrefix("제주 ") else { return title }
+        for option in CoursePlan.allCases {
+            let suffix = " · 플랜 \(option.key)"
+            if title.hasSuffix(" 코스" + suffix) {
+                return String(title.dropLast(suffix.count)) + " · " + option.displayName
+            }
+        }
+        return title
+    }
+
     /// 저장 목록과 마이 화면에 보여 주는 경로 요약.
     var routeSummary: String {
         guard let halla, let course = CatalogHallaData().course(halla.courseID) else {

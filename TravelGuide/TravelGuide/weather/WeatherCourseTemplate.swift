@@ -36,7 +36,7 @@ private final class CourseContext {
         guard let screen else { return }
         screen.weatherSky = JejuSample.weatherPreviews.first?.sky
         withCourseSelection {
-            screen.updateHeading(plan.title)
+            screen.openPlan(plan)
             screen.loadViewIfNeeded()
         }
 

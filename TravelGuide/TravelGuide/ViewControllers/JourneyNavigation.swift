@@ -1,15 +1,14 @@
 import UIKit
 
-enum CoursePlan: String {
+enum CoursePlan: String, CaseIterable {
     case standard = "plan-a"
     case alternative = "plan-b"
 
-    var title: String {
-        switch self {
-        case .standard: "날씨 맞춤 코스 · 플랜 A"
-        case .alternative: "날씨 맞춤 코스 · 플랜 B"
-        }
-    }
+    init(key: String) { self = key == "B" ? .alternative : .standard }
+
+    var key: String { self == .alternative ? "B" : "A" }
+    var displayName: String { self == .alternative ? "실내" : "야외" }
+    var title: String { "날씨 맞춤 코스 · \(displayName)" }
 }
 
 final class FinishOnboardingSegue: UIStoryboardSegue {
@@ -31,7 +30,7 @@ final class JourneyTabSegue: UIStoryboardSegue {
               let route = JourneyTabBarController.Route(rawValue: identifier) else { return }
 
         let plan = self.identifier.flatMap(CoursePlan.init(rawValue:))
-        tabs.open(page, route: route, heading: plan?.title)
+        tabs.open(page, route: route, plan: plan)
     }
 }
 
@@ -204,7 +203,7 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         return true
     }
 
-    fileprivate func open(_ destination: ViewController, route: Route, heading: String?) {
+    fileprivate func open(_ destination: ViewController, route: Route, plan: CoursePlan?) {
         guard let tabs = viewControllers as? [UINavigationController] else { return }
         let previous = selectedViewController as? UINavigationController
         if route == .saved,
@@ -229,16 +228,17 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
                 course.draftDeparture = incoming.draftDeparture ?? course.draftDeparture
                 course.replacePlaceIDs(with: placeIDs)
             }
-            if let course = existing as? WeatherCourseViewController,
-               let incoming = destination as? WeatherCourseViewController, let sky = incoming.weatherSky {
-                course.weatherSky = sky
+            if let course = existing as? WeatherCourseViewController {
+                if let incoming = destination as? WeatherCourseViewController, let sky = incoming.weatherSky {
+                    course.weatherSky = sky
+                }
+                if let plan { course.openPlan(plan) }
             }
-            if let heading { existing.updateHeading(heading) }
             if existing !== navigation.topViewController {
                 navigation.popToViewController(existing, animated: animated)
             }
         } else {
-            if let heading { destination.updateHeading(heading) }
+            if let plan, let course = destination as? WeatherCourseViewController { course.openPlan(plan) }
             navigation.pushViewController(destination, animated: animated)
         }
         selectedViewController = navigation

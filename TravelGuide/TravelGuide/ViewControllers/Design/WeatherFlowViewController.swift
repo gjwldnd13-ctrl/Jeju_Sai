@@ -130,7 +130,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     override var primarySymbol: String? { current == nil ? "arrow.clockwise" : "arrow.right" }
 
     private var weatherTitle: String { current?.headline ?? "현재 날씨" }
-    private var recommendedPlan: CoursePlan { current?.plan == "B" ? .alternative : .standard }
+    private var recommendedPlan: CoursePlan { CoursePlan(key: current?.plan ?? "A") }
     private var weatherReading: String {
         if let current {
             let detail = refreshFailed ? "갱신 실패 · 이전 날씨" : current.detail
@@ -269,7 +269,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
     private func recommendationCourse() -> WeatherCourseViewController? {
         guard let course = weatherCourse else { return nil }
         course.weatherSky = current?.sky
-        course.updateHeading(recommendedPlan.title)
+        course.openPlan(recommendedPlan)
         return course
     }
 
@@ -290,7 +290,7 @@ final class WeatherFlowViewController: ImmersiveFlowViewController {
             weatherHeader(),
             enjoyCard(current),
             avoidRestRow(current),
-            sectionTitle("오늘의 맞춤 코스", hint: "플랜 \(current.plan)"),
+            sectionTitle("오늘의 맞춤 코스", hint: recommendedPlan.displayName),
             categoryRow(),
             coursePreview("\(category.name) 코스", ids: candidate, transport: course?.transport ?? "자동차",
                           emptyText: "이 조건에 맞는 장소가 없어요"),

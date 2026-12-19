@@ -506,7 +506,7 @@
                                                         <color key="textColor" red="0.106" green="0.176" blue="0.227" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                         <nil key="highlightedColor"/>
                                                     </label>
-                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="액티비티, 웰니스, 맛집 탐방 · 플랜 A/B" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-003-card-2-sub">
+                                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="액티비티, 웰니스, 맛집 탐방 · 야외 · 실내" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-003-card-2-sub">
                                                         <rect key="frame" x="16" y="184" width="280" height="16"/>
                                                         <fontDescription key="fontDescription" type="system" pointSize="13"/>
                                                         <color key="textColor" red="0.31" green="0.39" blue="0.44" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
@@ -539,7 +539,7 @@
                                                     </view>
                                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-003-button-2">
                                                         <rect key="frame" x="0.0" y="0.0" width="361" height="210"/>
-                                                        <accessibility key="accessibilityConfiguration" label="날씨 지도, 액티비티, 웰니스, 맛집 탐방 · 플랜 A/B"/>
+                                                        <accessibility key="accessibilityConfiguration" label="날씨 지도, 액티비티, 웰니스, 맛집 탐방 · 야외 · 실내"/>
                                                         <connections>
                                                             <segue destination="HOM-RF-002" kind="custom" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="HOM-VC-003-button-2-segue"/>
                                                         </connections>

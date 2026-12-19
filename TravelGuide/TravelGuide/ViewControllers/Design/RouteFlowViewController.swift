@@ -97,7 +97,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     private var courseTitle: String {
-        if let original { return original.title }
+        if let original { return original.displayTitle }
         if itineraryIDs != nil { return "내 일정" }
         guard isWeather else { return "제주 맞춤 코스" }
         let category = JejuSample.weatherCategories[self.category].name
@@ -109,7 +109,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     private var course: SavedCourse {
         let mode = original?.mode ?? (itineraryIDs != nil ? "itinerary" : (isWeather ? "weather" : "mood"))
         return SavedCourse(key: original?.key ?? UUID().uuidString,
-                           title: original?.title ?? (courseTitle + (isWeather ? " · 플랜 \(plan)" : "")),
+                           title: original?.title ?? (courseTitle + (isWeather ? " · \(CoursePlan(key: plan).displayName)" : "")),
                            mode: mode, transport: transport, ids: ids, savedAt: original?.savedAt,
                            savedArea: original?.savedArea, savedPlan: isWeather ? plan : nil,
                            departureMinutes: startMinutes, travelMinutes: schedule.travelMinutes,
@@ -142,10 +142,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     private func rebuildPlanBar() {
         guard let planBar else { return }
         planBar.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for key in ["A", "B"] {
-            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 38)
-            button.isSelected = plan == key
-            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+        for option in CoursePlan.allCases {
+            let button = OptionButton(title: option.displayName, palette: palette, height: 38)
+            button.isSelected = plan == option.key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(option.key) }, for: .touchUpInside)
             planBar.addArrangedSubview(button)
         }
     }
@@ -170,10 +170,9 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         refresh()
     }
 
-    override func updateHeading(_ heading: String) {
-        super.updateHeading(heading)
-        guard isWeather else { return }
-        let next = heading.hasSuffix("B") ? "B" : "A"
+    func openPlan(_ option: CoursePlan) {
+        updateHeading(option.title)
+        let next = option.key
         let nextCategory = original == nil ? JejuSample.categoryIndex : category
         if next != plan || nextCategory != category {
             switchPlan(to: next, category: nextCategory)
@@ -367,7 +366,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         back.tintColor = palette.ink
         back.accessibilityLabel = "추천 화면으로 돌아가기"
         back.addAction(UIAction { [weak self] _ in self?.goBack() }, for: .touchUpInside)
-        let title = JejuUI.label(plan == "B" ? "대체 코스" : "기본 코스", size: 18, weight: .heavy, color: palette.ink)
+        let title = JejuUI.label("\(CoursePlan(key: plan).displayName) 코스", size: 18, weight: .heavy, color: palette.ink)
         title.textAlignment = .center
         let heart = UIButton(type: .system)
         heart.setImage(UIImage(systemName: isSaved ? "heart.fill" : "heart", withConfiguration: UIImage.SymbolConfiguration(weight: .bold)), for: .normal)
@@ -383,10 +382,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     }
 
     private func planSegment() -> UIView {
-        let buttons = ["A", "B"].map { key in
-            let button = OptionButton(title: "플랜 \(key)", palette: palette, height: 44)
-            button.isSelected = plan == key
-            button.addAction(UIAction { [weak self] _ in self?.selectPlan(key) }, for: .touchUpInside)
+        let buttons = CoursePlan.allCases.map { option in
+            let button = OptionButton(title: option.displayName, palette: palette, height: 44)
+            button.isSelected = plan == option.key
+            button.addAction(UIAction { [weak self] _ in self?.selectPlan(option.key) }, for: .touchUpInside)
             return button
         }
         return JejuUI.stack(.horizontal, spacing: 6, buttons).distributed()

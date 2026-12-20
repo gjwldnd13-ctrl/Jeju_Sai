@@ -191,6 +191,24 @@ class ImmersiveFlowViewController: ViewController {
         return row
     }
 
+    func locationChip(themesSegue: String, location: String? = nil) -> UIButton {
+        var config = UIButton.Configuration.filled()
+        config.baseBackgroundColor = palette.option
+        config.baseForegroundColor = palette.ink
+        config.cornerStyle = .capsule
+        config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 12, bottom: 7, trailing: 12)
+        let start = TripStartStore.resolved
+        let placeName = location ?? (start.source == .gps ? "현재 위치" : start.region.placeName)
+        var title = AttributedString("⌖ \(placeName) ›")
+        title.font = .systemFont(ofSize: 13, weight: .heavy)
+        config.attributedTitle = title
+        let button = UIButton(configuration: config)
+        button.addAction(UIAction { [weak self] _ in self?.go(themesSegue) }, for: .touchUpInside)
+        button.accessibilityLabel = "\(placeName), 테마 선택으로 돌아가기"
+        button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+        return button
+    }
+
     /// 두 화면에서 선택한 코스의 첫 장소와 이동 정보를 같은 순서로 표시한다.
     func coursePreview(_ name: String, ids: [String], transport: String, emptyText: String) -> UIView {
         let places = PlaceCatalog.shared.resolve(ids)

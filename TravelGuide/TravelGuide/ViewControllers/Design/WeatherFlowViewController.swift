@@ -93,6 +93,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private enum Segue {
         static let avoid = "WEA-VC-001-button-3-segue"
         static let enjoy = "places:비 오는 날 즐기기"
+        static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
@@ -435,17 +436,20 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
+        let location = locationChip(themesSegue: Segue.themes, location: region?.placeName ?? "애월")
+        let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
 
-        [photo, refresh, labels].forEach(header.addSubview)
+        [photo, controls, labels].forEach(header.addSubview)
         // 사진을 스크롤 영역 끝까지 펼친다. 스토리보드에서 내용의 양옆 여백은 20pt, 위 여백은 4pt다.
         NSLayoutConstraint.activate([
             photo.topAnchor.constraint(equalTo: header.topAnchor, constant: -4),
             photo.leadingAnchor.constraint(equalTo: header.leadingAnchor, constant: -20),
             photo.trailingAnchor.constraint(equalTo: header.trailingAnchor, constant: 20),
             photo.heightAnchor.constraint(equalToConstant: 150),
-            refresh.topAnchor.constraint(equalTo: photo.topAnchor, constant: 8),
-            refresh.trailingAnchor.constraint(equalTo: header.trailingAnchor),
-            labels.topAnchor.constraint(equalTo: refresh.bottomAnchor),
+            controls.topAnchor.constraint(equalTo: photo.topAnchor, constant: 8),
+            controls.leadingAnchor.constraint(equalTo: header.leadingAnchor),
+            controls.trailingAnchor.constraint(equalTo: header.trailingAnchor),
+            labels.topAnchor.constraint(equalTo: controls.bottomAnchor),
             labels.leadingAnchor.constraint(equalTo: header.leadingAnchor),
             labels.trailingAnchor.constraint(equalTo: header.trailingAnchor),
         ])

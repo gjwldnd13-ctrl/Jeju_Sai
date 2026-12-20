@@ -56,6 +56,9 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         set { if original == nil { HallaSelection.after = newValue } else { localAfter = newValue } }
     }
 
+    // 출발 시각을 그대로 두고 저장된 경로부터 보여 준다.
+    func startWithMap() { editorExpanded = false }
+
     func restore(_ saved: SavedCourse, departing: Bool) {
         guard let halla = saved.halla else { return }
         original = saved
@@ -320,6 +323,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         super.prepare(for: segue, sender: sender)
         if let list = segue.destination as? DiscoverListViewController {
             list.editingHalla = self
+            list.addBeforeHike = sender as? Bool
         }
         if let detail = segue.destination as? HallaPlaceDetailViewController {
             if let visit = sender as? (place: Place, before: Bool) {
@@ -327,6 +331,9 @@ final class HallasanCourseViewController: HallaPlanningViewController {
                 detail.preferredPosition = visit.before ? .before : .after
             } else {
                 detail.entry = sender as? Place
+                if sourceIndex == 1, let addingBefore {
+                    detail.preferredPosition = addingBefore ? .before : .after
+                }
             }
             detail.editor = self
         }
@@ -418,18 +425,26 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         facilities.accessibilityIdentifier = "halla-facilities"
         var rows = [facilities]
         if showsFacilities { rows += [parkingBlock(current), facilityBlock(current)] }
-        rows.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›") { [weak self] in
-            self?.go("halla-editor-more")
-        })
+        // 저장 장소 탭에서는 선택한 산행 구간 안에만 발견 목록을 표시한다.
+        if addingBefore == nil || sourceIndex != 1 { rows += discoveryRows(before: nil) }
+        return rows
+    }
+
+    private func discoveryRows(before: Bool?) -> [UIView] {
+        let title = sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›") { [weak self] in
+            self?.performSegue(withIdentifier: "halla-editor-more", sender: before)
+        }
         let cards = localDiscoveryCards(detailSegue: "halla-editor-detail")
         cards.accessibilityIdentifier = "halla-discovery"
-        rows.append(cards)
-        return rows
+        return [title, cards]
     }
 
     override func buildSheetContent() -> [UIView] {
         guard let current = course else { return planningHeader(nil) }
         var views = planningHeader(current)
+        if let original {
+            views.insert(JejuUI.label(original.displayTitle, size: 15, weight: .bold, color: palette.ink, lines: 2), at: 0)
+        }
         let before = beforeIDs.filter { HallaExtras.resolve($0) != nil }
         let after = afterIDs.filter { HallaExtras.resolve($0) != nil }
         if !before.isEmpty || !after.isEmpty {
@@ -513,6 +528,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         }
 
         if sourceIndex == 1 {
+            if saved.isEmpty { rows.append(note("추가할 저장 장소가 없어요. 아래에서 장소를 찾아보세요.")) }
             for place in saved.prefix(savedLimit) { appendPlace(place, place.categoryName) }
             if saved.count > savedLimit {
                 let more = UIButton(type: .system)
@@ -523,6 +539,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
                 }, for: .touchUpInside)
                 rows.append(more)
             }
+            rows += discoveryRows(before: before)
         } else {
             if nearby?.course != course.id || nearby?.revision != catalog.revision {
                 let items = HallaFacility.Kind.allCases.flatMap { data.facilities($0, near: course) }
@@ -747,7 +764,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
     /// 저장한 장소(좋아요)를 산행 전이나 하산 후에 넣는 버튼과 목록.
     var extraIDs: [String] { beforeIDs + afterIDs }
 
-    func changeExtra(_ id: String, from presenter: UIViewController, completion: @escaping () -> Void = {}) {
+    func changeExtra(_ id: String, from presenter: UIViewController, before: Bool? = nil, completion: @escaping () -> Void = {}) {
         if extraIDs.contains(id) {
             beforeIDs.removeAll { $0 == id }
             afterIDs.removeAll { $0 == id }
@@ -756,6 +773,12 @@ final class HallasanCourseViewController: HallaPlanningViewController {
             return
         }
         guard let entry = HallaExtras.resolve(id) else { return }
+        if let before {
+            if before { beforeIDs.append(id) } else { afterIDs.append(id) }
+            refresh()
+            completion()
+            return
+        }
         let choice = UIAlertController(title: "코스에 추가", message: entry.title, preferredStyle: .alert)
         for (label, before) in [("산행 전", true), ("하산 후", false)] {
             choice.addAction(UIAlertAction(title: label, style: .default) { [weak self] _ in

@@ -150,11 +150,34 @@ enum JejuSample {
         }
     }
 
-    static var moodFeature: [Place] {
-        let destinations = self.destinations
-        return ["beach", "park", "cafe", "restaurant", "museum"].compactMap { category in
-            destinations.first { $0.category == category }
+    // 이름만으로 방문 목적을 알기 어려운 행정 번호 공원은 자동 추천에서만 제외한다.
+    private static func isMoodDestination(_ place: Place) -> Bool {
+        guard place.category == "park" || place.name.hasSuffix("공원") else { return true }
+        let name = place.name.replacingOccurrences(of: " ", with: "")
+        if ["공원", "소공원", "근린공원", "어린이공원"].contains(name) { return false }
+        return name.range(of: #"[0-9]+호(근린|어린이|소)?공원$"#, options: .regularExpression) == nil
+    }
+
+    /// 출발 권역 안에서 취향이 맞는 가까운 곳부터 보여 준다.
+    static func moodFeatures(start: TripStart, preferences: Set<TravelPreference>) -> [Place] {
+        let region = start.source == .gps ? TravelRegion.nearestArea(to: start.coordinate) : start.region
+        let categories: Set<String> = ["beach", "park", "walkingTrail", "cafe", "restaurant", "museum"]
+        let origin = CLLocation(latitude: start.coordinate.latitude, longitude: start.coordinate.longitude)
+        let candidates = destinations.filter { categories.contains($0.category) && isMoodDestination($0) }
+        let local = candidates.filter { $0.area == region.code }
+        let pool = local.isEmpty ? candidates : local
+        let nearest = pool.map { ($0, $0.distance(from: origin)) }.sorted { $0.1 < $1.1 }
+        // 공항이나 번화가에서 같은 업종만 이어지지 않게 업종별 후보를 번갈아 제시한다.
+        let ordered = TravelPreference.ranked(nearest.map { $0.0 }, by: preferences)
+        var rounds = [[Place]]()
+        var counts = [String: Int]()
+        for place in ordered {
+            let index = counts[place.category, default: 0]
+            if index == rounds.count { rounds.append([]) }
+            rounds[index].append(place)
+            counts[place.category] = index + 1
         }
+        return rounds.flatMap { $0 }
     }
 
     // 앱 실행 중에는 동일한 후보가 화면을 다시 그릴 때마다 바뀌지 않게 한다.
@@ -243,7 +266,8 @@ enum JejuSample {
     /// 같은 행정구역의 방문 후보 중 취향에 맞고 가까운 곳을 우선한다.
     static func proposal(active: Bool, hours: Int, transport: String = "자동차",
                          preferences: Set<TravelPreference> = [], origin: SavedCourse.Origin? = nil,
-                         departingAt: Date? = nil) -> [String] {
+                         departingAt: Date? = nil, excluding excluded: Set<String> = [],
+                         diversifyMood: Bool = false) -> [String] {
         let start = departingAt.map { SavedCourse.minute(of: $0) } ?? 0
         let day = departingAt.map(OpeningHoursWarning.jejuCalendar.startOfDay(for:))
         let deadline = start + hours * 60
@@ -268,17 +292,25 @@ enum JejuSample {
             return best.place
         }
         let ranked = rankedPlaces(active: active, preferences: preferences, origin: origin) { candidates in
+            let candidates = diversifyMood ? candidates.filter { isMoodDestination($0) } : candidates
             if origin == nil, day == nil { return candidates.first }
-            return chooseStop(from: candidates, after: [])
+            return chooseStop(from: candidates.filter { !excluded.contains($0.id) }, after: [])
         }
         let firstEligible = origin == nil && day == nil ? ranked.first : chooseStop(from: ranked, after: [])
         guard let first = firstEligible else { return [] }
         let count = [2: 2, 4: 3, 6: 5][hours] ?? 3
-        let nearby = destinations.filter { $0.id != first.id && $0.category != first.category && $0.region == first.region }
+        let nearby = destinations.filter { !excluded.contains($0.id) && $0.id != first.id && $0.category != first.category && $0.region == first.region
+            && (!diversifyMood || isMoodDestination($0)) }
             .map { ($0, first.distance(to: $0)) }.sorted { $0.1 < $1.1 }
         var ids = [first.id]
         var candidates = TravelPreference.ranked(nearby.map { $0.0 }, by: preferences)
-        while ids.count < count, let place = chooseStop(from: candidates, after: ids) {
+        var usedCategories = [first.category]
+        while ids.count < count {
+            // 취향·거리 순서를 유지하며 시간 안에 방문 가능한 새 유형부터 선택한다.
+            let fresh = diversifyMood ? candidates.filter { !usedCategories.contains($0.category) } : candidates
+            let alternative = chooseStop(from: fresh, after: ids)
+            guard let place = alternative ?? (fresh.count < candidates.count ? chooseStop(from: candidates, after: ids) : nil) else { break }
+            usedCategories.append(place.category)
             ids.append(place.id)
             candidates.removeAll { $0.id == place.id }
         }

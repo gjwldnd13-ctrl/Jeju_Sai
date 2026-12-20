@@ -36,6 +36,9 @@ final class JourneyBarViewController: UIViewController {
         if let sheetPalette {
             view.backgroundColor = .clear
             line.backgroundColor = sheetPalette.line
+        } else {
+            view.backgroundColor = FlowPalette.warm.sheet
+            line.backgroundColor = PagePalette.adaptive.line
         }
     }
 
@@ -43,9 +46,9 @@ final class JourneyBarViewController: UIViewController {
     func update(selectedIndex: Int) {
         self.selectedIndex = selectedIndex
         guard isViewLoaded else { return }
-        let normal = sheetPalette?.ink ?? UIColor(hex: 0x6B636A)
-        let selected = sheetPalette?.ink ?? UIColor(hex: 0x3049D8)
-        let selectedBackground = sheetPalette?.selected ?? UIColor(hex: 0xEEF0FE)
+        let normal = sheetPalette?.ink ?? UIColor(light: UIColor(hex: 0x6B636A), dark: UIColor(hex: 0xC2D1D8))
+        let selected = sheetPalette?.ink ?? UIColor(light: UIColor(hex: 0x3049D8), dark: UIColor(hex: 0xE2E6FF))
+        let selectedBackground = sheetPalette?.selected ?? UIColor(light: UIColor(hex: 0xEEF0FE), dark: UIColor(hex: 0x344770))
         for button in tabButtons {
             let isCurrent = button.tag == selectedIndex
             var config = button.configuration ?? .plain()

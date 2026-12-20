@@ -10,6 +10,10 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     private var featureIndex = 0
+    private var featureContext: JejuSample.DiscoveryContext?
+    private var featureRegion: TravelRegion?
+    private var features: [Place] = []
+    private var recentStops: Set<String> = []
     private var showsConditions = false
     private var displayedProposal: (conditions: Conditions, ids: [String], revision: UUID)?
     private var photoTask: Task<Void, Never>?
@@ -44,6 +48,15 @@ final class MoodViewController: DiscoverySheetViewController {
     }
     private var editedCourse: (conditions: Conditions, ids: [String])?
 
+    // 추가 후 제거하거나 순서를 되돌린 경우에는 최초 제안을 그대로 사용한다.
+    private func updateEdits(_ ids: [String], for context: Conditions) {
+        if let displayedProposal, displayedProposal.conditions == context, displayedProposal.ids == ids {
+            editedCourse = nil
+        } else {
+            editedCourse = (context, ids)
+        }
+    }
+
     private func proposedPlaceIDs(at departure: Date) -> [String] {
         if let editedCourse, editedCourse.conditions == conditions { return editedCourse.ids }
         editedCourse = nil
@@ -51,8 +64,9 @@ final class MoodViewController: DiscoverySheetViewController {
         if let displayedProposal, displayedProposal.conditions == conditions, displayedProposal.revision == revision {
             return displayedProposal.ids
         }
+        recentStops.removeAll()
         let ids = JejuSample.proposal(active: isActivePace, hours: hours, transport: transport,
-                            preferences: TravelPreference.selected, origin: origin, departingAt: departure)
+                            preferences: TravelPreference.selected, origin: origin, departingAt: departure, diversifyMood: true)
         displayedProposal = (conditions, ids, revision)
         return ids
     }
@@ -63,7 +77,7 @@ final class MoodViewController: DiscoverySheetViewController {
 
     override var palette: FlowPalette { .warm }
     override var showsSheetTabBar: Bool { false }
-    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "다른 추천 장소 보기") }
+    override var trailingButtonSpec: (symbol: String, label: String)? { ("arrow.clockwise", "코스 다시 추천") }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -93,9 +107,22 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     private func applyFeature(animated: Bool) {
-        let places = JejuSample.moodFeature
-        guard !places.isEmpty else { return }
-        let place = places[featureIndex % places.count]
+        let start = TripStartStore.resolved
+        let context = JejuSample.DiscoveryContext()
+        if featureContext != context || featureRegion != start.region {
+            features = JejuSample.moodFeatures(start: start, preferences: context.preferences)
+            featureContext = context
+            featureRegion = start.region
+            featureIndex = 0
+        }
+        guard !features.isEmpty else { return }
+        let excluded = Set(proposedPlaceIDs(at: .now))
+        featureIndex %= features.count
+        for _ in features.indices {
+            if !excluded.contains(features[featureIndex].id) { break }
+            featureIndex = (featureIndex + 1) % features.count
+        }
+        let place = features[featureIndex]
         let feature = feature(for: place)
         let update = {
             self.photoTask?.cancel()
@@ -104,7 +131,8 @@ final class MoodViewController: DiscoverySheetViewController {
             self.eyebrowLabel?.text = TripStartStore.current?.source == .gps ? "로컬 무드 · 현재 위치" : "로컬 무드 · 제주 현지 위치 기반"
             self.titleLabel.text = feature.title
             self.nameLabel.text = place.name
-            self.minutesLabel.text = "차로 \(JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: self.origin))분"
+            let minutes = JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: self.origin)
+            self.minutesLabel.text = "\(place.moodLocation) · 차로 \(minutes)분"
         }
         if animated {
             UIView.transition(with: view, duration: 0.3, options: .transitionCrossDissolve, animations: update)
@@ -114,9 +142,38 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     override func trailingTapped() {
+        let current = proposedPlaceIDs(at: .now)
+        guard editedCourse != nil else { recommendAgain(current); return }
+
+        let alert = UIAlertController(title: "코스를 다시 추천할까요?",
+                                      message: "직접 편집한 장소와 순서가 바뀌어요. 저장한 코스는 그대로 남아요.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "유지하기", style: .cancel))
+        alert.addAction(UIAlertAction(title: "다시 추천", style: .destructive) { [weak self] _ in
+            self?.recommendAgain(current)
+        })
+        present(alert, animated: true)
+    }
+
+    private func recommendAgain(_ current: [String]) {
+        func proposal(skipping ids: Set<String>) -> [String] {
+            JejuSample.proposal(active: isActivePace, hours: hours, transport: transport,
+                                preferences: TravelPreference.selected, origin: origin,
+                                departingAt: .now, excluding: ids, diversifyMood: true)
+        }
+        recentStops.formUnion(current)
+        var next = proposal(skipping: recentStops)
+        if next.isEmpty, recentStops != Set(current) {
+            recentStops = Set(current)
+            next = proposal(skipping: recentStops)
+        }
+        if !next.isEmpty {
+            editedCourse = nil
+            displayedProposal = (conditions, next, PlaceCatalog.shared.revision)
+        }
         featureIndex += 1
         applyFeature(animated: true)
-        refreshRecommendations()
+        refreshRecommendations(message: next.isEmpty ? "지금 조건에 맞는 다른 코스가 없어요." : "새 코스를 추천했어요.")
     }
 
     override func goBack() {
@@ -125,7 +182,7 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     override func editStops(_ ids: [String]) {
-        editedCourse = (conditions, ids)
+        updateEdits(ids, for: conditions)
         reloadSheet()
     }
 
@@ -161,16 +218,17 @@ final class MoodViewController: DiscoverySheetViewController {
             detail.place = place
             detail.draftIDs = ids
             detail.onDraftChange = { [weak self] updated in
-                self?.editedCourse = (current, updated)
+                self?.updateEdits(updated, for: current)
                 self?.reloadAfterDraftChange()
             }
             return
         }
         if let list = segue.destination as? DiscoverListViewController {
             let current = conditions
+            list.editingMood = self
             list.moodIDs = proposedPlaceIDs(at: Date())
             list.onMoodChange = { [weak self] ids in
-                self?.editedCourse = (current, ids)
+                self?.updateEdits(ids, for: current)
             }
             list.moodOrigin = current.origin
             list.moodTransport = current.transport
@@ -183,7 +241,7 @@ final class MoodViewController: DiscoverySheetViewController {
         course.onMoodEdit = { [weak self] ids, transport in
             guard let self, self.origin == current.origin else { return }
             self.mapTransport = transport
-            self.editedCourse = (self.conditions, ids)
+            self.updateEdits(ids, for: self.conditions)
         }
         course.transport = transport
         course.origin = origin
@@ -208,6 +266,12 @@ final class MoodViewController: DiscoverySheetViewController {
         }, JejuUI.label("\(region) · \(pace) · \(hours)시간", size: 15, color: palette.muted, lines: 0)]
         if showsConditions { views.append(conditionBox()) }
         let course = draft
+        let regions = PlaceCatalog.shared.resolve(course.ids).map(\.moodArea)
+        var seen = Set<String>()
+        let route = regions.filter { seen.insert($0).inserted }.joined(separator: " · ")
+        if !route.isEmpty {
+            views.append(JejuUI.label("추천 권역  " + route, size: 14, weight: .semibold, color: palette.muted, lines: 0))
+        }
         views += courseHeader(course) { [weak self] in self?.showMap() }
         views += editorRows(course: course)
         views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
@@ -226,7 +290,7 @@ final class MoodViewController: DiscoverySheetViewController {
         }
         guard let editedCourse, editedCourse.conditions == conditions else { apply(); return }
         let next = JejuSample.proposal(active: active, hours: hours, transport: transport,
-                                       preferences: TravelPreference.selected, origin: origin, departingAt: .now)
+                                       preferences: TravelPreference.selected, origin: origin, departingAt: .now, diversifyMood: true)
         guard next != editedCourse.ids else { apply(); return }
         let alert = UIAlertController(title: "코스를 다시 추천할까요?", message: "직접 편집한 장소와 순서가 바뀌어요.", preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "취소", style: .cancel))
@@ -286,5 +350,17 @@ extension UIStackView {
     func distributed() -> UIStackView {
         distribution = .fillEqually
         return self
+    }
+}
+
+private extension Place {
+    var moodArea: String {
+        if area == "central" { return "중산간" }
+        if let area, let region = TravelRegion(code: area) { return region.buttonTitle }
+        return region == "jejuCity" ? "제주시" : "서귀포시"
+    }
+
+    var moodLocation: String {
+        [moodArea, district ?? village].compactMap { $0 }.joined(separator: " · ")
     }
 }

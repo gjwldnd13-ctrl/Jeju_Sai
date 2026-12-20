@@ -45,7 +45,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     private var originalIDs: [String] = []
     private var category = JejuSample.categoryIndex
     private var usesLocalNavigation: Bool { self is LocalCourseViewController && itineraryIDs == nil }
-    private lazy var headingAlert = JejuUI.label("", size: 13, weight: .bold, color: UIColor(hex: 0xA33822), lines: 2)
+    private lazy var headingAlert = JejuUI.label("", size: 13, weight: .bold, color: UIColor(light: UIColor(hex: 0xA33822), dark: UIColor(hex: 0xFFB796)), lines: 2)
+
+    // 출발 시각을 그대로 두고 저장된 경로부터 보여 준다.
+    func startWithMap() { editorExpanded = false }
 
     func restore(_ saved: SavedCourse, departing: Bool) {
         original = saved
@@ -346,6 +349,9 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let visits = courseVisits(schedule.stops, on: day)
         displayedWarnings = visits.map(\.warning)
         var views: [UIView] = []
+        if let original {
+            views.append(JejuUI.label(original.displayTitle, size: 15, weight: .bold, color: palette.ink, lines: 2))
+        }
         if isWeather {
             views.append(weatherHeader())
             views.append(planSegment())
@@ -564,7 +570,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let detail = JejuUI.label("", size: 12, color: palette.muted, lines: 0)
         let text = JejuUI.stack(.vertical, spacing: 3, [nameRow, detail])
         if let warning {
-            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            let color = warning == .unverified ? palette.muted : UIColor(light: UIColor(hex: 0x8F3C14), dark: UIColor(hex: 0xFFB796))
             text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
         }
 
@@ -897,7 +903,7 @@ extension ImmersiveFlowViewController {
         let detail = JejuUI.label(timing, size: 12, color: palette.muted, lines: 0)
         let text = JejuUI.stack(.vertical, spacing: 3, [name, detail])
         if let warning {
-            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            let color = warning == .unverified ? palette.muted : UIColor(light: UIColor(hex: 0x8F3C14), dark: UIColor(hex: 0xFFB796))
             text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
         }
 

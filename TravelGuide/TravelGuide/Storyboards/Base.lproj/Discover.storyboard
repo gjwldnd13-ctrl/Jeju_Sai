@@ -456,6 +456,7 @@
                         <outlet property="backdrop" destination="DIS-VC-002-background" id="DIS-VC-002-o-bg"/>
                         <outlet property="backdropShade" destination="DIS-VC-002-scrim" id="DIS-VC-002-o-shade"/>
                         <outlet property="content" destination="DIS-VC-002-content" id="DIS-VC-002-o-content"/>
+                        <outlet property="discoveryHeadline" destination="DIS-VC-002-headline" id="DIS-VC-002-o-headline"/>
                         <outlet property="contextLabel" destination="DIS-VC-002-context" id="DIS-VC-002-o-context"/>
                         <outlet property="noticeTop" destination="DIS-VC-002-toast-top" id="DIS-VC-002-toast-top-out"/>
                         <outlet property="courseNotice" destination="DIS-VC-002-toast" id="DIS-VC-002-toast-out"/>

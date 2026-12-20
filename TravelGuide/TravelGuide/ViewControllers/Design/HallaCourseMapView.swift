@@ -87,7 +87,7 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
         removeOverlays(overlays)
         addAnnotations(points.filter {
             CLLocationCoordinate2DIsValid($0.place.coordinate)
-        }.map(Pin.init))
+        }.map { Pin($0) })
         addAnnotations(lines.compactMap { ($0 as? BusLine)?.transfer })
         addOverlays(lines)
         addOverlays(entranceLines.map { source in
@@ -98,7 +98,7 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
             return line
         })
         if let trail {
-            addAnnotations(trail.locations.map(TrailPin.init))
+            addAnnotations(trail.locations.map { TrailPin($0) })
             addOverlay(TrailLine(coordinates: trail.coordinates, count: trail.coordinates.count))
         }
         recenterOnPlaces(animated: false)

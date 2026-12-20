@@ -251,7 +251,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                 guard let self else { return }
                 self.trip = dates
                 self.clearReplies()
-                self.append(ChatLine { TripDateText.summary(dates) }, mine: true)
+                self.append(ChatLine { TripDateText.summary(dates, inBubble: true) }, mine: true)
                 self.busy = true
                 Task { await self.askDates() }
             }

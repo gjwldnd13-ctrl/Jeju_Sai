@@ -151,7 +151,7 @@ final class ProfileViewController: PageViewController {
         transportButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         views.append(chipRows([themeButton, transportButton], perRow: 2))
 
-        let next = JejuUI.label(OnboardingStore.trip.map(TripDateText.summary) ?? "여행 기간 미설정", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let next = JejuUI.label(OnboardingStore.trip.map { TripDateText.summary($0) } ?? "여행 기간 미설정", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         let nextBox = cardContainer(next, padding: 10, radius: 10)
         nextBox.backgroundColor = UIColor(light: UIColor(hex: 0xFFE4EC), dark: UIColor(hex: 0x482838))
         nextBox.layer.borderWidth = 0

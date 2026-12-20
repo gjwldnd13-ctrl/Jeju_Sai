@@ -13,7 +13,7 @@ class PlaceListViewController: PageViewController {
     var filters: [String] { [] }
     var listHint: String { "" }
     var detailSegue: String { "" }
-    /// 위쪽 전환 버튼(예: 즐기기/쉬기). 없으면 `nil`.
+    /// 위쪽 범위 전환 버튼. 없으면 `nil`.
     var segmentTitles: [String]? { nil }
     func entries(forSegment index: Int) -> [Place] { [] }
 
@@ -100,14 +100,12 @@ class PlaceListViewController: PageViewController {
     }
 
     private func segment(_ titles: [String]) -> UIView {
-        let counts = (0..<titles.count).map { entries(forSegment: $0).count }
         let buttons = titles.enumerated().map { index, title in
-            let button = OptionButton(title: "\(title) \(counts[index])", palette: flowPalette, height: 44)
+            let button = OptionButton(title: title, palette: flowPalette, height: 44)
             button.isSelected = index == segmentIndex
             button.addAction(UIAction { [weak self] _ in
                 self?.segmentIndex = index
                 self?.page = 0
-                self?.filterIndex = 0
                 self?.reload()
             }, for: .touchUpInside)
             return button
@@ -501,6 +499,10 @@ private extension TravelPreference {
 
 /// 발견 탭의 "내 취향의 로컬 발견" 목록.
 final class DiscoverListViewController: PlaceListViewController {
+    enum Scope: Int { case all, indoor }
+
+    var initialScope: Scope?
+
     @IBOutlet private weak var backdrop: UIImageView!
     @IBOutlet private weak var backdropShade: ScrimView!
     override var hidesJourneyBar: Bool { true }
@@ -628,6 +630,7 @@ final class DiscoverListViewController: PlaceListViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        if let initialScope { segmentIndex = initialScope.rawValue }
         // 스토리보드의 기존 상단 페이지 영역은 여백까지 제거하고 하단에서만 이동한다.
         view.viewWithTag(1314)?.removeFromSuperview()
         courseNotice.addAction(UIAction { [weak self] _ in self?.showCourse() }, for: .touchUpInside)
@@ -680,37 +683,51 @@ final class DiscoverListViewController: PlaceListViewController {
 
     override var searchPlaceholder: String { "책방, 카페, 시장을 찾아보세요" }
     override var filters: [String] { ["전체"] + TravelPreference.allCases.map(\.title) }
+    override var segmentTitles: [String]? { initialScope == nil ? nil : ["모든 장소", "실내만"] }
     override var listHint: String { "인기 순위가 아닌 여행 맥락으로 골랐어요." }
     override var detailSegue: String { "DIS-VC-002-button-1-segue" }
-    override func entries(forSegment index: Int) -> [Place] { rankedPlaces }
+    override func entries(forSegment index: Int) -> [Place] {
+        guard index == Scope.indoor.rawValue else { return rankedPlaces }
+        return rankedPlaces.filter { $0.isIndoor == true }
+    }
 }
 
-/// 날씨 지도에서 이어지는 "비 오는 날 갈 곳" 목록.
+/// 날씨 지도에서 선택한 날씨에 맞는 즐기기 장소 목록.
 final class RainyPlacesViewController: PlaceListViewController {
-    override var eyebrow: String { "RAINY DAY DISCOVERY" }
-    override var headline: String { "비가 와서 더 좋은\n진짜 제주." }
-    override var subtitle: String { "비 오는 날 추천 장소와 실내 시설" }
-    override var searchPlaceholder: String { "폭포, 숲길, 미술관을 찾아보세요" }
-    override var filters: [String] { ["전체"] }
-    override var listHint: String { segmentIndex == 0 ? "비가 많이 오면 숲길이나 전망대가 통제될 수 있어요." : "운영 시간과 휴관일은 방문 전에 확인해 주세요." }
-    override var detailSegue: String { "WEA-VC-003-button-1-segue" }
-    override var segmentTitles: [String]? { ["즐기기", "쉬기"] }
+    var weather: JejuWeatherPreview?
+    private var sky: JejuWeatherPreview.Sky { weather?.sky ?? .rain }
+    private var usesIndoorPlaces: Bool { sky == .wind || sky == .snow }
 
+    override var eyebrow: String { "제주 · 즐기기" }
+    override var headline: String { weather?.guide.title ?? "비가 반가운 제주" }
+    override var subtitle: String { weather?.guide.subtitle ?? "비 오는 날 추천 장소" }
+    override var searchPlaceholder: String {
+        if usesIndoorPlaces { return "미술관, 카페, 실내 관광지를 찾아보세요" }
+        return sky == .rain ? "폭포, 숲길, 미술관을 찾아보세요" : "해안, 공원, 숲길을 찾아보세요"
+    }
+    override var filters: [String] { ["전체"] }
+    override var listHint: String {
+        sky == .rain ? "비가 많이 오면 숲길이나 전망대가 통제될 수 있어요." : "방문 전 운영 여부를 확인해 주세요."
+    }
+    override var detailSegue: String { "WEA-VC-003-button-1-segue" }
     override func entries(forSegment index: Int) -> [Place] {
-        index == 0 ? JejuSample.rainPlaces : JejuSample.indoorEntries
+        if sky == .rain { return JejuSample.rainPlaces }
+        let places: [Place]
+        if usesIndoorPlaces {
+            let categories = ["museum", "cafe", "market", "touristAttraction"]
+            places = JejuSample.indoorEntries.filter { categories.contains($0.category) }
+        } else {
+            let categories = ["beach", "park", "walkingTrail", "touristAttraction"]
+            places = JejuSample.catalogPlaces.filter { $0.isIndoor == false && categories.contains($0.category) }
+        }
+        return TravelPreference.ranked(places, by: TravelPreference.selected)
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
         guard let detail = segue.destination as? RainyDetailViewController, let place = sender as? Place else { return }
         detail.place = place
-    }
-
-    /// 날씨 지도에서 "쉬기"로 들어오면 쉬기 탭부터 보여 준다.
-    override func updateHeading(_ heading: String) {
-        super.updateHeading(heading)
-        segmentIndex = heading.hasSuffix("쉬기") ? 1 : 0
-        if isViewLoaded { reload() }
+        detail.enjoySky = sky
     }
 }
 

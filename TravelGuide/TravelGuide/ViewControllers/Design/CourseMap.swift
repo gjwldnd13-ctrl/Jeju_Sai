@@ -31,6 +31,14 @@ final class CourseMapDelegate: NSObject, MKMapViewDelegate {
 
     func mapView(_ mapView: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
         guard let pin = annotation as? CourseStopPin else { return nil }
+        if (mapView as? CourseMapView)?.usesNumberPins == true {
+            let marker = MKMarkerAnnotationView(annotation: pin, reuseIdentifier: nil)
+            marker.glyphText = String(pin.index + 1)
+            marker.markerTintColor = UIColor(hex: 0xB84A14)
+            marker.titleVisibility = .hidden
+            marker.accessibilityLabel = "\(pin.index + 1)번 \(pin.place.name)"
+            return marker
+        }
         let view = MKAnnotationView(annotation: pin, reuseIdentifier: nil)
         view.frame.size = CGSize(width: 138, height: 38)
         view.centerOffset = CGPoint(x: 0, y: -19)
@@ -136,6 +144,7 @@ extension MKMapView {
 
 /// 크기가 정해진 뒤에 경로에 맞춰 영역을 잡는 지도. 레이아웃 전에는 크기가 0이라 영역을 맞출 수 없다.
 final class CourseMapView: MKMapView {
+    var usesNumberPins = false
     var onStopSelected: ((Int) -> Void)?
     private var fittedSize: CGSize = .zero
 

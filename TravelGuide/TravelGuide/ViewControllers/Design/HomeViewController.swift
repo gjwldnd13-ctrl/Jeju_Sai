@@ -22,7 +22,11 @@ final class HomeViewController: ViewController {
     @IBOutlet private weak var statusLabel: UILabel!
     /// 위치 권한을 거부했을 때만 위치 문구 자리에 보이고, 누르면 설정 앱을 연다.
     @IBOutlet private weak var locationSettingsButton: UIButton!
+    @IBOutlet private weak var themePhoto: UIImageView!
+    @IBOutlet private weak var themeTitle: UILabel!
+    @IBOutlet private weak var themeSubtitle: UILabel!
     @IBOutlet private weak var courseButton: UIButton!
+    @IBOutlet private weak var weatherButton: UIButton!
     /// 날씨 카드를 지도 아래(기본)나 위(세로로 긴 지도에서 권역을 골랐을 때)에 붙이는 제약. iPhone 가로 배치에서는 둘 다 쓰지 않는다.
     @IBOutlet private weak var weatherBottomConstraint: NSLayoutConstraint!
     @IBOutlet private weak var weatherTopConstraint: NSLayoutConstraint!
@@ -215,29 +219,27 @@ final class HomeViewController: ViewController {
         sheetView.layer.borderColor = UIColor(red: 0.90, green: 0.88, blue: 0.80, alpha: 1).cgColor
     }
 
-    private func updateCourseButton(title: String) {
-        var config = UIButton.Configuration.filled()
-        config.title = title
-        config.image = UIImage(systemName: "arrow.right")
-        config.imagePlacement = .trailing
-        config.imagePadding = 10
-        config.baseBackgroundColor = rust
-        config.baseForegroundColor = .white
-        config.cornerStyle = .large
-        config.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 18, bottom: 0, trailing: 18)
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = .systemFont(ofSize: 16, weight: .heavy)
-            return attributes
+    private func updateCourseCard() {
+        let isMountain = currentRegion == .hallasan
+        for case let button? in [courseButton, weatherButton] {
+            button.superview?.layer.cornerRadius = 16
+            button.superview?.accessibilityElements = [button]
         }
-        courseButton.configuration = config
+        weatherButton.superview?.isHidden = isMountain
+        courseButton.superview?.layer.borderWidth = isMountain ? 0 : 2
+        courseButton.superview?.layer.borderColor = UIColor.systemOrange.cgColor
+        themePhoto.image = UIImage(named: isMountain ? "HallaSpring" : "CourseLocalMood")
+        themeTitle.text = isMountain ? "한라산 등반" : "제주 로컬 무드"
+        themeSubtitle.text = isMountain ? "탐방로 추천과 산행 일정" : "취향에 맞는 코스"
+        courseButton.accessibilityLabel = themeTitle.text
+        courseButton.accessibilityHint = themeSubtitle.text
     }
 
     // MARK: - 권역 선택
 
     private static let hallasanSegue = "HOM-VC-001-hallasan-segue"
 
-    /// 한라산 권역에서는 코스 버튼이 일반 코스 만들기 대신 한라산 정보 화면으로 이동한다.
+    /// 한라산 권역에서는 코스 버튼이 일반 코스 만들기 대신 한라산 일정 편집 화면으로 이동한다.
     override func shouldPerformSegue(withIdentifier identifier: String, sender: Any?) -> Bool {
         guard currentRegion == .hallasan, identifier != Self.hallasanSegue else { return true }
         performSegue(withIdentifier: Self.hallasanSegue, sender: sender)
@@ -264,7 +266,7 @@ final class HomeViewController: ViewController {
 
         updateWeatherCard()
         regionLabel.text = region.areaTitle
-        updateCourseButton(title: region.courseButtonTitle)
+        updateCourseCard()
         updateStatus()
 
         mapView.setRegion(isOverview ? nil : region, animated: animated)

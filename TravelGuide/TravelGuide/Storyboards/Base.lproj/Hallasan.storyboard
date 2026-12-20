@@ -441,7 +441,7 @@
                                             <constraint firstAttribute="height" constant="44" id="HAL-VC-002-hd-h"/>
                                         </constraints>
                                     </button>
-                                    <stackView hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-grabber">
+                                    <stackView opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" distribution="fillEqually" spacing="-8" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-grabber">
                                         <rect key="frame" x="187" y="7" width="19" height="30"/>
                                         <subviews>
                                             <imageView opaque="NO" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="chevron.up" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-VC-002-hint-top">
@@ -456,7 +456,7 @@
                                             <constraint firstAttribute="width" constant="19" id="HAL-VC-002-gr-w"/>
                                         </constraints>
                                     </stackView>
-                                    <view userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-002-handle-bar">
+                                    <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-002-handle-bar">
                                         <rect key="frame" x="180.66666666666666" y="18" width="32" height="4"/>
                                         <color key="backgroundColor" white="0.57999999999999996" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
@@ -575,6 +575,8 @@
                         <outlet property="titleLabel" destination="HAL-VC-002-title" id="HAL-VC-002-out-titleLabel"/>
                         <outlet property="titleStack" destination="HAL-VC-002-titles" id="HAL-VC-002-out-titleStack"/>
                         <outlet property="trailingButton" destination="HAL-VC-002-trailing" id="HAL-VC-002-out-trailingButton"/>
+                        <segue destination="HAL-DETAIL-DIS-REC-000" kind="presentation" identifier="halla-editor-detail" id="halla-editor-detail-link"/>
+                        <segue destination="HAL-PLACES-DIS-VC-003" kind="show" identifier="halla-editor-more" id="halla-editor-more-link"/>
                         <segue destination="HAL-RF-003" kind="custom" identifier="HAL-VC-002-saved-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="HAL-VC-002-saved-segue"/>
                     </connections>
                 </viewController>
@@ -1693,6 +1695,89 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="VIS-responder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="4500" y="2600"/>
+        </scene>
+        <scene sceneID="hallaCandidateSource-scene">
+            <objects>
+                <viewController storyboardIdentifier="hallaCandidateSource" id="hallaCandidateSource-controller" sceneMemberID="viewController">
+                    <view key="view" id="hallaCandidateSource-box">
+                        <rect key="frame" x="0" y="0" width="350" height="36"/>
+                        <subviews>
+                            <segmentedControl tag="183" selectedSegmentIndex="0" translatesAutoresizingMaskIntoConstraints="NO" id="hallaCandidateSource-body">
+                                <segments>
+                                    <segment title="추천 장소"/>
+                                    <segment title="내 저장 장소"/>
+                                    <segment title="주변 시설"/>
+                                </segments>
+                            </segmentedControl>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="hallaCandidateSource-body" firstAttribute="leading" secondItem="hallaCandidateSource-box" secondAttribute="leading" id="hallaCandidateSource-leading"/>
+                            <constraint firstItem="hallaCandidateSource-body" firstAttribute="trailing" secondItem="hallaCandidateSource-box" secondAttribute="trailing" id="hallaCandidateSource-trailing"/>
+                            <constraint firstItem="hallaCandidateSource-body" firstAttribute="top" secondItem="hallaCandidateSource-box" secondAttribute="top" id="hallaCandidateSource-top"/>
+                            <constraint firstItem="hallaCandidateSource-body" firstAttribute="bottom" secondItem="hallaCandidateSource-box" secondAttribute="bottom" id="hallaCandidateSource-bottom"/>
+                            <constraint firstAttribute="height" constant="36" id="hallaCandidateSource-height"/>
+                        </constraints>
+                    </view>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="hallaCandidateSource-first" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="2880" y="3500"/>
+        </scene>
+        <scene sceneID="hallaAddStop-scene">
+            <objects>
+                <viewController storyboardIdentifier="hallaAddStop" id="hallaAddStop-controller" sceneMemberID="viewController">
+                    <view key="view" id="hallaAddStop-box">
+                        <rect key="frame" x="0" y="0" width="350" height="50"/>
+                        <subviews>
+                            <button tag="184" opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" id="hallaAddStop-body" customClass="DashedButton" customModule="TravelGuide" customModuleProvider="target">
+                                <buttonConfiguration key="configuration" style="plain" title="＋ 산행 전 장소 추가"/>
+                            </button>
+                        </subviews>
+                        <constraints>
+                            <constraint firstItem="hallaAddStop-body" firstAttribute="leading" secondItem="hallaAddStop-box" secondAttribute="leading" id="hallaAddStop-leading"/>
+                            <constraint firstItem="hallaAddStop-body" firstAttribute="trailing" secondItem="hallaAddStop-box" secondAttribute="trailing" id="hallaAddStop-trailing"/>
+                            <constraint firstItem="hallaAddStop-body" firstAttribute="top" secondItem="hallaAddStop-box" secondAttribute="top" id="hallaAddStop-top"/>
+                            <constraint firstItem="hallaAddStop-body" firstAttribute="bottom" secondItem="hallaAddStop-box" secondAttribute="bottom" id="hallaAddStop-bottom"/>
+                            <constraint firstAttribute="height" constant="50" id="hallaAddStop-height"/>
+                        </constraints>
+                    </view>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="hallaAddStop-first" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="4000" y="3500"/>
+        </scene>
+        <scene sceneID="hallaScheduleLinks-scene">
+            <objects>
+                <viewController storyboardIdentifier="hallaScheduleLinks" id="hallaScheduleLinks-controller" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="hallaScheduleLinks-box">
+                        <rect key="frame" x="0.0" y="0.0" width="350" height="44"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+                        <subviews>
+                            <segmentedControl tag="185" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" segmentControlStyle="plain" momentary="YES" translatesAutoresizingMaskIntoConstraints="NO" id="hallaScheduleLinks-body">
+                                <rect key="frame" x="0.0" y="0.0" width="350" height="44"/>
+                                <segments>
+                                    <segment title="산행 전"/>
+                                    <segment title="탐방 구간"/>
+                                    <segment title="하산 후"/>
+                                </segments>
+                            </segmentedControl>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="wGu-St-Il7"/>
+                        <constraints>
+                            <constraint firstItem="hallaScheduleLinks-body" firstAttribute="bottom" secondItem="hallaScheduleLinks-box" secondAttribute="bottom" id="hallaScheduleLinks-bottom"/>
+                            <constraint firstAttribute="height" constant="44" id="hallaScheduleLinks-height"/>
+                            <constraint firstItem="hallaScheduleLinks-body" firstAttribute="leading" secondItem="hallaScheduleLinks-box" secondAttribute="leading" id="hallaScheduleLinks-leading"/>
+                            <constraint firstItem="hallaScheduleLinks-body" firstAttribute="top" secondItem="hallaScheduleLinks-box" secondAttribute="top" id="hallaScheduleLinks-top"/>
+                            <constraint firstItem="hallaScheduleLinks-body" firstAttribute="trailing" secondItem="hallaScheduleLinks-box" secondAttribute="trailing" id="hallaScheduleLinks-trailing"/>
+                        </constraints>
+                    </view>
+                    <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="hallaScheduleLinks-first" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="3890" y="3500"/>
         </scene>
     </scenes>
     <resources>

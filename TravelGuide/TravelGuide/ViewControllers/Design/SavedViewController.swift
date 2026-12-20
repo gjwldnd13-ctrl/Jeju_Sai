@@ -329,16 +329,16 @@ final class SavedViewController: PageViewController {
         let halla = item.halla.flatMap { saved in CatalogHallaData().course(saved.courseID) }
         let image = photo(halla?.art ?? "ArtCoast")
         if let first = PlaceCatalog.shared.resolve(item.ids).first { PlacePhoto.show(first, in: image) }
-        let more = icon("ellipsis", label: item.title + " 편집")
+        let more = icon("ellipsis", label: item.displayTitle + " 편집")
         more.showsMenuAsPrimaryAction = true
         more.menu = UIMenu(children: [
             UIAction(title: "이름 바꾸기", image: UIImage(systemName: "pencil")) { [weak self] _ in self?.rename(item) },
             UIAction(title: "복제해서 편집", image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in self?.duplicate(item) },
             UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.delete(item) }
         ])
-        let mode = item.halla != nil ? "한라산" : item.mode == "weather" ? "날씨 · 플랜 " + item.weatherPlan : "로컬 무드"
+        let mode = item.halla != nil ? "한라산" : item.mode == "weather" ? "날씨 · " + CoursePlan(key: item.weatherPlan).displayName : "로컬 무드"
         let category = badge(mode, warm: item.mode != "weather", details: item.courseDetails)
-        let top = row(image, title: item.title, lines: [category], accessory: more) { [weak self] in
+        let top = row(image, title: item.displayTitle, lines: [category], accessory: more) { [weak self] in
             self?.expanded = item.key
             self?.reload()
         }
@@ -363,7 +363,7 @@ final class SavedViewController: PageViewController {
 
     private func rename(_ item: SavedCourse) {
         let dialog = UIAlertController(title: "이름 바꾸기", message: nil, preferredStyle: .alert)
-        dialog.addTextField { $0.text = item.title }
+        dialog.addTextField { $0.text = item.displayTitle }
         dialog.addAction(UIAlertAction(title: "취소", style: .cancel))
         dialog.addAction(UIAlertAction(title: "저장", style: .default) { [weak self, weak dialog] _ in
             guard let self, let name = dialog?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -379,7 +379,7 @@ final class SavedViewController: PageViewController {
     private func duplicate(_ item: SavedCourse) {
         var copy = item
         copy.key = UUID().uuidString
-        copy.title += " 복사본"
+        copy.title = item.displayTitle + " 복사본"
         copy.savedAt = nil
         SavedCourses.save(copy, from: self) { [weak self] in
             self?.reload()

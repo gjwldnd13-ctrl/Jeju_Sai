@@ -26,7 +26,6 @@ private final class CourseContext {
     private weak var screen: WeatherCourseViewController?
     private let plan: CoursePlan
     private let categoryIndex = JejuSample.categoryIndex
-    private let weatherIndex = JejuSample.weatherIndex
 
     init(screen: WeatherCourseViewController, plan: CoursePlan) {
         self.screen = screen
@@ -35,8 +34,9 @@ private final class CourseContext {
 
     func install() {
         guard let screen else { return }
+        screen.weatherSky = JejuSample.weatherPreviews.first?.sky
         withCourseSelection {
-            screen.updateHeading(plan.title)
+            screen.openPlan(plan)
             screen.loadViewIfNeeded()
         }
 
@@ -66,13 +66,8 @@ private final class CourseContext {
     private func withCourseSelection(_ action: () -> Void) {
         // 기존 코스 화면은 공유 선택값을 사용하므로 현재 동작에만 템플릿의 선택값을 적용한다.
         let previousCategory = JejuSample.categoryIndex
-        let previousWeather = JejuSample.weatherIndex
         JejuSample.categoryIndex = categoryIndex
-        JejuSample.weatherIndex = weatherIndex
-        defer {
-            JejuSample.categoryIndex = previousCategory
-            JejuSample.weatherIndex = previousWeather
-        }
+        defer { JejuSample.categoryIndex = previousCategory }
         action()
     }
 

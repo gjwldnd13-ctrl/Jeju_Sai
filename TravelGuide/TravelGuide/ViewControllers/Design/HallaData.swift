@@ -156,13 +156,14 @@ private enum HallaOfficialDifficulty {
 
 struct HallaFacility {
     enum Kind: CaseIterable {
-        case stay, food, store
+        case stay, food, store, cafe
 
         var title: String {
             switch self {
             case .stay: "숙박"
             case .food: "식당"
             case .store: "편의점"
+            case .cafe: "카페"
             }
         }
 
@@ -171,6 +172,7 @@ struct HallaFacility {
             case .stay: "lodging"
             case .food: "restaurant"
             case .store: "convenienceStore"
+            case .cafe: "cafe"
             }
         }
     }
@@ -242,7 +244,12 @@ struct HallaRecommendationCandidate {
     let distanceMeters: Double?
 
     var reason: String {
-        var parts = ["예상 마감 여유 최소 \(HallaPlanner.duration(entry.minimumSlack ?? 0))"]
+        ["예상 마감 여유 최소 \(HallaPlanner.duration(entry.minimumSlack ?? 0))", additionalReason]
+            .filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    var additionalReason: String {
+        var parts = [String]()
         if preferenceMatches > 0 { parts.append("여행 성향 일치") }
         if let distanceMeters {
             parts.append("입구까지 직선 \((distanceMeters / 1_000).formatted(.number.precision(.fractionLength(1))))km")

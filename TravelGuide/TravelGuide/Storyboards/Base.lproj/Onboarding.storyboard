@@ -526,6 +526,42 @@
             </objects>
             <point key="canvasLocation" x="2339" y="0.0"/>
         </scene>
+        <scene sceneID="TRP-SC-001">
+            <objects>
+                <viewController storyboardIdentifier="tripDates" id="TRP-VC-001" customClass="TripDatesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" id="TRP-VW-001">
+                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                        <subviews>
+                            <stackView axis="vertical" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-ST-001">
+                                <rect key="frame" x="20" y="83" width="353" height="570"/>
+                                <subviews>
+                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" contentHorizontalAlignment="right" id="TRP-BT-001"><buttonConfiguration key="configuration" style="plain" image="xmark.circle.fill" catalog="system"/><connections><action selector="cancel" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-001"/></connections></button>
+                                    <label opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="여행 기간 선택" numberOfLines="0" id="TRP-LB-001"><fontDescription key="fontDescription" type="boldSystem" pointSize="21"/></label>
+                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="TRP-CA-001" customClass="UICalendarView"><rect key="frame" x="0" y="92" width="353" height="360"/></view>
+                                    <label opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" textAlignment="center" text="날짜를 선택해 줘" numberOfLines="0" id="TRP-LB-002"><fontDescription key="fontDescription" type="system" pointSize="15"/></label>
+                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-BT-002"><buttonConfiguration key="configuration" style="filled" title="여행 기간 확정" buttonSize="large" cornerStyle="large"/><connections><action selector="confirm" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-002"/></connections></button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="TRP-SA-001"/>
+                        <constraints>
+                            <constraint firstItem="TRP-ST-001" firstAttribute="leading" secondItem="TRP-SA-001" secondAttribute="leading" constant="20" id="TRP-CO-001"/>
+                            <constraint firstItem="TRP-SA-001" firstAttribute="trailing" secondItem="TRP-ST-001" secondAttribute="trailing" constant="20" id="TRP-CO-002"/>
+                            <constraint firstItem="TRP-ST-001" firstAttribute="top" secondItem="TRP-SA-001" secondAttribute="top" constant="20" id="TRP-CO-003"/>
+                            <constraint firstItem="TRP-SA-001" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="TRP-ST-001" secondAttribute="bottom" constant="12" id="TRP-CO-004"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="calendarView" destination="TRP-CA-001" id="TRP-OT-001"/>
+                        <outlet property="heading" destination="TRP-LB-001" id="TRP-OT-002"/>
+                        <outlet property="summary" destination="TRP-LB-002" id="TRP-OT-003"/>
+                        <outlet property="confirmButton" destination="TRP-BT-002" id="TRP-OT-005"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="TRP-FR-001" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="-700" y="1000"/>
+        </scene>
     </scenes>
     <resources>
         <image name="JejuToken" width="283" height="283"/>

@@ -1,58 +1,257 @@
 import UIKit
 
-/// 비 피하기 화면. 지금 날씨가 나은 권역을 지도와 목록으로 보여 주고, 그 권역에서 갈 곳으로 이어 준다.
+/// 비 피하기 화면. 지도에서 권역을 선택하면 그 권역에서 갈 곳을 보여 준다.
 final class AvoidViewController: PageViewController {
-    private enum Condition {
-        case rain, clear, cloud
+    private enum Condition: CaseIterable {
+        case clear, cloud, rain, wind, snow, unavailable
+
+        init(_ weather: CurrentWeather?) {
+            switch weather?.sky {
+            case .clear: self = .clear
+            case .cloud: self = .cloud
+            case .rain: self = .rain
+            case .wind: self = .wind
+            case .snow: self = .snow
+            case nil: self = .unavailable
+            }
+        }
+
+        var appearance: (name: String, symbol: String, background: UIColor, foreground: UIColor) {
+            switch self {
+            case .clear: ("맑음", "sun.max.fill", UIColor(hex: 0xF29A55), UIColor(hex: 0x2D1909))
+            case .cloud: ("흐림", "cloud.fill", UIColor(hex: 0x5A6675), .white)
+            case .rain: ("비", "cloud.rain.fill", UIColor(hex: 0x2263A9), .white)
+            case .wind: ("강풍", "wind", UIColor(hex: 0x633A88), .white)
+            case .snow: ("눈", "snowflake", UIColor(hex: 0xA9DDF7), UIColor(hex: 0x18293F))
+            case .unavailable: ("미확인", "questionmark", UIColor(hex: 0x5A6675), .white)
+            }
+        }
     }
 
     private struct Area {
+        let region: Region
         let name: String
-        let label: String
-        let condition: Condition
-        let detail: String
         /// 지도 위 위치(0~1).
         let point: CGPoint
-        let isRecommended: Bool
-        let isMine: Bool
     }
 
-    private static let showsPlaces = "WEA-VC-002-button-1-segue"
+    weak var editingCourse: WeatherCourseViewController?
+
+    // 지도상의 시내 권역과 읍을 구분한다. 서로 겹치는 시 전체나 주소 문자열로 추정하지 않는다.
+    private enum Region {
+        case jeju, seogwipo, seongsan, aewol
+
+        var weatherRegion: TravelRegion {
+            switch self {
+            case .jeju: .north
+            case .seogwipo: .south
+            case .seongsan: .east
+            case .aewol: .west
+            }
+        }
+
+        func contains(_ place: Place) -> Bool {
+            switch self {
+            case .jeju: place.region == "jejuCity" && place.area == "north"
+            case .seogwipo: place.region == "seogwipoCity" && place.area == "south"
+            case .seongsan: place.region == "seogwipoCity" && place.district == "성산읍"
+            case .aewol: place.region == "jejuCity" && place.district == "애월읍"
+            }
+        }
+    }
 
     private let areas: [Area] = [
-        Area(name: "제주시", label: "제주시 · 비", condition: .rain, detail: "차로 약 35분 · 16시쯤 그쳐요", point: CGPoint(x: 0.39, y: 0.30), isRecommended: false, isMine: false),
-        Area(name: "서귀포", label: "서귀포 · 맑음", condition: .clear, detail: "차로 약 50분 · 저녁까지 맑음", point: CGPoint(x: 0.42, y: 0.69), isRecommended: true, isMine: false),
-        Area(name: "성산", label: "성산 · 흐림", condition: .cloud, detail: "차로 약 1시간 20분 · 비는 안 와요", point: CGPoint(x: 0.69, y: 0.39), isRecommended: false, isMine: false),
-        Area(name: "애월", label: "애월 · 비 (내 위치)", condition: .rain, detail: "16시쯤 그쳐요", point: CGPoint(x: 0.13, y: 0.59), isRecommended: false, isMine: true),
+        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.39, y: 0.30)),
+        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.42, y: 0.69)),
+        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.69, y: 0.39)),
+        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.13, y: 0.59)),
     ]
 
-    private var selected = 1
+    private lazy var selected: Int? = {
+        let start = TripStartStore.resolved
+        let region = start.region == .all ? TravelRegion.nearest(to: start.coordinate) : start.region
+        return areas.firstIndex { $0.region.weatherRegion == region }
+    }()
+    private var ranking: (region: Region, revision: UUID, preferences: Set<TravelPreference>, ids: [String])?
+    private var weatherByRegion: [Region: CurrentWeather] = [:]
+    private var missingRegions: Set<Region> = []
+    private var weatherTask: Task<Void, Never>?
+    private var isWeatherVisible = false
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(catalogUpdated),
+                                               name: PlaceCatalog.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshWeather),
+                                               name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(stopWeather),
+                                               name: UIApplication.willResignActiveNotification, object: nil)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        isWeatherVisible = true
+        refreshWeather()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isWeatherVisible = false
+        stopWeather()
+    }
+
+    isolated deinit {
+        weatherTask?.cancel()
+    }
+
+    @objc private func refreshWeather() {
+        guard isWeatherVisible, weatherTask == nil, UIApplication.shared.applicationState == .active else { return }
+        let regions = areas.map(\.region)
+        weatherTask = Task { [weak self] in
+            while !Task.isCancelled {
+                let readings = await withTaskGroup(of: (Region, CurrentWeather?).self) { group in
+                    for region in regions {
+                        let coordinate = region.weatherRegion.weatherCoordinate
+                        group.addTask {
+                            let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude,
+                                                                          longitude: coordinate.longitude)
+                            return (region, weather)
+                        }
+                    }
+                    var readings: [Region: CurrentWeather] = [:]
+                    for await (region, weather) in group { readings[region] = weather }
+                    return readings
+                }
+                guard !Task.isCancelled else { break }
+                let missing = Set(regions).subtracting(readings.keys)
+                self?.applyWeather(readings, missing: missing)
+                let now = Date.now
+                let retry = now.addingTimeInterval(15)
+                let next = regions.map { readings[$0]?.nextSampleCheck(after: now) ?? retry }.min() ?? retry
+                try? await Task.sleep(for: .seconds(max(1, next.timeIntervalSince(now))))
+            }
+        }
+    }
+
+    @objc private func stopWeather() {
+        weatherTask?.cancel()
+        weatherTask = nil
+    }
+
+    private func applyWeather(_ readings: [Region: CurrentWeather], missing: Set<Region>) {
+        let updated = weatherByRegion.merging(readings) { _, current in current }
+        guard weatherByRegion != updated || missingRegions != missing else { return }
+        weatherByRegion = updated
+        missingRegions = missing
+        reload()
+    }
+
+    private func weatherLabel(for area: Area) -> String {
+        let weather = weatherByRegion[area.region]
+        return "\(area.name) · \(weather?.conditionName ?? "미확인")"
+    }
+
+    @objc private func catalogUpdated() {
+        if view.window != nil { reload() }
+    }
+
+    private func selectArea(_ index: Int) {
+        guard selected != index else { return }
+        selected = index
+        reload()
+        scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
+    }
+
+    private func candidates(in region: Region, excluding included: Set<String>) -> [Place] {
+        let catalog = PlaceCatalog.shared
+        let preferences = TravelPreference.selected
+        if ranking?.region != region || ranking?.revision != catalog.revision || ranking?.preferences != preferences {
+            let places = catalog.places.filter {
+                region.contains($0) && $0.area != "central" && $0.category != "lodging"
+                    && !["편의시설", "교통·주차"].contains($0.filter)
+            }
+            let ranked = TravelPreference.ranked(places, by: preferences)
+            ranking = (region, catalog.revision, preferences, ranked.map(\.id))
+        }
+        let ids = (ranking?.ids ?? []).lazy.filter { !included.contains($0) }.prefix(5)
+        return ids.compactMap { catalog.byID[$0] }
+    }
 
     override func buildContent() -> [UIView] {
-        let area = areas[selected]
+        let area = selected.map { areas[$0] }
         var views: [UIView] = [
-            heading("지금 맑은 쪽은\n\(area.name)\(josa(area.name))", size: 32),
+            heading(area.map { "\($0.name)에서 갈 곳" } ?? "지역을 선택해 주세요", size: 28),
             mapView(),
+            weatherLegend()
         ]
-        views.append(contentsOf: areas.enumerated().map { areaRow(index: $0.offset, area: $0.element) })
-        views.append(largeButton("\(area.name) 갈 곳 보기", filled: true, symbol: nil) { [weak self] in
-            self?.go(Self.showsPlaces)
-        })
+        if let area {
+            let label = weatherLabel(for: area)
+            if let weather = weatherByRegion[area.region] {
+                let status = missingRegions.contains(area.region) ? " · 갱신 실패" : ""
+                views.append(bodyText("\(label) · \(weather.temperatureText)\n\(weather.detail)\(status)"))
+            } else {
+                let status = missingRegions.contains(area.region) ? "날씨를 불러오지 못했어요" : "현재 날씨를 불러오는 중"
+                views.append(bodyText("\(area.name) · \(status)"))
+            }
+        }
+        if let area, let course = editingCourse {
+            let plan = course.plan
+            let planName = CoursePlan(key: plan).displayName
+            let category = JejuSample.categoryIndex
+            views.append(heading("현재 \(planName) 코스에 추가 · \(course.ids.count)곳 선택됨", size: 18))
+            let places = candidates(in: area.region, excluding: Set(course.ids))
+            if places.isEmpty {
+                views.append(bodyText("추가할 장소가 없어요. 지도에서 다른 지역을 선택해 보세요."))
+            }
+            for place in places {
+                let card = course.candidateCard(place: place) { [weak self, weak course] in
+                    guard let self, let course, let selected = self.selected,
+                          self.areas[selected].region == area.region,
+                          course.plan == plan, JejuSample.categoryIndex == category,
+                          !course.ids.contains(place.id),
+                          let current = PlaceCatalog.shared.byID[place.id], area.region.contains(current) else { return }
+                    course.replacePlaceIDs(with: course.ids + [place.id])
+                    self.reload()
+                    self.showToast("\(place.name) · \(planName) 코스에 추가했어요.", bottomOffset: 98, duration: 1.5)
+                }
+                card.accessibilityHint = "현재 \(planName) 코스에 추가합니다"
+                views.append(card)
+            }
+        }
         return views
     }
 
-    /// "예요" 또는 "이에요"를 받침에 맞춰 붙인다.
-    private func josa(_ name: String) -> String {
-        guard let last = name.unicodeScalars.last?.value, last >= 0xAC00, last <= 0xD7A3 else { return "예요" }
-        return (last - 0xAC00) % 28 > 0 ? "이에요" : "예요"
+    private func weatherIcon(for condition: Condition) -> UIImageView {
+        let appearance = condition.appearance
+        let configuration = UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        let icon = UIImageView(image: UIImage(systemName: appearance.symbol, withConfiguration: configuration))
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.contentMode = .center
+        icon.backgroundColor = appearance.background
+        icon.tintColor = appearance.foreground
+        icon.layer.cornerRadius = 11
+        icon.layer.borderWidth = 1.5
+        icon.layer.borderColor = UIColor.white.cgColor
+        NSLayoutConstraint.activate([
+            icon.widthAnchor.constraint(equalToConstant: 22),
+            icon.heightAnchor.constraint(equalToConstant: 22),
+        ])
+        return icon
     }
 
-    private func dotColor(_ condition: Condition) -> UIColor {
-        switch condition {
-        case .rain: UIColor(hex: 0x26296C)
-        case .clear: UIColor(hex: 0xF29A55)
-        case .cloud: UIColor(hex: 0xFFFFFF)
+    private func weatherLegend() -> UIView {
+        let present = areas.map { Condition(weatherByRegion[$0.region]) }
+        let conditions = Condition.allCases.filter { present.contains($0) }
+        let items = conditions.map { condition in
+            let name = condition.appearance.name
+            let label = JejuUI.label(name, size: 13, weight: .semibold, color: pagePalette.ink)
+            let item = JejuUI.stack(.horizontal, spacing: 5, [weatherIcon(for: condition), label])
+            item.alignment = .center
+            item.isAccessibilityElement = true
+            item.accessibilityLabel = name
+            return item
         }
+        return JejuUI.stack(.horizontal, spacing: 8, items).distributed()
     }
 
     private func mapView() -> UIView {
@@ -71,65 +270,45 @@ final class AvoidViewController: PageViewController {
         ])
 
         for (index, area) in areas.enumerated() {
-            let dot = UIView()
-            dot.backgroundColor = dotColor(area.condition)
-            dot.layer.cornerRadius = 9
-            dot.layer.borderWidth = 3
-            dot.layer.borderColor = (area.condition == .cloud ? UIColor(hex: 0x8A8F99) : .white).cgColor
-            dot.translatesAutoresizingMaskIntoConstraints = false
-            let label = JejuUI.label(area.label.replacingOccurrences(of: " (내 위치)", with: " (나)"), size: 13, weight: .heavy, color: pagePalette.ink)
-            container.addSubview(dot)
+            let isSelected = index == selected
+            let icon = weatherIcon(for: Condition(weatherByRegion[area.region]))
+            let name = weatherLabel(for: area)
+            let label = PaddedLabel(text: name,
+                                    size: 13, weight: .heavy, color: .white,
+                                    background: UIColor(hex: isSelected ? 0x26296C : 0x18293F))
+            label.allowShrink()
+            label.isUserInteractionEnabled = false
+            label.accessibilityElementsHidden = true
+            container.addSubview(icon)
             container.addSubview(label)
-            let xRatio = NSLayoutConstraint(item: dot, attribute: .centerX, relatedBy: .equal, toItem: container,
+            let xRatio = NSLayoutConstraint(item: icon, attribute: .centerX, relatedBy: .equal, toItem: container,
                                             attribute: .trailing, multiplier: area.point.x, constant: 0)
-            let yRatio = NSLayoutConstraint(item: dot, attribute: .centerY, relatedBy: .equal, toItem: container,
+            let yRatio = NSLayoutConstraint(item: icon, attribute: .centerY, relatedBy: .equal, toItem: container,
                                             attribute: .bottom, multiplier: area.point.y, constant: 0)
             NSLayoutConstraint.activate([
                 xRatio, yRatio,
-                dot.widthAnchor.constraint(equalToConstant: 18), dot.heightAnchor.constraint(equalToConstant: 18),
-                label.leadingAnchor.constraint(equalTo: dot.trailingAnchor, constant: 5),
-                label.centerYAnchor.constraint(equalTo: dot.centerYAnchor),
+                label.leadingAnchor.constraint(equalTo: icon.trailingAnchor, constant: 5),
+                label.trailingAnchor.constraint(lessThanOrEqualTo: container.trailingAnchor),
+                label.centerYAnchor.constraint(equalTo: icon.centerYAnchor, constant: area.region == .aewol ? -9 : 0),
             ])
-            if index == selected {
-                dot.transform = CGAffineTransform(scaleX: 1.25, y: 1.25)
+            let target = UIControl()
+            target.translatesAutoresizingMaskIntoConstraints = false
+            target.isAccessibilityElement = true
+            target.accessibilityLabel = name
+            target.accessibilityTraits = isSelected ? [.button, .selected] : .button
+            target.addAction(UIAction { [weak self] _ in self?.selectArea(index) }, for: .touchUpInside)
+            container.addSubview(target)
+            NSLayoutConstraint.activate([
+                target.leadingAnchor.constraint(equalTo: icon.centerXAnchor, constant: -22),
+                target.trailingAnchor.constraint(greaterThanOrEqualTo: icon.centerXAnchor, constant: 22),
+                target.trailingAnchor.constraint(equalTo: label.trailingAnchor),
+                target.centerYAnchor.constraint(equalTo: label.centerYAnchor),
+                target.heightAnchor.constraint(equalToConstant: 44)
+            ])
+            if isSelected {
+                icon.transform = CGAffineTransform(scaleX: 1.25, y: 1.25)
             }
         }
-        container.isAccessibilityElement = true
-        container.accessibilityLabel = "제주 지도, " + areas.map(\.label).joined(separator: ", ")
         return container
-    }
-
-    private func areaRow(index: Int, area: Area) -> UIView {
-        let isSelected = index == selected
-        let control = UIControl()
-        control.backgroundColor = isSelected ? UIColor(hex: 0x26296C) : pagePalette.card
-        control.layer.cornerRadius = 22
-        control.layer.borderWidth = isSelected ? 0 : 1
-        control.layer.borderColor = pagePalette.line.cgColor
-
-        let title = JejuUI.label(area.label, size: 20, weight: .heavy, color: isSelected ? .white : pagePalette.ink)
-        let detail = JejuUI.label(area.detail, size: 15, color: isSelected ? UIColor(hex: 0xDCE0FF) : pagePalette.muted)
-        let text = JejuUI.stack(.vertical, spacing: 4, [title, detail])
-        var arranged: [UIView] = [text]
-        if area.isRecommended {
-            arranged.append(PaddedLabel(text: "추천", size: 14, weight: .heavy, color: UIColor(hex: 0x2B1A0D), background: UIColor(hex: 0xF4B860)))
-        }
-        let row = JejuUI.stack(.horizontal, spacing: 8, arranged)
-        row.alignment = .center
-        row.isUserInteractionEnabled = false
-        control.addSubview(row)
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: control.topAnchor, constant: 18),
-            row.bottomAnchor.constraint(equalTo: control.bottomAnchor, constant: -18),
-            row.leadingAnchor.constraint(equalTo: control.leadingAnchor, constant: 22),
-            row.trailingAnchor.constraint(equalTo: control.trailingAnchor, constant: -18),
-        ])
-        control.accessibilityLabel = "\(area.label), \(area.detail)" + (area.isRecommended ? ", 추천" : "")
-        control.accessibilityTraits = isSelected ? [.button, .selected] : .button
-        control.addAction(UIAction { [weak self] _ in
-            self?.selected = index
-            self?.reload()
-        }, for: .touchUpInside)
-        return control
     }
 }

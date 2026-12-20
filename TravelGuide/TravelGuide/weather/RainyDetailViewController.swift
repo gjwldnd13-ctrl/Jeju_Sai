@@ -3,6 +3,7 @@ import UIKit
 
 final class RainyDetailViewController: PageViewController {
     var place: Place?
+    var enjoySky: JejuWeatherPreview.Sky?
     private let photoSeed = Int.random(in: 0...Int.max)
     private var example: (id: String, view: UIView)?
 
@@ -46,7 +47,7 @@ final class RainyDetailViewController: PageViewController {
         locationLabel.text = locationText(for: place)
         locationLabel.textColor = pagePalette.muted
 
-        let rainy = draftIDs == nil && sourceCourse == nil
+        let rainy = enjoySky.map { $0 == .rain } ?? (draftIDs == nil && sourceCourse == nil)
         let matches = TravelPreference.allCases.filter { TravelPreference.selected.contains($0) && $0.matches(place) }
         let summary = matches.isEmpty ? "\(place.locality)의 \(place.categoryName)" : "내 취향과 일치 · " + matches.map(\.title).joined(separator: ", ")
         var reason: [UIView] = [
@@ -136,7 +137,7 @@ final class RainyDetailViewController: PageViewController {
         }
         if let url = Place.officialPage(for: place) {
             rows.append(textLink("공식 장소 정보", url: url))
-        } else {
+        } else if !PlacePhoto.themeURLs(place, seed: photoSeed).isEmpty {
             rows.append(exampleImage(for: place))
         }
         return detailCard(JejuUI.stack(.vertical, spacing: 9, rows))

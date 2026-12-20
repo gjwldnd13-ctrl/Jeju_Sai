@@ -424,7 +424,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         let refresh = UIStoryboard(name: "Weather", bundle: nil)
             .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
-        refresh.configuration?.image = UIImage(systemName: "shuffle")
+        refresh.configuration?.image = UIImage(systemName: demoIndex == nil ? "arrow.clockwise" : "cloud.sun")
         refresh.accessibilityLabel = weatherRefreshLabel
         refresh.isEnabled = request == nil
         weatherRefreshButton = refresh
@@ -560,7 +560,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             tile(symbol: "☼", title: "피하기", text: avoidText) { [weak self] in
                 self?.go(Segue.avoid)
             },
-            tile(symbol: "☕", title: "쉬기", text: "취향에 맞는 실내 장소") { [weak self] in
+            tile(symbol: "☕", title: "쉬기", text: "카페·실내 문화공간") { [weak self] in
                 self?.performSegue(withIdentifier: Segue.discover, sender: DiscoverListViewController.Scope.indoor)
             },
         ]).distributed()

@@ -512,6 +512,7 @@ final class DiscoverListViewController: PlaceListViewController {
     weak var editingHalla: HallasanCourseViewController?
     fileprivate var allowsEmptyCourse: Bool { editingHalla != nil }
 
+    @IBOutlet private weak var discoveryHeadline: UILabel!
     @IBOutlet private weak var contextLabel: UILabel!
     @IBOutlet private weak var kicker: UILabel!
 
@@ -636,6 +637,7 @@ final class DiscoverListViewController: PlaceListViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         if let initialScope { segmentIndex = initialScope.rawValue }
+        if initialScope == .indoor { discoveryHeadline.text = "잠시 쉬어 갈 곳" }
         // 스토리보드의 기존 상단 페이지 영역은 여백까지 제거하고 하단에서만 이동한다.
         view.viewWithTag(1314)?.removeFromSuperview()
         // 무드에서 열린 목록은 상세와 같이 하단에서 편집으로 복귀한다.
@@ -644,10 +646,10 @@ final class DiscoverListViewController: PlaceListViewController {
         view.backgroundColor = pagePalette.background
         backdrop.isHidden = true
         backdropShade.isHidden = true
-        kicker.attributedText = NSAttributedString(string: "LOCAL DISCOVERY", attributes: [.kern: 1.8])
+        kicker.attributedText = NSAttributedString(string: initialScope == .indoor ? "TAKE A BREAK" : "LOCAL DISCOVERY", attributes: [.kern: 1.8])
         contextLabel.textColor = pagePalette.muted
-        contextLabel.text = "제주 · 취향에 맞는 장소"
-        if let start = TripStartStore.current, start.source == .gps {
+        contextLabel.text = initialScope == .indoor ? "제주 전역 · 날씨에 맞춰 쉬어 가세요" : "제주 · 취향에 맞는 장소"
+        if initialScope != .indoor, let start = TripStartStore.current, start.source == .gps {
             let point = CLLocation(latitude: start.coordinate.latitude, longitude: start.coordinate.longitude)
             Task { [weak self] in
                 guard let request = MKReverseGeocodingRequest(location: point),
@@ -689,14 +691,28 @@ final class DiscoverListViewController: PlaceListViewController {
         return facts.isEmpty ? "\(locality)의 \(place.categoryName)" : "\(locality) · \(place.categoryName) · \(facts)"
     }
 
-    override var searchPlaceholder: String { "책방, 카페, 시장을 찾아보세요" }
+    override var searchPlaceholder: String {
+        initialScope == .indoor ? "카페, 미술관, 박물관을 찾아보세요" : "책방, 카페, 시장을 찾아보세요"
+    }
     override var filters: [String] { ["전체"] + TravelPreference.allCases.map(\.title) }
     override var segmentTitles: [String]? { initialScope == nil ? nil : ["모든 장소", "실내만"] }
-    override var listHint: String { "인기 순위가 아닌 여행 맥락으로 골랐어요." }
+    override var listHint: String {
+        if initialScope == .indoor {
+            return segmentIndex == Scope.indoor.rawValue ? "실내 카페와 문화공간을 먼저 보여드려요." : "야외와 실내외 미확인 장소도 포함돼요."
+        }
+        return "인기 순위가 아닌 여행 맥락으로 골랐어요."
+    }
     override var detailSegue: String { "DIS-VC-002-button-1-segue" }
     override func entries(forSegment index: Int) -> [Place] {
         guard index == Scope.indoor.rawValue else { return rankedPlaces }
-        return rankedPlaces.filter { $0.isIndoor == true }
+        let indoor = rankedPlaces.filter { $0.isIndoor == true }
+        guard initialScope == .indoor else { return indoor }
+        // 같은 그룹 안에서는 기존 취향과 거리 순위를 유지한다.
+        func isRestStop(_ place: Place) -> Bool {
+            place.category == "cafe" || place.category == "museum" ||
+                (place.category == "publicFacility" && place.name.hasSuffix("전시실"))
+        }
+        return indoor.filter { isRestStop($0) } + indoor.filter { !isRestStop($0) }
     }
 }
 

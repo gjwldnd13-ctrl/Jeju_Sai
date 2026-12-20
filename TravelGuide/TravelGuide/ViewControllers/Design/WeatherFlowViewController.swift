@@ -93,7 +93,6 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private enum Segue {
         static let avoid = "WEA-VC-001-button-3-segue"
         static let enjoy = "places:비 오는 날 즐기기"
-        static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
@@ -130,6 +129,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     private var weatherRefreshLabel: String { demoIndex == nil ? "현재 날씨 새로고침" : "시연 날씨 전환" }
     private var weatherTitle: String { current?.headline ?? "현재 날씨" }
+    private var selectedWeatherRegion: TravelRegion {
+        let start = TripStartStore.resolved
+        return start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
+    }
     private var recommendedPlan: CoursePlan { CoursePlan(key: current?.plan ?? "A") }
     private var weatherReading: String {
         if let current {
@@ -205,8 +208,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     private func refreshWeather() {
-        let start = TripStartStore.resolved
-        let nextRegion = start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
+        let nextRegion = selectedWeatherRegion
         if nextRegion != region {
             request?.cancel()
             request = nil
@@ -436,8 +438,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let location = locationChip(themesSegue: Segue.themes, location: region?.placeName ?? "애월")
+        let displayedRegion = demoIndex == nil ? (region ?? selectedWeatherRegion) : .west
+        let location = JejuUI.label(displayedRegion.placeName, size: 13, weight: .bold, color: .white)
         let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
+        controls.alignment = .center
 
         [photo, controls, labels].forEach(header.addSubview)
         // 사진을 스크롤 영역 끝까지 펼친다. 스토리보드에서 내용의 양옆 여백은 20pt, 위 여백은 4pt다.

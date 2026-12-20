@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25507" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="ONB-NV-001">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25509" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES" initialViewController="ONB-NV-001">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25507"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="System colors in document resources" minToolsVersion="11.0"/>
+        <capability name="collection view cell content view" minToolsVersion="11.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <scenes>
-        <!--Navigation Controller-->
+        <!--Onboarding Navigation Controller-->
         <scene sceneID="ONB-NV-001-scene">
             <objects>
                 <navigationController storyboardIdentifier="onboardingNavigation" id="ONB-NV-001" customClass="OnboardingNavigationController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
@@ -33,10 +34,10 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-header">
-                                <rect key="frame" x="20" y="125" width="353" height="28"/>
+                                <rect key="frame" x="20" y="71" width="353" height="28"/>
                                 <subviews>
                                     <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
-                                        <rect key="frame" x="0.0" y="0.0" width="30" height="30"/>
+                                        <rect key="frame" x="0.0" y="-1" width="30" height="30"/>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
                                             <constraint firstAttribute="width" constant="30" id="ONB-VC-001-c28"/>
@@ -44,9 +45,9 @@
                                         </constraints>
                                     </view>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-brand">
-                                        <rect key="frame" x="31.999999999999996" y="5.6666666666666572" width="48.666666666666657" height="17"/>
+                                        <rect key="frame" x="37.999999999999993" y="2" width="69.333333333333314" height="24"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                        <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
                                     <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-progress">
@@ -105,13 +106,13 @@
                                 </constraints>
                             </view>
                             <label hidden="YES" opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-heading">
-                                <rect key="frame" x="0.0" y="113" width="0.0" height="0.0"/>
+                                <rect key="frame" x="0.0" y="59" width="0.0" height="0.0"/>
                                 <fontDescription key="fontDescription" type="system" pointSize="1"/>
                                 <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <nil key="highlightedColor"/>
                             </label>
                             <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-hero" customClass="HeroBackgroundView" customModule="TravelGuide" customModuleProvider="target">
-                                <rect key="frame" x="20" y="169.00000000000003" width="353" height="317.66666666666674"/>
+                                <rect key="frame" x="20" y="115.00000000000003" width="353" height="317.66666666666674"/>
                                 <subviews>
                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-tag">
                                         <rect key="frame" x="14" y="13.999999999999998" width="82.333333333333329" height="25.333333333333329"/>
@@ -136,7 +137,15 @@
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </view>
-                                    <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="JejuToken" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-big" customClass="HeroTokenImageView" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="30" y="30" width="283" height="283"/><accessibility key="accessibilityConfiguration"><bool key="isElement" value="NO"/></accessibility></imageView>
+                                    <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="JejuToken" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-big" customClass="HeroTokenImageView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="31.666666666666657" y="14" width="289.66666666666674" height="289.66666666666669"/>
+                                        <accessibility key="accessibilityConfiguration">
+                                            <bool key="isElement" value="NO"/>
+                                        </accessibility>
+                                        <constraints>
+                                            <constraint firstAttribute="height" secondItem="ONB-VC-001-big" secondAttribute="width" id="ONB-VC-001-big-ratio"/>
+                                        </constraints>
+                                    </imageView>
                                     <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-pill">
                                         <rect key="frame" x="227.33333333333334" y="278.33333333333331" width="111.66666666666666" height="25.333333333333314"/>
                                         <subviews>
@@ -163,11 +172,10 @@
                                 </subviews>
                                 <color key="backgroundColor" red="0.15686274509803921" green="0.24313725490196078" blue="0.78431372549019607" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
+                                    <constraint firstItem="ONB-VC-001-big" firstAttribute="width" secondItem="ONB-VC-001-hero" secondAttribute="width" multiplier="0.82" id="ONB-VC-001-big-width"/>
                                     <constraint firstItem="ONB-VC-001-tag" firstAttribute="leading" secondItem="ONB-VC-001-hero" secondAttribute="leading" constant="14" id="ONB-VC-001-c10"/>
                                     <constraint firstItem="ONB-VC-001-big" firstAttribute="centerX" secondItem="ONB-VC-001-hero" secondAttribute="centerX" id="ONB-VC-001-c11"/>
                                     <constraint firstItem="ONB-VC-001-big" firstAttribute="centerY" secondItem="ONB-VC-001-hero" secondAttribute="centerY" id="ONB-VC-001-c12"/>
-                                    <constraint firstItem="ONB-VC-001-big" firstAttribute="width" secondItem="ONB-VC-001-hero" secondAttribute="width" multiplier="0.82" id="ONB-VC-001-big-width"/>
-                                    <constraint firstItem="ONB-VC-001-big" firstAttribute="height" secondItem="ONB-VC-001-big" secondAttribute="width" id="ONB-VC-001-big-ratio"/>
                                     <constraint firstItem="ONB-VC-001-pill" firstAttribute="trailing" secondItem="ONB-VC-001-hero" secondAttribute="trailing" constant="-14" id="ONB-VC-001-c13"/>
                                     <constraint firstItem="ONB-VC-001-pill" firstAttribute="bottom" secondItem="ONB-VC-001-hero" secondAttribute="bottom" constant="-14" id="ONB-VC-001-c14"/>
                                     <constraint firstAttribute="height" secondItem="ONB-VC-001-hero" secondAttribute="width" multiplier="0.9" priority="750" id="ONB-VC-001-c15"/>
@@ -181,7 +189,7 @@
                                 </userDefinedRuntimeAttributes>
                             </view>
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="top" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-text">
-                                <rect key="frame" x="24" y="506.66666666666674" width="345" height="119"/>
+                                <rect key="frame" x="24" y="452.66666666666674" width="345" height="119"/>
                                 <subviews>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="HELLO, JEJU SAI" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-001-eyebrow">
                                         <rect key="frame" x="0.0" y="0.0" width="102" height="14.333333333333334"/>
@@ -247,10 +255,498 @@
             <point key="canvasLocation" x="-729" y="0.0"/>
         </scene>
         <!--여행 취향-->
-        <scene sceneID="ONB-VC-002-scene"><objects><viewController restorationIdentifier="preferences" storyboardIdentifier="preferences" title="여행 취향" id="ONB-VC-002" customClass="PreferencesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController"><view key="view" contentMode="scaleToFill" id="ONB-VC-002-view"><rect key="frame" x="0.0" y="0.0" width="393" height="852"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-header"><subviews><view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="0.0" y="0.0" width="30" height="30"/><color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/><constraints><constraint firstAttribute="width" constant="30" id="ONB-VC-002-c20"/><constraint firstAttribute="height" constant="30" id="ONB-VC-002-c21"/></constraints></view><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-brand"><fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/><color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-progress"><subviews><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar0"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-002-c22"/><constraint firstAttribute="height" constant="4" id="ONB-VC-002-c23"/></constraints><color key="backgroundColor" red="0.88" green="0.86" blue="0.82" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar1"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-002-c24"/><constraint firstAttribute="height" constant="4" id="ONB-VC-002-c25"/></constraints><color key="backgroundColor" red="0.184" green="0.302" blue="0.859" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar2"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-002-c26"/><constraint firstAttribute="height" constant="4" id="ONB-VC-002-c27"/></constraints><color key="backgroundColor" red="0.88" green="0.86" blue="0.82" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view></subviews></stackView></subviews><constraints><constraint firstItem="ONB-VC-002-logo" firstAttribute="leading" secondItem="ONB-VC-002-header" secondAttribute="leading" id="ONB-VC-002-c28"/><constraint firstItem="ONB-VC-002-logo" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c29"/><constraint firstItem="ONB-VC-002-brand" firstAttribute="leading" secondItem="ONB-VC-002-logo" secondAttribute="trailing" constant="8" id="ONB-VC-002-c30"/><constraint firstItem="ONB-VC-002-brand" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c31"/><constraint firstItem="ONB-VC-002-progress" firstAttribute="trailing" secondItem="ONB-VC-002-header" secondAttribute="trailing" id="ONB-VC-002-c32"/><constraint firstItem="ONB-VC-002-progress" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c33"/><constraint firstAttribute="height" constant="28" id="ONB-VC-002-c34"/></constraints></view><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-text"><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="어떤 제주를&#10;좋아하세요?" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-title"><fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="여러 개 선택해도 괜찮아요." lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-sub"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="13"/><color key="textColor" red="0.5" green="0.5" blue="0.54" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews></stackView><collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-collection"><rect key="frame" x="20" y="0.0" width="353" height="252"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><constraints><constraint firstAttribute="height" constant="252" id="ONB-VC-002-c7"/></constraints><color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/><collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="12" minimumInteritemSpacing="12" id="ONB-VC-002-collection-layout"><size key="itemSize" width="170" height="120"/><size key="headerReferenceSize" width="0.0" height="0.0"/><size key="footerReferenceSize" width="0.0" height="0.0"/><inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/></collectionViewFlowLayout><cells><collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="PreferenceCell" id="ONB-VC-002-cell" customClass="PreferenceCell" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="0.0" y="0.0" width="170" height="120"/><autoresizingMask key="autoresizingMask"/><collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-002-cell-content"><rect key="frame" x="0.0" y="0.0" width="170" height="120"/><autoresizingMask key="autoresizingMask"/><subviews><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-st"><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="🍊" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-e"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="26"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제목" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-t"><fontDescription key="fontDescription" type="system" weight="bold" pointSize="14"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="설명" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-d"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="11"/><color key="textColor" red="0.5" green="0.5" blue="0.54" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews></stackView><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="✓" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-ck"><fontDescription key="fontDescription" type="system" weight="bold" pointSize="13"/><color key="textColor" red="0.184" green="0.302" blue="0.859" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews><constraints><constraint firstItem="ONB-VC-002-cell-st" firstAttribute="top" secondItem="ONB-VC-002-cell-content" secondAttribute="top" constant="14" id="ONB-VC-002-c1"/><constraint firstItem="ONB-VC-002-cell-st" firstAttribute="leading" secondItem="ONB-VC-002-cell-content" secondAttribute="leading" constant="14" id="ONB-VC-002-c2"/><constraint firstItem="ONB-VC-002-cell-content" firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="ONB-VC-002-cell-st" secondAttribute="trailing" constant="14" id="ONB-VC-002-c3"/><constraint firstItem="ONB-VC-002-cell-content" firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="ONB-VC-002-cell-st" secondAttribute="bottom" constant="14" id="ONB-VC-002-c4"/><constraint firstItem="ONB-VC-002-cell-ck" firstAttribute="top" secondItem="ONB-VC-002-cell-content" secondAttribute="top" constant="10" id="ONB-VC-002-c5"/><constraint firstItem="ONB-VC-002-cell-content" firstAttribute="trailing" secondItem="ONB-VC-002-cell-ck" secondAttribute="trailing" constant="12" id="ONB-VC-002-c6"/></constraints></collectionViewCellContentView><connections><outlet property="emojiLabel" destination="ONB-VC-002-cell-e" id="ONB-VC-002-cell-e-o"/><outlet property="titleLabel" destination="ONB-VC-002-cell-t" id="ONB-VC-002-cell-t-o"/><outlet property="detailLabel" destination="ONB-VC-002-cell-d" id="ONB-VC-002-cell-d-o"/><outlet property="checkLabel" destination="ONB-VC-002-cell-ck" id="ONB-VC-002-cell-ck-o"/></connections></collectionViewCell></cells><connections><outlet property="dataSource" destination="ONB-VC-002" id="ONB-VC-002-collection-ds"/><outlet property="delegate" destination="ONB-VC-002" id="ONB-VC-002-collection-dl"/></connections></collectionView><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-buttons"><subviews><button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-button-1"><constraints><constraint firstAttribute="height" constant="52" id="ONB-VC-002-c8"/></constraints><color key="tintColor" systemColor="systemIndigoColor"/><state key="normal" title="다음 단계 →"/><buttonConfiguration key="configuration" style="filled" title="다음 단계 →"/><connections><segue destination="ONB-VC-003" kind="show" id="ONB-VC-002-button-1-segue"/></connections></button><button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-back"><constraints><constraint firstAttribute="height" constant="51" id="ONB-VC-002-c9"/></constraints><color key="tintColor" systemColor="systemIndigoColor"/><state key="normal" title="‹ 이전"/><buttonConfiguration key="configuration" style="plain" title="‹ 이전"/><connections><action selector="goBack:" destination="ONB-VC-002" eventType="touchUpInside" id="ONB-VC-002-back-action"/></connections></button></subviews></stackView></subviews><viewLayoutGuide key="safeArea" id="ONB-VC-002-safe"/><color key="backgroundColor" red="1.0" green="0.973" blue="0.925" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><constraints><constraint firstItem="ONB-VC-002-header" firstAttribute="top" secondItem="ONB-VC-002-safe" secondAttribute="top" constant="12" id="ONB-VC-002-c35"/><constraint firstItem="ONB-VC-002-header" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c36"/><constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-header" secondAttribute="trailing" constant="20" id="ONB-VC-002-c37"/><constraint firstItem="ONB-VC-002-text" firstAttribute="top" secondItem="ONB-VC-002-header" secondAttribute="bottom" constant="24" id="ONB-VC-002-c10"/><constraint firstItem="ONB-VC-002-text" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c11"/><constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-text" secondAttribute="trailing" constant="20" id="ONB-VC-002-c12"/><constraint firstItem="ONB-VC-002-collection" firstAttribute="top" secondItem="ONB-VC-002-text" secondAttribute="bottom" constant="20" id="ONB-VC-002-c13"/><constraint firstItem="ONB-VC-002-collection" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c14"/><constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-collection" secondAttribute="trailing" constant="20" id="ONB-VC-002-c15"/><constraint firstItem="ONB-VC-002-buttons" firstAttribute="top" relation="greaterThanOrEqual" secondItem="ONB-VC-002-collection" secondAttribute="bottom" constant="16" id="ONB-VC-002-c16"/><constraint firstItem="ONB-VC-002-buttons" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="16" id="ONB-VC-002-c17"/><constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-buttons" secondAttribute="trailing" constant="16" id="ONB-VC-002-c18"/><constraint firstItem="ONB-VC-002-safe" firstAttribute="bottom" secondItem="ONB-VC-002-buttons" secondAttribute="bottom" id="ONB-VC-002-c19"/></constraints></view><navigationItem key="navigationItem" id="ONB-VC-002-navigationItem"/><connections><outlet property="collectionView" destination="ONB-VC-002-collection" id="ONB-VC-002-collection-o"/></connections></viewController><placeholder placeholderIdentifier="IBFirstResponder" id="ONB-VC-002-firstResponder" sceneMemberID="firstResponder"/></objects><point key="canvasLocation" x="221" y="0.0"/></scene>
+        <scene sceneID="ONB-VC-002-scene">
+            <objects>
+                <viewController restorationIdentifier="preferences" storyboardIdentifier="preferences" title="여행 취향" id="ONB-VC-002" customClass="PreferencesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="ONB-VC-002-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="793"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-header">
+                                <rect key="frame" x="20" y="71" width="353" height="28"/>
+                                <subviews>
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="-1" width="30" height="30"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="30" id="ONB-VC-002-c20"/>
+                                            <constraint firstAttribute="height" constant="30" id="ONB-VC-002-c21"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-brand">
+                                        <rect key="frame" x="37.999999999999993" y="2" width="69.333333333333314" height="24"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-progress">
+                                        <rect key="frame" x="279" y="12" width="74" height="4"/>
+                                        <subviews>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar0">
+                                                <rect key="frame" x="0.0" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.88" green="0.85999999999999999" blue="0.81999999999999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-002-c22"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-002-c23"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar1">
+                                                <rect key="frame" x="26" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.184" green="0.30199999999999999" blue="0.85899999999999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-002-c24"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-002-c25"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-bar2">
+                                                <rect key="frame" x="52" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.88" green="0.85999999999999999" blue="0.81999999999999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-002-c26"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-002-c27"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="ONB-VC-002-logo" firstAttribute="leading" secondItem="ONB-VC-002-header" secondAttribute="leading" id="ONB-VC-002-c28"/>
+                                    <constraint firstItem="ONB-VC-002-logo" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c29"/>
+                                    <constraint firstItem="ONB-VC-002-brand" firstAttribute="leading" secondItem="ONB-VC-002-logo" secondAttribute="trailing" constant="8" id="ONB-VC-002-c30"/>
+                                    <constraint firstItem="ONB-VC-002-brand" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c31"/>
+                                    <constraint firstItem="ONB-VC-002-progress" firstAttribute="trailing" secondItem="ONB-VC-002-header" secondAttribute="trailing" id="ONB-VC-002-c32"/>
+                                    <constraint firstItem="ONB-VC-002-progress" firstAttribute="centerY" secondItem="ONB-VC-002-header" secondAttribute="centerY" id="ONB-VC-002-c33"/>
+                                    <constraint firstAttribute="height" constant="28" id="ONB-VC-002-c34"/>
+                                </constraints>
+                            </view>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="top" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-text">
+                                <rect key="frame" x="20" y="123" width="353" height="90.666666666666686"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-title">
+                                        <rect key="frame" x="0.0" y="0.0" width="137.33333333333334" height="67"/>
+                                        <string key="text">어떤 제주를
+좋아하세요?</string>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="여러 개 선택해도 괜찮아요." lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-sub">
+                                        <rect key="frame" x="0.0" y="75" width="138.33333333333334" height="15.666666666666671"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                        <color key="textColor" red="0.5" green="0.5" blue="0.54000000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-collection">
+                                <rect key="frame" x="20" y="233.66666666666663" width="353" height="252"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="252" id="ONB-VC-002-c7"/>
+                                </constraints>
+                                <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="12" minimumInteritemSpacing="12" id="ONB-VC-002-collection-layout">
+                                    <size key="itemSize" width="170" height="120"/>
+                                    <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                    <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                    <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                </collectionViewFlowLayout>
+                                <cells>
+                                    <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="PreferenceCell" id="ONB-VC-002-cell" customClass="PreferenceCell" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="170" height="120"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-002-cell-content">
+                                            <rect key="frame" x="0.0" y="0.0" width="170" height="120"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="top" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-st">
+                                                    <rect key="frame" x="14" y="14" width="30" height="69.666666666666671"/>
+                                                    <subviews>
+                                                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="🍊" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-e">
+                                                            <rect key="frame" x="0.0" y="0.0" width="30" height="31.333333333333332"/>
+                                                            <fontDescription key="fontDescription" type="system" pointSize="26"/>
+                                                            <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                            <nil key="highlightedColor"/>
+                                                        </label>
+                                                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제목" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-t">
+                                                            <rect key="frame" x="0.0" y="35.333333333333336" width="24.333333333333332" height="17"/>
+                                                            <fontDescription key="fontDescription" type="boldSystem" pointSize="14"/>
+                                                            <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                            <nil key="highlightedColor"/>
+                                                        </label>
+                                                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="설명" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-d">
+                                                            <rect key="frame" x="0.0" y="56.333333333333329" width="19.333333333333332" height="13.333333333333329"/>
+                                                            <fontDescription key="fontDescription" type="system" pointSize="11"/>
+                                                            <color key="textColor" red="0.5" green="0.5" blue="0.54000000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                            <nil key="highlightedColor"/>
+                                                        </label>
+                                                    </subviews>
+                                                </stackView>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="✓" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-cell-ck">
+                                                    <rect key="frame" x="146" y="10" width="12" height="15.666666666666664"/>
+                                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="13"/>
+                                                    <color key="textColor" red="0.184" green="0.30199999999999999" blue="0.85899999999999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="ONB-VC-002-cell-st" firstAttribute="top" secondItem="ONB-VC-002-cell-content" secondAttribute="top" constant="14" id="ONB-VC-002-c1"/>
+                                                <constraint firstItem="ONB-VC-002-cell-st" firstAttribute="leading" secondItem="ONB-VC-002-cell-content" secondAttribute="leading" constant="14" id="ONB-VC-002-c2"/>
+                                                <constraint firstAttribute="trailing" relation="greaterThanOrEqual" secondItem="ONB-VC-002-cell-st" secondAttribute="trailing" constant="14" id="ONB-VC-002-c3"/>
+                                                <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="ONB-VC-002-cell-st" secondAttribute="bottom" constant="14" id="ONB-VC-002-c4"/>
+                                                <constraint firstItem="ONB-VC-002-cell-ck" firstAttribute="top" secondItem="ONB-VC-002-cell-content" secondAttribute="top" constant="10" id="ONB-VC-002-c5"/>
+                                                <constraint firstAttribute="trailing" secondItem="ONB-VC-002-cell-ck" secondAttribute="trailing" constant="12" id="ONB-VC-002-c6"/>
+                                            </constraints>
+                                        </collectionViewCellContentView>
+                                        <connections>
+                                            <outlet property="checkLabel" destination="ONB-VC-002-cell-ck" id="ONB-VC-002-cell-ck-o"/>
+                                            <outlet property="detailLabel" destination="ONB-VC-002-cell-d" id="ONB-VC-002-cell-d-o"/>
+                                            <outlet property="emojiLabel" destination="ONB-VC-002-cell-e" id="ONB-VC-002-cell-e-o"/>
+                                            <outlet property="titleLabel" destination="ONB-VC-002-cell-t" id="ONB-VC-002-cell-t-o"/>
+                                        </connections>
+                                    </collectionViewCell>
+                                </cells>
+                                <connections>
+                                    <outlet property="dataSource" destination="ONB-VC-002" id="ONB-VC-002-collection-ds"/>
+                                    <outlet property="delegate" destination="ONB-VC-002" id="ONB-VC-002-collection-dl"/>
+                                </connections>
+                            </collectionView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-buttons">
+                                <rect key="frame" x="16" y="682" width="361" height="111"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-button-1">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="52"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="52" id="ONB-VC-002-c8"/>
+                                        </constraints>
+                                        <color key="tintColor" systemColor="systemIndigoColor"/>
+                                        <state key="normal" title="다음 단계 →"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="다음 단계 →"/>
+                                        <connections>
+                                            <segue destination="ONB-VC-003" kind="show" id="ONB-VC-002-button-1-segue"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-002-back">
+                                        <rect key="frame" x="0.0" y="60" width="361" height="51"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="51" id="ONB-VC-002-c9"/>
+                                        </constraints>
+                                        <color key="tintColor" systemColor="systemIndigoColor"/>
+                                        <state key="normal" title="‹ 이전"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="‹ 이전"/>
+                                        <connections>
+                                            <action selector="goBack:" destination="ONB-VC-002" eventType="touchUpInside" id="ONB-VC-002-back-action"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="ONB-VC-002-safe"/>
+                        <color key="backgroundColor" red="1" green="0.97299999999999998" blue="0.92500000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="ONB-VC-002-text" firstAttribute="top" secondItem="ONB-VC-002-header" secondAttribute="bottom" constant="24" id="ONB-VC-002-c10"/>
+                            <constraint firstItem="ONB-VC-002-text" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c11"/>
+                            <constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-text" secondAttribute="trailing" constant="20" id="ONB-VC-002-c12"/>
+                            <constraint firstItem="ONB-VC-002-collection" firstAttribute="top" secondItem="ONB-VC-002-text" secondAttribute="bottom" constant="20" id="ONB-VC-002-c13"/>
+                            <constraint firstItem="ONB-VC-002-collection" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c14"/>
+                            <constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-collection" secondAttribute="trailing" constant="20" id="ONB-VC-002-c15"/>
+                            <constraint firstItem="ONB-VC-002-buttons" firstAttribute="top" relation="greaterThanOrEqual" secondItem="ONB-VC-002-collection" secondAttribute="bottom" constant="16" id="ONB-VC-002-c16"/>
+                            <constraint firstItem="ONB-VC-002-buttons" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="16" id="ONB-VC-002-c17"/>
+                            <constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-buttons" secondAttribute="trailing" constant="16" id="ONB-VC-002-c18"/>
+                            <constraint firstItem="ONB-VC-002-safe" firstAttribute="bottom" secondItem="ONB-VC-002-buttons" secondAttribute="bottom" id="ONB-VC-002-c19"/>
+                            <constraint firstItem="ONB-VC-002-header" firstAttribute="top" secondItem="ONB-VC-002-safe" secondAttribute="top" constant="12" id="ONB-VC-002-c35"/>
+                            <constraint firstItem="ONB-VC-002-header" firstAttribute="leading" secondItem="ONB-VC-002-safe" secondAttribute="leading" constant="20" id="ONB-VC-002-c36"/>
+                            <constraint firstItem="ONB-VC-002-safe" firstAttribute="trailing" secondItem="ONB-VC-002-header" secondAttribute="trailing" constant="20" id="ONB-VC-002-c37"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="ONB-VC-002-navigationItem"/>
+                    <connections>
+                        <outlet property="collectionView" destination="ONB-VC-002-collection" id="ONB-VC-002-collection-o"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="ONB-VC-002-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="221" y="0.0"/>
+        </scene>
         <!--권역과 이동수단-->
-        <scene sceneID="ONB-VC-003-scene"><objects><viewController restorationIdentifier="travelSetup" storyboardIdentifier="travelSetup" title="권역과 이동수단" id="ONB-VC-003" customClass="TravelSetupViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController"><view key="view" contentMode="scaleToFill" id="ONB-VC-003-view"><rect key="frame" x="0.0" y="0.0" width="393" height="852"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><subviews><view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-header"><subviews><view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="0.0" y="0.0" width="30" height="30"/><color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/><constraints><constraint firstAttribute="width" constant="30" id="ONB-VC-003-c30"/><constraint firstAttribute="height" constant="30" id="ONB-VC-003-c31"/></constraints></view><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-brand"><fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/><color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><stackView opaque="NO" contentMode="scaleToFill" axis="horizontal" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-progress"><subviews><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar0"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-003-c32"/><constraint firstAttribute="height" constant="4" id="ONB-VC-003-c33"/></constraints><color key="backgroundColor" red="0.88" green="0.86" blue="0.82" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar1"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-003-c34"/><constraint firstAttribute="height" constant="4" id="ONB-VC-003-c35"/></constraints><color key="backgroundColor" red="0.88" green="0.86" blue="0.82" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view><view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar2"><subviews></subviews><constraints><constraint firstAttribute="width" constant="22" id="ONB-VC-003-c36"/><constraint firstAttribute="height" constant="4" id="ONB-VC-003-c37"/></constraints><color key="backgroundColor" red="0.184" green="0.302" blue="0.859" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><userDefinedRuntimeAttributes><userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius"><real key="value" value="2"/></userDefinedRuntimeAttribute></userDefinedRuntimeAttributes></view></subviews></stackView></subviews><constraints><constraint firstItem="ONB-VC-003-logo" firstAttribute="leading" secondItem="ONB-VC-003-header" secondAttribute="leading" id="ONB-VC-003-c38"/><constraint firstItem="ONB-VC-003-logo" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c39"/><constraint firstItem="ONB-VC-003-brand" firstAttribute="leading" secondItem="ONB-VC-003-logo" secondAttribute="trailing" constant="8" id="ONB-VC-003-c40"/><constraint firstItem="ONB-VC-003-brand" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c41"/><constraint firstItem="ONB-VC-003-progress" firstAttribute="trailing" secondItem="ONB-VC-003-header" secondAttribute="trailing" id="ONB-VC-003-c42"/><constraint firstItem="ONB-VC-003-progress" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c43"/><constraint firstAttribute="height" constant="28" id="ONB-VC-003-c44"/></constraints></view><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-text"><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="어디서, 어떻게&#10;여행하시나요?" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-title"><fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="지역과 이동수단을 기억해 두고, 다음 여행에도 활용해요." lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sub"><fontDescription key="fontDescription" type="system" weight="regular" pointSize="13"/><color key="textColor" red="0.5" green="0.5" blue="0.54" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews></stackView><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="자주 여행하는 지역" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sec1"><fontDescription key="fontDescription" type="system" weight="bold" pointSize="12"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-regions"><rect key="frame" x="20" y="0.0" width="353" height="98"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><constraints><constraint firstAttribute="height" constant="98" id="ONB-VC-003-c4"/></constraints><color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/><collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="ONB-VC-003-regions-layout"><size key="itemSize" width="171" height="44"/><size key="headerReferenceSize" width="0.0" height="0.0"/><size key="footerReferenceSize" width="0.0" height="0.0"/><inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/></collectionViewFlowLayout><cells><collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ChoiceCell" id="ONB-VC-003-rcell" customClass="ChoiceCell" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="0.0" y="0.0" width="171" height="44"/><autoresizingMask key="autoresizingMask"/><collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-003-rcell-content"><rect key="frame" x="0.0" y="0.0" width="171" height="44"/><autoresizingMask key="autoresizingMask"/><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선택" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-rcell-t"><fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews><constraints><constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="centerX" secondItem="ONB-VC-003-rcell-content" secondAttribute="centerX" id="ONB-VC-003-c1"/><constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="centerY" secondItem="ONB-VC-003-rcell-content" secondAttribute="centerY" id="ONB-VC-003-c2"/><constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ONB-VC-003-rcell-content" secondAttribute="leading" constant="8" id="ONB-VC-003-c3"/></constraints></collectionViewCellContentView><connections><outlet property="titleLabel" destination="ONB-VC-003-rcell-t" id="ONB-VC-003-rcell-t-o"/></connections></collectionViewCell></cells><connections><outlet property="dataSource" destination="ONB-VC-003" id="ONB-VC-003-regions-ds"/><outlet property="delegate" destination="ONB-VC-003" id="ONB-VC-003-regions-dl"/></connections></collectionView><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선호하는 이동수단" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sec2"><fontDescription key="fontDescription" type="system" weight="bold" pointSize="12"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label><collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-transports"><rect key="frame" x="20" y="0.0" width="353" height="98"/><autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/><constraints><constraint firstAttribute="height" constant="98" id="ONB-VC-003-c8"/></constraints><color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/><collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="ONB-VC-003-transports-layout"><size key="itemSize" width="171" height="44"/><size key="headerReferenceSize" width="0.0" height="0.0"/><size key="footerReferenceSize" width="0.0" height="0.0"/><inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/></collectionViewFlowLayout><cells><collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ChoiceCell" id="ONB-VC-003-mcell" customClass="ChoiceCell" customModule="TravelGuide" customModuleProvider="target"><rect key="frame" x="0.0" y="0.0" width="171" height="44"/><autoresizingMask key="autoresizingMask"/><collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-003-mcell-content"><rect key="frame" x="0.0" y="0.0" width="171" height="44"/><autoresizingMask key="autoresizingMask"/><subviews><label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선택" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-mcell-t"><fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/><color key="textColor" red="0.1" green="0.1" blue="0.14" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><nil key="highlightedColor"/></label></subviews><constraints><constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="centerX" secondItem="ONB-VC-003-mcell-content" secondAttribute="centerX" id="ONB-VC-003-c5"/><constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="centerY" secondItem="ONB-VC-003-mcell-content" secondAttribute="centerY" id="ONB-VC-003-c6"/><constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ONB-VC-003-mcell-content" secondAttribute="leading" constant="8" id="ONB-VC-003-c7"/></constraints></collectionViewCellContentView><connections><outlet property="titleLabel" destination="ONB-VC-003-mcell-t" id="ONB-VC-003-mcell-t-o"/></connections></collectionViewCell></cells><connections><outlet property="dataSource" destination="ONB-VC-003" id="ONB-VC-003-transports-ds"/><outlet property="delegate" destination="ONB-VC-003" id="ONB-VC-003-transports-dl"/></connections></collectionView><stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-buttons"><subviews><button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-button-1"><constraints><constraint firstAttribute="height" constant="51" id="ONB-VC-003-c9"/></constraints><color key="tintColor" systemColor="systemIndigoColor"/><state key="normal" title="지도 열고 시작하기 →"/><buttonConfiguration key="configuration" style="filled" title="지도 열고 시작하기 →"/><connections><segue destination="ONB-RF-001" kind="custom" identifier="finish-onboarding" customClass="FinishOnboardingSegue" customModule="TravelGuide" customModuleProvider="target" id="ONB-VC-003-button-1-segue"/></connections></button><button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-back"><constraints><constraint firstAttribute="height" constant="51" id="ONB-VC-003-c10"/></constraints><color key="tintColor" systemColor="systemIndigoColor"/><state key="normal" title="‹ 이전"/><buttonConfiguration key="configuration" style="plain" title="‹ 이전"/><connections><action selector="goBack:" destination="ONB-VC-003" eventType="touchUpInside" id="ONB-VC-003-back-action"/></connections></button></subviews></stackView></subviews><viewLayoutGuide key="safeArea" id="ONB-VC-003-safe"/><color key="backgroundColor" red="1.0" green="0.973" blue="0.925" alpha="1" colorSpace="custom" customColorSpace="sRGB"/><constraints><constraint firstItem="ONB-VC-003-header" firstAttribute="top" secondItem="ONB-VC-003-safe" secondAttribute="top" constant="12" id="ONB-VC-003-c45"/><constraint firstItem="ONB-VC-003-header" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c46"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-header" secondAttribute="trailing" constant="20" id="ONB-VC-003-c47"/><constraint firstItem="ONB-VC-003-text" firstAttribute="top" secondItem="ONB-VC-003-header" secondAttribute="bottom" constant="24" id="ONB-VC-003-c11"/><constraint firstItem="ONB-VC-003-text" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c12"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-text" secondAttribute="trailing" constant="20" id="ONB-VC-003-c13"/><constraint firstItem="ONB-VC-003-sec1" firstAttribute="top" secondItem="ONB-VC-003-text" secondAttribute="bottom" constant="24" id="ONB-VC-003-c14"/><constraint firstItem="ONB-VC-003-sec1" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c15"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-sec1" secondAttribute="trailing" constant="20" id="ONB-VC-003-c16"/><constraint firstItem="ONB-VC-003-regions" firstAttribute="top" secondItem="ONB-VC-003-sec1" secondAttribute="bottom" constant="10" id="ONB-VC-003-c17"/><constraint firstItem="ONB-VC-003-regions" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c18"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-regions" secondAttribute="trailing" constant="20" id="ONB-VC-003-c19"/><constraint firstItem="ONB-VC-003-sec2" firstAttribute="top" secondItem="ONB-VC-003-regions" secondAttribute="bottom" constant="22" id="ONB-VC-003-c20"/><constraint firstItem="ONB-VC-003-sec2" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c21"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-sec2" secondAttribute="trailing" constant="20" id="ONB-VC-003-c22"/><constraint firstItem="ONB-VC-003-transports" firstAttribute="top" secondItem="ONB-VC-003-sec2" secondAttribute="bottom" constant="10" id="ONB-VC-003-c23"/><constraint firstItem="ONB-VC-003-transports" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c24"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-transports" secondAttribute="trailing" constant="20" id="ONB-VC-003-c25"/><constraint firstItem="ONB-VC-003-buttons" firstAttribute="top" relation="greaterThanOrEqual" secondItem="ONB-VC-003-transports" secondAttribute="bottom" constant="16" id="ONB-VC-003-c26"/><constraint firstItem="ONB-VC-003-buttons" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="16" id="ONB-VC-003-c27"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-buttons" secondAttribute="trailing" constant="16" id="ONB-VC-003-c28"/><constraint firstItem="ONB-VC-003-safe" firstAttribute="bottom" secondItem="ONB-VC-003-buttons" secondAttribute="bottom" id="ONB-VC-003-c29"/></constraints></view><navigationItem key="navigationItem" id="ONB-VC-003-navigationItem"/><connections><outlet property="regionCollectionView" destination="ONB-VC-003-regions" id="ONB-VC-003-regions-o"/><outlet property="transportCollectionView" destination="ONB-VC-003-transports" id="ONB-VC-003-transports-o"/></connections></viewController><placeholder placeholderIdentifier="IBFirstResponder" id="ONB-VC-003-firstResponder" sceneMemberID="firstResponder"/></objects><point key="canvasLocation" x="1120" y="0.0"/></scene>
-        <!--대화형 온보딩-->
+        <scene sceneID="ONB-VC-003-scene">
+            <objects>
+                <viewController restorationIdentifier="travelSetup" storyboardIdentifier="travelSetup" title="권역과 이동수단" id="ONB-VC-003" customClass="TravelSetupViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="ONB-VC-003-view">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="783"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-header">
+                                <rect key="frame" x="20" y="71" width="353" height="28"/>
+                                <subviews>
+                                    <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="-1" width="30" height="30"/>
+                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="30" id="ONB-VC-003-c30"/>
+                                            <constraint firstAttribute="height" constant="30" id="ONB-VC-003-c31"/>
+                                        </constraints>
+                                    </view>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-brand">
+                                        <rect key="frame" x="37.999999999999993" y="2" width="69.333333333333314" height="24"/>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <stackView opaque="NO" contentMode="scaleToFill" spacing="4" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-progress">
+                                        <rect key="frame" x="279" y="12" width="74" height="4"/>
+                                        <subviews>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar0">
+                                                <rect key="frame" x="0.0" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.88" green="0.85999999999999999" blue="0.81999999999999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-003-c32"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-003-c33"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar1">
+                                                <rect key="frame" x="26" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.88" green="0.85999999999999999" blue="0.81999999999999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-003-c34"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-003-c35"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                            <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-bar2">
+                                                <rect key="frame" x="52" y="0.0" width="22" height="4"/>
+                                                <color key="backgroundColor" red="0.184" green="0.30199999999999999" blue="0.85899999999999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <constraints>
+                                                    <constraint firstAttribute="width" constant="22" id="ONB-VC-003-c36"/>
+                                                    <constraint firstAttribute="height" constant="4" id="ONB-VC-003-c37"/>
+                                                </constraints>
+                                                <userDefinedRuntimeAttributes>
+                                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
+                                                        <real key="value" value="2"/>
+                                                    </userDefinedRuntimeAttribute>
+                                                </userDefinedRuntimeAttributes>
+                                            </view>
+                                        </subviews>
+                                    </stackView>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstItem="ONB-VC-003-logo" firstAttribute="leading" secondItem="ONB-VC-003-header" secondAttribute="leading" id="ONB-VC-003-c38"/>
+                                    <constraint firstItem="ONB-VC-003-logo" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c39"/>
+                                    <constraint firstItem="ONB-VC-003-brand" firstAttribute="leading" secondItem="ONB-VC-003-logo" secondAttribute="trailing" constant="8" id="ONB-VC-003-c40"/>
+                                    <constraint firstItem="ONB-VC-003-brand" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c41"/>
+                                    <constraint firstItem="ONB-VC-003-progress" firstAttribute="trailing" secondItem="ONB-VC-003-header" secondAttribute="trailing" id="ONB-VC-003-c42"/>
+                                    <constraint firstItem="ONB-VC-003-progress" firstAttribute="centerY" secondItem="ONB-VC-003-header" secondAttribute="centerY" id="ONB-VC-003-c43"/>
+                                    <constraint firstAttribute="height" constant="28" id="ONB-VC-003-c44"/>
+                                </constraints>
+                            </view>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="top" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-text">
+                                <rect key="frame" x="20" y="123" width="353" height="90.666666666666686"/>
+                                <subviews>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-title">
+                                        <rect key="frame" x="0.0" y="0.0" width="161.33333333333334" height="67"/>
+                                        <string key="text">어디서, 어떻게
+여행하시나요?</string>
+                                        <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="28"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="지역과 이동수단을 기억해 두고, 다음 여행에도 활용해요." lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sub">
+                                        <rect key="frame" x="0.0" y="75" width="288" height="15.666666666666671"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                        <color key="textColor" red="0.5" green="0.5" blue="0.54000000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <nil key="highlightedColor"/>
+                                    </label>
+                                </subviews>
+                            </stackView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="자주 여행하는 지역" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sec1">
+                                <rect key="frame" x="20" y="237.66666666666666" width="353" height="14.333333333333343"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="12"/>
+                                <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-regions">
+                                <rect key="frame" x="20" y="262" width="353" height="98"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="98" id="ONB-VC-003-c4"/>
+                                </constraints>
+                                <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="ONB-VC-003-regions-layout">
+                                    <size key="itemSize" width="171" height="44"/>
+                                    <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                    <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                    <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                </collectionViewFlowLayout>
+                                <cells>
+                                    <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ChoiceCell" id="ONB-VC-003-rcell" customClass="ChoiceCell" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="171" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-003-rcell-content">
+                                            <rect key="frame" x="0.0" y="0.0" width="171" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선택" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-rcell-t">
+                                                    <rect key="frame" x="73.333333333333329" y="13.666666666666664" width="24.333333333333329" height="17"/>
+                                                    <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                                                    <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="centerX" secondItem="ONB-VC-003-rcell-content" secondAttribute="centerX" id="ONB-VC-003-c1"/>
+                                                <constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="centerY" secondItem="ONB-VC-003-rcell-content" secondAttribute="centerY" id="ONB-VC-003-c2"/>
+                                                <constraint firstItem="ONB-VC-003-rcell-t" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ONB-VC-003-rcell-content" secondAttribute="leading" constant="8" id="ONB-VC-003-c3"/>
+                                            </constraints>
+                                        </collectionViewCellContentView>
+                                        <connections>
+                                            <outlet property="titleLabel" destination="ONB-VC-003-rcell-t" id="ONB-VC-003-rcell-t-o"/>
+                                        </connections>
+                                    </collectionViewCell>
+                                </cells>
+                                <connections>
+                                    <outlet property="dataSource" destination="ONB-VC-003" id="ONB-VC-003-regions-ds"/>
+                                    <outlet property="delegate" destination="ONB-VC-003" id="ONB-VC-003-regions-dl"/>
+                                </connections>
+                            </collectionView>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선호하는 이동수단" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-sec2">
+                                <rect key="frame" x="20" y="382" width="353" height="14.333333333333314"/>
+                                <fontDescription key="fontDescription" type="boldSystem" pointSize="12"/>
+                                <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" scrollEnabled="NO" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-transports">
+                                <rect key="frame" x="20" y="406.33333333333331" width="353" height="98"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="98" id="ONB-VC-003-c8"/>
+                                </constraints>
+                                <collectionViewFlowLayout key="collectionViewLayout" minimumLineSpacing="10" minimumInteritemSpacing="10" id="ONB-VC-003-transports-layout">
+                                    <size key="itemSize" width="171" height="44"/>
+                                    <size key="headerReferenceSize" width="0.0" height="0.0"/>
+                                    <size key="footerReferenceSize" width="0.0" height="0.0"/>
+                                    <inset key="sectionInset" minX="0.0" minY="0.0" maxX="0.0" maxY="0.0"/>
+                                </collectionViewFlowLayout>
+                                <cells>
+                                    <collectionViewCell opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" reuseIdentifier="ChoiceCell" id="ONB-VC-003-mcell" customClass="ChoiceCell" customModule="TravelGuide" customModuleProvider="target">
+                                        <rect key="frame" x="0.0" y="0.0" width="171" height="44"/>
+                                        <autoresizingMask key="autoresizingMask"/>
+                                        <collectionViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" insetsLayoutMarginsFromSafeArea="NO" id="ONB-VC-003-mcell-content">
+                                            <rect key="frame" x="0.0" y="0.0" width="171" height="44"/>
+                                            <autoresizingMask key="autoresizingMask"/>
+                                            <subviews>
+                                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="선택" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-mcell-t">
+                                                    <rect key="frame" x="73.333333333333329" y="13.666666666666664" width="24.333333333333329" height="17"/>
+                                                    <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
+                                                    <color key="textColor" red="0.10000000000000001" green="0.10000000000000001" blue="0.14000000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                    <nil key="highlightedColor"/>
+                                                </label>
+                                            </subviews>
+                                            <constraints>
+                                                <constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="centerX" secondItem="ONB-VC-003-mcell-content" secondAttribute="centerX" id="ONB-VC-003-c5"/>
+                                                <constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="centerY" secondItem="ONB-VC-003-mcell-content" secondAttribute="centerY" id="ONB-VC-003-c6"/>
+                                                <constraint firstItem="ONB-VC-003-mcell-t" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="ONB-VC-003-mcell-content" secondAttribute="leading" constant="8" id="ONB-VC-003-c7"/>
+                                            </constraints>
+                                        </collectionViewCellContentView>
+                                        <connections>
+                                            <outlet property="titleLabel" destination="ONB-VC-003-mcell-t" id="ONB-VC-003-mcell-t-o"/>
+                                        </connections>
+                                    </collectionViewCell>
+                                </cells>
+                                <connections>
+                                    <outlet property="dataSource" destination="ONB-VC-003" id="ONB-VC-003-transports-ds"/>
+                                    <outlet property="delegate" destination="ONB-VC-003" id="ONB-VC-003-transports-dl"/>
+                                </connections>
+                            </collectionView>
+                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-buttons">
+                                <rect key="frame" x="16" y="673" width="361" height="110"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-button-1">
+                                        <rect key="frame" x="0.0" y="0.0" width="361" height="51"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="51" id="ONB-VC-003-c9"/>
+                                        </constraints>
+                                        <color key="tintColor" systemColor="systemIndigoColor"/>
+                                        <state key="normal" title="지도 열고 시작하기 →"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="지도 열고 시작하기 →"/>
+                                        <connections>
+                                            <segue destination="ONB-RF-001" kind="custom" identifier="finish-onboarding" customClass="FinishOnboardingSegue" customModule="TravelGuide" customModuleProvider="target" id="ONB-VC-003-button-1-segue"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="ONB-VC-003-back">
+                                        <rect key="frame" x="0.0" y="59" width="361" height="51"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="51" id="ONB-VC-003-c10"/>
+                                        </constraints>
+                                        <color key="tintColor" systemColor="systemIndigoColor"/>
+                                        <state key="normal" title="‹ 이전"/>
+                                        <buttonConfiguration key="configuration" style="plain" title="‹ 이전"/>
+                                        <connections>
+                                            <action selector="goBack:" destination="ONB-VC-003" eventType="touchUpInside" id="ONB-VC-003-back-action"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="ONB-VC-003-safe"/>
+                        <color key="backgroundColor" red="1" green="0.97299999999999998" blue="0.92500000000000004" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <constraints>
+                            <constraint firstItem="ONB-VC-003-text" firstAttribute="top" secondItem="ONB-VC-003-header" secondAttribute="bottom" constant="24" id="ONB-VC-003-c11"/>
+                            <constraint firstItem="ONB-VC-003-text" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c12"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-text" secondAttribute="trailing" constant="20" id="ONB-VC-003-c13"/>
+                            <constraint firstItem="ONB-VC-003-sec1" firstAttribute="top" secondItem="ONB-VC-003-text" secondAttribute="bottom" constant="24" id="ONB-VC-003-c14"/>
+                            <constraint firstItem="ONB-VC-003-sec1" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c15"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-sec1" secondAttribute="trailing" constant="20" id="ONB-VC-003-c16"/>
+                            <constraint firstItem="ONB-VC-003-regions" firstAttribute="top" secondItem="ONB-VC-003-sec1" secondAttribute="bottom" constant="10" id="ONB-VC-003-c17"/>
+                            <constraint firstItem="ONB-VC-003-regions" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c18"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-regions" secondAttribute="trailing" constant="20" id="ONB-VC-003-c19"/>
+                            <constraint firstItem="ONB-VC-003-sec2" firstAttribute="top" secondItem="ONB-VC-003-regions" secondAttribute="bottom" constant="22" id="ONB-VC-003-c20"/>
+                            <constraint firstItem="ONB-VC-003-sec2" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c21"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-sec2" secondAttribute="trailing" constant="20" id="ONB-VC-003-c22"/>
+                            <constraint firstItem="ONB-VC-003-transports" firstAttribute="top" secondItem="ONB-VC-003-sec2" secondAttribute="bottom" constant="10" id="ONB-VC-003-c23"/>
+                            <constraint firstItem="ONB-VC-003-transports" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c24"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-transports" secondAttribute="trailing" constant="20" id="ONB-VC-003-c25"/>
+                            <constraint firstItem="ONB-VC-003-buttons" firstAttribute="top" relation="greaterThanOrEqual" secondItem="ONB-VC-003-transports" secondAttribute="bottom" constant="16" id="ONB-VC-003-c26"/>
+                            <constraint firstItem="ONB-VC-003-buttons" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="16" id="ONB-VC-003-c27"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-buttons" secondAttribute="trailing" constant="16" id="ONB-VC-003-c28"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="bottom" secondItem="ONB-VC-003-buttons" secondAttribute="bottom" id="ONB-VC-003-c29"/>
+                            <constraint firstItem="ONB-VC-003-header" firstAttribute="top" secondItem="ONB-VC-003-safe" secondAttribute="top" constant="12" id="ONB-VC-003-c45"/>
+                            <constraint firstItem="ONB-VC-003-header" firstAttribute="leading" secondItem="ONB-VC-003-safe" secondAttribute="leading" constant="20" id="ONB-VC-003-c46"/>
+                            <constraint firstItem="ONB-VC-003-safe" firstAttribute="trailing" secondItem="ONB-VC-003-header" secondAttribute="trailing" constant="20" id="ONB-VC-003-c47"/>
+                        </constraints>
+                    </view>
+                    <navigationItem key="navigationItem" id="ONB-VC-003-navigationItem"/>
+                    <connections>
+                        <outlet property="regionCollectionView" destination="ONB-VC-003-regions" id="ONB-VC-003-regions-o"/>
+                        <outlet property="transportCollectionView" destination="ONB-VC-003-transports" id="ONB-VC-003-transports-o"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="ONB-VC-003-firstResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1120" y="0.0"/>
+        </scene>
+        <!--제주사이 첫 대화-->
         <scene sceneID="CHT-VC-scene">
             <objects>
                 <viewController restorationIdentifier="chatOnboarding" storyboardIdentifier="chatOnboarding" title="제주사이 첫 대화" id="CHT-VC" customClass="ChatOnboardingViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
@@ -259,46 +755,34 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-header">
-                                <rect key="frame" x="16" y="65" width="361" height="44"/>
+                                <rect key="frame" x="16" y="119" width="361" height="44"/>
                                 <subviews>
                                     <view contentMode="redraw" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-logo" customClass="BrandMarkView" customModule="TravelGuide" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="7" width="30" height="30"/>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="30" id="CHT-logo-w"/>
                                             <constraint firstAttribute="height" constant="30" id="CHT-logo-h"/>
+                                            <constraint firstAttribute="width" constant="30" id="CHT-logo-w"/>
                                         </constraints>
                                     </view>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-brand">
-                                        <rect key="frame" x="38" y="10" width="80" height="24"/>
+                                        <rect key="frame" x="37.999999999999993" y="10" width="69.333333333333314" height="24"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                        <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-language">
-                                        <rect key="frame" x="237" y="0.0" width="124" height="44"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="44" id="CHT-lang-h"/>
-                                        </constraints>
-                                        <buttonConfiguration key="configuration" style="filled" title="한국어" image="globe" catalog="system" cornerStyle="capsule" imagePadding="6">
-                                            <color key="baseForegroundColor" red="0.14" green="0.15" blue="0.19" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                            <color key="baseBackgroundColor" red="1" green="0.9804" blue="0.9412" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        </buttonConfiguration>
-                                    </button>
                                 </subviews>
                                 <constraints>
-                                    <constraint firstAttribute="height" constant="44" id="CHT-header-h"/>
-                                    <constraint firstItem="CHT-language" firstAttribute="centerY" secondItem="CHT-header" secondAttribute="centerY" id="CHT-lang-y"/>
-                                    <constraint firstAttribute="trailing" secondItem="CHT-language" secondAttribute="trailing" id="CHT-lang-r"/>
-                                    <constraint firstItem="CHT-language" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="CHT-brand" secondAttribute="trailing" constant="8" id="CHT-lang-l"/>
-                                    <constraint firstItem="CHT-logo" firstAttribute="leading" secondItem="CHT-header" secondAttribute="leading" id="CHT-header-l"/>
-                                    <constraint firstItem="CHT-logo" firstAttribute="centerY" secondItem="CHT-header" secondAttribute="centerY" id="CHT-header-cy"/>
                                     <constraint firstItem="CHT-brand" firstAttribute="leading" secondItem="CHT-logo" secondAttribute="trailing" constant="8" id="CHT-header-b"/>
                                     <constraint firstItem="CHT-brand" firstAttribute="centerY" secondItem="CHT-header" secondAttribute="centerY" id="CHT-header-bc"/>
+                                    <constraint firstItem="CHT-logo" firstAttribute="centerY" secondItem="CHT-header" secondAttribute="centerY" id="CHT-header-cy"/>
+                                    <constraint firstAttribute="height" constant="44" id="CHT-header-h"/>
+                                    <constraint firstItem="CHT-logo" firstAttribute="leading" secondItem="CHT-header" secondAttribute="leading" id="CHT-header-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="CHT-brand" secondAttribute="trailing" id="CHT-header-r"/>
                                 </constraints>
                             </view>
                             <view clipsSubviews="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-hero">
-                                <rect key="frame" x="16" y="109" width="361" height="300"/>
+                                <rect key="frame" x="16" y="171" width="361" height="300"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-weatherEffects" customClass="OnboardingWeatherView" customModule="TravelGuide" customModuleProvider="target">
                                         <rect key="frame" x="0.0" y="0.0" width="361" height="300"/>
@@ -307,26 +791,36 @@
                                         </connections>
                                     </view>
                                     <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="JejuToken" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-art">
-                                        <rect key="frame" x="51.5" y="21" width="258" height="258"/>
+                                        <rect key="frame" x="51.666666666666686" y="21" width="258" height="258"/>
                                         <accessibility key="accessibilityConfiguration" label="귤이 올라간 제주 미니어처 일러스트">
                                             <bool key="isElement" value="YES"/>
                                         </accessibility>
+                                        <constraints>
+                                            <constraint firstAttribute="width" secondItem="CHT-art" secondAttribute="height" id="CHT-hero-ar"/>
+                                        </constraints>
                                     </imageView>
                                     <view opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-foreground">
                                         <rect key="frame" x="0.0" y="0.0" width="361" height="300"/>
                                         <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                     </view>
-                                    <stackView opaque="NO" contentMode="scaleToFill" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-locChip">
-                                        <rect key="frame" x="12" y="12" width="140" height="28"/>
+                                    <stackView opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-locChip">
+                                        <rect key="frame" x="12" y="12" width="116" height="24"/>
                                         <subviews>
-                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="⌖ 서부 · 애월/한림" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-loc">
-                                                <rect key="frame" x="10" y="5" width="120" height="18"/>
+                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-loc">
+                                                <rect key="frame" x="10" y="5" width="96" height="14"/>
                                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="11"/>
-                                                <color key="textColor" red="0.1255" green="0.1255" blue="0.1647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                                <nil key="highlightedColor"/>
-                                            </label>
+                                                <state key="normal" title="⌖ 위치 확인">
+                                                    <color key="titleColor" red="0.1255" green="0.1255" blue="0.16470000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                </state>
+                                                <connections>
+                                                    <action selector="retryLocation:" destination="CHT-VC" eventType="touchUpInside" id="CHT-loc-retry"/>
+                                                </connections>
+                                            </button>
                                         </subviews>
-                                        <color key="backgroundColor" red="1" green="0.9922" blue="0.9686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="backgroundColor" red="1" green="0.99219999999999997" blue="0.96860000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstAttribute="width" constant="116" id="CHT-locChip-width"/>
+                                        </constraints>
                                         <edgeInsets key="layoutMargins" top="5" left="10" bottom="5" right="10"/>
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
@@ -334,17 +828,20 @@
                                             </userDefinedRuntimeAttribute>
                                         </userDefinedRuntimeAttributes>
                                     </stackView>
-                                    <stackView opaque="NO" contentMode="scaleToFill" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-wxChip">
-                                        <rect key="frame" x="150" y="260" width="199" height="28"/>
+                                    <stackView opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-wxChip">
+                                        <rect key="frame" x="228" y="264" width="121" height="24"/>
                                         <subviews>
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="맑음 · 8°C · 바람 잔잔" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-wx">
-                                                <rect key="frame" x="10" y="5" width="179" height="18"/>
+                                                <rect key="frame" x="10" y="5" width="101" height="14"/>
                                                 <fontDescription key="fontDescription" type="boldSystem" pointSize="11"/>
-                                                <color key="textColor" red="0.1255" green="0.1255" blue="0.1647" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" red="0.1255" green="0.1255" blue="0.16470000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
-                                        <color key="backgroundColor" red="1" green="0.9922" blue="0.9686" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="backgroundColor" red="1" green="0.99219999999999997" blue="0.96860000000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="24" id="CHT-wxChip-height"/>
+                                        </constraints>
                                         <edgeInsets key="layoutMargins" top="5" left="10" bottom="5" right="10"/>
                                         <userDefinedRuntimeAttributes>
                                             <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
@@ -353,26 +850,26 @@
                                         </userDefinedRuntimeAttributes>
                                     </stackView>
                                 </subviews>
-                                <color key="backgroundColor" red="0.6118" green="0.8039" blue="0.8784" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                <color key="backgroundColor" red="0.61180000000000001" green="0.80389999999999995" blue="0.87839999999999996" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                 <constraints>
-                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="190" priority="752" id="CHT-heroMin"/>
-                                    <constraint firstAttribute="height" relation="lessThanOrEqual" constant="300" id="CHT-heroMax"/>
-                                    <constraint firstItem="CHT-weatherEffects" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" id="CHT-fx-t"/>
-                                    <constraint firstItem="CHT-weatherEffects" firstAttribute="leading" secondItem="CHT-hero" secondAttribute="leading" id="CHT-fx-l"/>
-                                    <constraint firstAttribute="trailing" secondItem="CHT-weatherEffects" secondAttribute="trailing" id="CHT-fx-r"/>
-                                    <constraint firstAttribute="bottom" secondItem="CHT-weatherEffects" secondAttribute="bottom" id="CHT-fx-b"/>
-                                    <constraint firstItem="CHT-foreground" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" id="CHT-front-t"/>
+                                    <constraint firstItem="CHT-locChip" firstAttribute="height" secondItem="CHT-wxChip" secondAttribute="height" id="CHT-chip-equalHeight"/>
+                                    <constraint firstAttribute="bottom" secondItem="CHT-foreground" secondAttribute="bottom" id="CHT-front-b"/>
                                     <constraint firstItem="CHT-foreground" firstAttribute="leading" secondItem="CHT-hero" secondAttribute="leading" id="CHT-front-l"/>
                                     <constraint firstAttribute="trailing" secondItem="CHT-foreground" secondAttribute="trailing" id="CHT-front-r"/>
-                                    <constraint firstAttribute="bottom" secondItem="CHT-foreground" secondAttribute="bottom" id="CHT-front-b"/>
+                                    <constraint firstItem="CHT-foreground" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" id="CHT-front-t"/>
+                                    <constraint firstAttribute="bottom" secondItem="CHT-weatherEffects" secondAttribute="bottom" id="CHT-fx-b"/>
+                                    <constraint firstItem="CHT-weatherEffects" firstAttribute="leading" secondItem="CHT-hero" secondAttribute="leading" id="CHT-fx-l"/>
+                                    <constraint firstAttribute="trailing" secondItem="CHT-weatherEffects" secondAttribute="trailing" id="CHT-fx-r"/>
+                                    <constraint firstItem="CHT-weatherEffects" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" id="CHT-fx-t"/>
+                                    <constraint firstItem="CHT-art" firstAttribute="height" secondItem="CHT-hero" secondAttribute="height" multiplier="0.86" id="CHT-hero-ah"/>
                                     <constraint firstItem="CHT-art" firstAttribute="centerX" secondItem="CHT-hero" secondAttribute="centerX" id="CHT-hero-ax"/>
                                     <constraint firstItem="CHT-art" firstAttribute="centerY" secondItem="CHT-hero" secondAttribute="centerY" id="CHT-hero-ay"/>
-                                    <constraint firstItem="CHT-art" firstAttribute="height" secondItem="CHT-hero" secondAttribute="height" multiplier="0.86" id="CHT-hero-ah"/>
-                                    <constraint firstItem="CHT-art" firstAttribute="width" secondItem="CHT-art" secondAttribute="height" multiplier="1" id="CHT-hero-ar"/>
-                                    <constraint firstItem="CHT-locChip" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" constant="12" id="CHT-hero-lt"/>
                                     <constraint firstItem="CHT-locChip" firstAttribute="leading" secondItem="CHT-hero" secondAttribute="leading" constant="12" id="CHT-hero-ll"/>
+                                    <constraint firstItem="CHT-locChip" firstAttribute="top" secondItem="CHT-hero" secondAttribute="top" constant="12" id="CHT-hero-lt"/>
                                     <constraint firstAttribute="bottom" secondItem="CHT-wxChip" secondAttribute="bottom" constant="12" id="CHT-hero-wb"/>
                                     <constraint firstAttribute="trailing" secondItem="CHT-wxChip" secondAttribute="trailing" constant="12" id="CHT-hero-wt"/>
+                                    <constraint firstAttribute="height" relation="lessThanOrEqual" constant="300" id="CHT-heroMax"/>
+                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="752" constant="190" id="CHT-heroMin"/>
                                 </constraints>
                                 <userDefinedRuntimeAttributes>
                                     <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
@@ -380,49 +877,54 @@
                                     </userDefinedRuntimeAttribute>
                                 </userDefinedRuntimeAttributes>
                             </view>
-                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-scroll">
+                            <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" ambiguous="YES" alwaysBounceVertical="YES" keyboardDismissMode="onDrag" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-scroll">
                                 <rect key="frame" x="0.0" y="417" width="393" height="331"/>
                                 <subviews>
-                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-chat">
-                                        <rect key="frame" x="16" y="12" width="361" height="40"/>
+                                    <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-chat">
+                                        <rect key="frame" x="16" y="12" width="361" height="71.333333333333329"/>
                                         <subviews>
-                                            <label opaque="NO" contentMode="left" text="제주 사는 친구 · 방금" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-speaker">
+                                            <label opaque="NO" contentMode="left" text="제주 사는 친구 · 방금" lineBreakMode="tailTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-speaker">
+                                                <rect key="frame" x="0.0" y="0.0" width="361" height="13.333333333333334"/>
                                                 <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="11"/>
-                                                <color key="textColor" red="0.43" green="0.40" blue="0.44" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" red="0.42999999999999999" green="0.40000000000000002" blue="0.44" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                             </label>
-                                            <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-messages">
-                                                <rect key="frame" x="0.0" y="0.0" width="361" height="40"/>
+                                            <stackView opaque="NO" contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-messages">
+                                                <rect key="frame" x="0.0" y="21.333333333333371" width="361" height="50"/>
                                             </stackView>
-                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="trailing" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-replies">
-                                                <rect key="frame" x="0.0" y="40" width="361" height="0.0"/>
+                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="bottom" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-replies">
+                                                <rect key="frame" x="0.0" y="71.333333333333371" width="361" height="0.0"/>
                                             </stackView>
-                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="trailing" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-completion">
+                                            <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="bottom" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-completion">
+                                                <rect key="frame" x="0.0" y="71.333333333333371" width="361" height="0.0"/>
                                                 <subviews>
                                                     <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-completionRow">
+                                                        <rect key="frame" x="194.33333333333337" y="0.0" width="166.66666666666663" height="0.0"/>
                                                         <subviews>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-reset">
+                                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-reset">
+                                                                <rect key="frame" x="0.0" y="0.0" width="44" height="0.0"/>
+                                                                <accessibility key="accessibilityConfiguration" label="대화 초기화"/>
                                                                 <constraints>
+                                                                    <constraint firstAttribute="height" priority="999" constant="44" id="CHT-reset-h"/>
                                                                     <constraint firstAttribute="width" constant="44" id="CHT-reset-w"/>
-                                                                    <constraint firstAttribute="height" constant="44" priority="999" id="CHT-reset-h"/>
                                                                 </constraints>
                                                                 <buttonConfiguration key="configuration" style="filled" image="arrow.counterclockwise" catalog="system" cornerStyle="capsule">
-                                                                    <color key="baseForegroundColor" red="0.188235" green="0.286275" blue="0.847059" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                                                    <color key="baseBackgroundColor" red="0.925490" green="0.929412" blue="0.996078" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                     <directionalEdgeInsets key="contentInsets" top="0.0" leading="0.0" bottom="0.0" trailing="0.0"/>
+                                                                    <color key="baseForegroundColor" red="0.18823500000000001" green="0.286275" blue="0.84705900000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                                    <color key="baseBackgroundColor" red="0.92549000000000003" green="0.92941200000000002" blue="0.99607800000000002" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                 </buttonConfiguration>
-                                                                <accessibility key="accessibilityConfiguration" label="대화 초기화"/>
                                                                 <connections>
                                                                     <action selector="resetConversation:" destination="CHT-VC" eventType="touchUpInside" id="CHT-reset-action"/>
                                                                 </connections>
                                                             </button>
-                                                            <button opaque="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-map">
+                                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-map">
+                                                                <rect key="frame" x="51.999999999999979" y="0.0" width="114.66666666666669" height="0.0"/>
                                                                 <constraints>
-                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="44" priority="999" id="CHT-map-h"/>
+                                                                    <constraint firstAttribute="height" relation="greaterThanOrEqual" priority="999" constant="44" id="CHT-map-h"/>
                                                                 </constraints>
                                                                 <buttonConfiguration key="configuration" style="filled" title="지도 열기 →" cornerStyle="capsule">
-                                                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                    <color key="baseBackgroundColor" red="0.188235" green="0.286275" blue="0.847059" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                     <directionalEdgeInsets key="contentInsets" top="8" leading="16" bottom="8" trailing="16"/>
+                                                                    <color key="baseForegroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                                                    <color key="baseBackgroundColor" red="0.18823500000000001" green="0.286275" blue="0.84705900000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                                                 </buttonConfiguration>
                                                                 <connections>
                                                                     <action selector="openMap:" destination="CHT-VC" eventType="touchUpInside" id="CHT-map-action"/>
@@ -435,88 +937,54 @@
                                         </subviews>
                                     </stackView>
                                 </subviews>
+                                <viewLayoutGuide key="contentLayoutGuide" id="CHT-scroll-content"/>
+                                <viewLayoutGuide key="frameLayoutGuide" id="CHT-scroll-frame"/>
                                 <constraints>
-                                    <constraint firstItem="CHT-chat" firstAttribute="top" secondItem="CHT-scroll" secondAttribute="top" constant="12" id="CHT-sc-t"/>
-                                    <constraint firstItem="CHT-chat" firstAttribute="leading" secondItem="CHT-scroll" secondAttribute="leading" constant="16" id="CHT-sc-l"/>
-                                    <constraint firstAttribute="trailing" secondItem="CHT-chat" secondAttribute="trailing" constant="16" id="CHT-sc-r"/>
-                                    <constraint firstAttribute="bottom" secondItem="CHT-chat" secondAttribute="bottom" constant="12" id="CHT-sc-b"/>
-                                    <constraint firstItem="CHT-chat" firstAttribute="width" secondItem="CHT-scroll" secondAttribute="width" constant="-32" id="CHT-sc-w"/>
+                                    <constraint firstItem="CHT-scroll-content" firstAttribute="bottom" secondItem="CHT-chat" secondAttribute="bottom" constant="12" id="CHT-sc-b"/>
+                                    <constraint firstItem="CHT-chat" firstAttribute="leading" secondItem="CHT-scroll-content" secondAttribute="leading" constant="16" id="CHT-sc-l"/>
+                                    <constraint firstItem="CHT-scroll-content" firstAttribute="trailing" secondItem="CHT-chat" secondAttribute="trailing" constant="16" id="CHT-sc-r"/>
+                                    <constraint firstItem="CHT-chat" firstAttribute="top" secondItem="CHT-scroll-content" secondAttribute="top" constant="12" id="CHT-sc-t"/>
+                                    <constraint firstItem="CHT-chat" firstAttribute="width" secondItem="CHT-scroll-frame" secondAttribute="width" constant="-32" id="CHT-sc-w"/>
                                 </constraints>
                             </scrollView>
-                            <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="8" layoutMarginsRelativeArrangement="YES" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-input">
-                                <rect key="frame" x="16" y="750" width="361" height="52"/>
-                                <subviews>
-                                    <textField opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="left" contentVerticalAlignment="center" placeholder="자세한 여행 취향을 작성해 보세요." minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-field">
-                                        <rect key="frame" x="14" y="4" width="290" height="44"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="44" id="CHT-field-h"/>
-                                        </constraints>
-                                        <fontDescription key="fontDescription" type="system" pointSize="15"/>
-                                        <textInputTraits key="textInputTraits" returnKeyType="send" enablesReturnKeyAutomatically="YES"/>
-                                    </textField>
-                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-send">
-                                        <rect key="frame" x="312" y="4" width="44" height="44"/>
-                                        <constraints>
-                                            <constraint firstAttribute="width" constant="44" id="CHT-send-w"/>
-                                            <constraint firstAttribute="height" constant="44" id="CHT-send-h"/>
-                                        </constraints>
-                                        <color key="tintColor" red="0.9569" green="0.4784" blue="0.1922" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        <state key="normal" title="↑"/>
-                                        <buttonConfiguration key="configuration" style="filled" title="↑" cornerStyle="capsule"/>
-                                        <accessibility key="accessibilityConfiguration" label="보내기"/>
-                                    </button>
-                                </subviews>
-                                <color key="backgroundColor" red="1" green="0.9804" blue="0.9412" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                <edgeInsets key="layoutMargins" top="4" left="14" bottom="4" right="5"/>
-                                <userDefinedRuntimeAttributes>
-                                    <userDefinedRuntimeAttribute type="number" keyPath="layer.cornerRadius">
-                                        <real key="value" value="26"/>
-                                    </userDefinedRuntimeAttribute>
-                                </userDefinedRuntimeAttributes>
-                            </stackView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="CHT-safe"/>
-                        <color key="backgroundColor" red="0.9725" green="0.9490" blue="0.9098" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.97250000000000003" green="0.94899999999999995" blue="0.90980000000000005" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="CHT-header" firstAttribute="top" secondItem="CHT-safe" secondAttribute="top" constant="6" id="CHT-r-ht"/>
-                            <constraint firstItem="CHT-header" firstAttribute="leading" secondItem="CHT-view" secondAttribute="leading" constant="16" id="CHT-r-hl"/>
-                            <constraint firstAttribute="trailing" secondItem="CHT-header" secondAttribute="trailing" constant="16" id="CHT-r-hr"/>
+                            <constraint firstItem="CHT-hero" firstAttribute="height" secondItem="CHT-safe" secondAttribute="height" multiplier="0.34" priority="750" id="CHT-heroH"/>
+                            <constraint firstItem="CHT-hero" firstAttribute="leading" secondItem="CHT-scroll" secondAttribute="leading" constant="16" id="CHT-r-gl"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="trailing" secondItem="CHT-hero" secondAttribute="trailing" constant="16" id="CHT-r-gr"/>
                             <constraint firstItem="CHT-hero" firstAttribute="top" secondItem="CHT-header" secondAttribute="bottom" constant="8" id="CHT-r-gt"/>
-                            <constraint firstItem="CHT-hero" firstAttribute="height" secondItem="CHT-view" secondAttribute="height" multiplier="0.36" priority="750" id="CHT-heroH"/>
-                            <constraint firstItem="CHT-scroll" firstAttribute="height" relation="greaterThanOrEqual" constant="64" priority="751" id="CHT-scrollMin"/>
-                            <constraint firstItem="CHT-hero" firstAttribute="leading" secondItem="CHT-view" secondAttribute="leading" constant="16" id="CHT-r-gl"/>
-                            <constraint firstAttribute="trailing" secondItem="CHT-hero" secondAttribute="trailing" constant="16" id="CHT-r-gr"/>
+                            <constraint firstItem="CHT-header" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="CHT-view" secondAttribute="leading" constant="16" id="CHT-r-hl"/>
+                            <constraint firstItem="CHT-header" firstAttribute="centerX" secondItem="CHT-safe" secondAttribute="centerX" id="CHT-r-hc"/>
+                            <constraint firstItem="CHT-header" firstAttribute="top" secondItem="CHT-safe" secondAttribute="top" constant="6" id="CHT-r-ht"/>
+                            <constraint firstItem="CHT-safe" firstAttribute="bottom" secondItem="CHT-scroll" secondAttribute="bottom" constant="10" id="CHT-r-sb"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="centerX" secondItem="CHT-safe" secondAttribute="centerX" id="CHT-scroll-center"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="width" relation="lessThanOrEqual" constant="680" id="CHT-scroll-maxWidth"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="width" secondItem="CHT-safe" secondAttribute="width" priority="999" id="CHT-scroll-fillWidth"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="width" relation="lessThanOrEqual" secondItem="CHT-safe" secondAttribute="width" id="CHT-scroll-safeWidth"/>
                             <constraint firstItem="CHT-scroll" firstAttribute="top" secondItem="CHT-hero" secondAttribute="bottom" constant="8" id="CHT-r-st"/>
-                            <constraint firstItem="CHT-scroll" firstAttribute="leading" secondItem="CHT-view" secondAttribute="leading" id="CHT-r-sl"/>
-                            <constraint firstAttribute="trailing" secondItem="CHT-scroll" secondAttribute="trailing" id="CHT-r-sr"/>
-                            <constraint firstItem="CHT-input" firstAttribute="top" secondItem="CHT-scroll" secondAttribute="bottom" constant="10" id="CHT-r-sb"/>
-                            <constraint firstItem="CHT-input" firstAttribute="leading" secondItem="CHT-view" secondAttribute="leading" constant="16" id="CHT-r-il"/>
-                            <constraint firstAttribute="trailing" secondItem="CHT-input" secondAttribute="trailing" constant="16" id="CHT-r-ir"/>
-                            <constraint firstItem="CHT-safe" firstAttribute="bottom" secondItem="CHT-input" secondAttribute="bottom" constant="10" id="CHT-inputB"/>
+                            <constraint firstItem="CHT-scroll" firstAttribute="height" relation="greaterThanOrEqual" secondItem="CHT-safe" secondAttribute="height" multiplier="0.42" priority="753" id="CHT-scrollMin"/>
                         </constraints>
                     </view>
                     <connections>
-                        <outlet property="languageButton" destination="CHT-language" id="CHT-o-lang"/>
-                        <outlet property="speakerLabel" destination="CHT-speaker" id="CHT-o-speaker"/>
                         <outlet property="brandLabel" destination="CHT-brand" id="CHT-o-brand"/>
-                        <outlet property="illustration" destination="CHT-art" id="CHT-o-art"/>
-                        <outlet property="mapButton" destination="CHT-map" id="CHT-o-map"/>
-                        <outlet property="resetButton" destination="CHT-reset" id="CHT-o-reset"/>
                         <outlet property="chatScroll" destination="CHT-scroll" id="CHT-o-scroll"/>
                         <outlet property="chatStack" destination="CHT-messages" id="CHT-o-chat"/>
                         <outlet property="completionActions" destination="CHT-completion" id="CHT-o-completion"/>
-                        <outlet property="weatherEffects" destination="CHT-weatherEffects" id="CHT-o-fx"/>
-                        <outlet property="inputBottom" destination="CHT-inputB" id="CHT-o-inb"/>
-                        <outlet property="inputField" destination="CHT-field" id="CHT-o-field"/>
-                        <outlet property="locationLabel" destination="CHT-loc" id="CHT-o-loc"/>
+                        <outlet property="illustration" destination="CHT-art" id="CHT-o-art"/>
+                        <outlet property="locationButton" destination="CHT-loc" id="CHT-o-loc"/>
+                        <outlet property="mapButton" destination="CHT-map" id="CHT-o-map"/>
                         <outlet property="repliesStack" destination="CHT-replies" id="CHT-o-replies"/>
-                        <outlet property="sendButton" destination="CHT-send" id="CHT-o-send"/>
+                        <outlet property="resetButton" destination="CHT-reset" id="CHT-o-reset"/>
+                        <outlet property="speakerLabel" destination="CHT-speaker" id="CHT-o-speaker"/>
+                        <outlet property="weatherEffects" destination="CHT-weatherEffects" id="CHT-o-fx"/>
                         <outlet property="weatherLabel" destination="CHT-wx" id="CHT-o-wx"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CHT-firstResponder" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-700" y="0.0"/>
+            <point key="canvasLocation" x="-729" y="773"/>
         </scene>
         <!--journeyTabs-->
         <scene sceneID="ONB-RF-001-scene">
@@ -526,20 +994,42 @@
             </objects>
             <point key="canvasLocation" x="2339" y="0.0"/>
         </scene>
+        <!--Trip Dates View Controller-->
         <scene sceneID="TRP-SC-001">
             <objects>
                 <viewController storyboardIdentifier="tripDates" id="TRP-VC-001" customClass="TripDatesViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" id="TRP-VW-001">
-                        <rect key="frame" x="0" y="0" width="393" height="852"/>
+                    <view key="view" contentMode="scaleToFill" id="TRP-VW-001">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
                         <subviews>
-                            <stackView axis="vertical" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-ST-001">
-                                <rect key="frame" x="20" y="83" width="353" height="570"/>
+                            <stackView contentMode="scaleToFill" ambiguous="YES" axis="vertical" spacing="14" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-ST-001">
+                                <rect key="frame" x="20" y="83" width="353" height="544"/>
                                 <subviews>
-                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" contentHorizontalAlignment="right" id="TRP-BT-001"><buttonConfiguration key="configuration" style="plain" image="xmark.circle.fill" catalog="system"/><connections><action selector="cancel" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-001"/></connections></button>
-                                    <label opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" text="여행 기간 선택" numberOfLines="0" id="TRP-LB-001"><fontDescription key="fontDescription" type="boldSystem" pointSize="21"/></label>
-                                    <view translatesAutoresizingMaskIntoConstraints="NO" id="TRP-CA-001" customClass="UICalendarView"><rect key="frame" x="0" y="92" width="353" height="360"/></view>
-                                    <label opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" textAlignment="center" text="날짜를 선택해 줘" numberOfLines="0" id="TRP-LB-002"><fontDescription key="fontDescription" type="system" pointSize="15"/></label>
-                                    <button buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-BT-002"><buttonConfiguration key="configuration" style="filled" title="여행 기간 확정" buttonSize="large" cornerStyle="large"/><connections><action selector="confirm" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-002"/></connections></button>
+                                    <button contentMode="scaleToFill" contentHorizontalAlignment="right" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-BT-001">
+                                        <rect key="frame" x="0.0" y="0.0" width="353" height="34.333333333333336"/>
+                                        <buttonConfiguration key="configuration" style="plain" image="xmark.circle.fill" catalog="system"/>
+                                        <connections>
+                                            <action selector="cancel" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-001"/>
+                                        </connections>
+                                    </button>
+                                    <label opaque="NO" contentMode="scaleToFill" text="여행 기간 선택" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-LB-001">
+                                        <rect key="frame" x="0.0" y="48.333333333333329" width="353" height="25.333333333333329"/>
+                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="21"/>
+                                    </label>
+                                    <view contentMode="scaleToFill" ambiguous="YES" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-CA-001" customClass="UICalendarView">
+                                        <rect key="frame" x="0.0" y="87.666666666666629" width="353" height="360"/>
+                                    </view>
+                                    <label opaque="NO" contentMode="scaleToFill" ambiguous="YES" text="날짜를 선택해 줘" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-LB-002">
+                                        <rect key="frame" x="0.0" y="461.66666666666663" width="353" height="18"/>
+                                        <fontDescription key="fontDescription" type="system" pointSize="15"/>
+                                    </label>
+                                    <button contentMode="scaleToFill" ambiguous="YES" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="TRP-BT-002">
+                                        <rect key="frame" x="0.0" y="493.66666666666657" width="353" height="50.333333333333314"/>
+                                        <buttonConfiguration key="configuration" style="filled" title="여행 기간 확정" cornerStyle="large" buttonSize="large"/>
+                                        <connections>
+                                            <action selector="confirm" destination="TRP-VC-001" eventType="touchUpInside" id="TRP-AC-002"/>
+                                        </connections>
+                                    </button>
                                 </subviews>
                             </stackView>
                         </subviews>
@@ -553,9 +1043,9 @@
                     </view>
                     <connections>
                         <outlet property="calendarView" destination="TRP-CA-001" id="TRP-OT-001"/>
+                        <outlet property="confirmButton" destination="TRP-BT-002" id="TRP-OT-005"/>
                         <outlet property="heading" destination="TRP-LB-001" id="TRP-OT-002"/>
                         <outlet property="summary" destination="TRP-LB-002" id="TRP-OT-003"/>
-                        <outlet property="confirmButton" destination="TRP-BT-002" id="TRP-OT-005"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TRP-FR-001" sceneMemberID="firstResponder"/>
@@ -564,11 +1054,11 @@
         </scene>
     </scenes>
     <resources>
-        <image name="JejuToken" width="283" height="283"/>
-        <image name="arrow.counterclockwise" catalog="system" width="128" height="122"/>
-        <image name="globe" catalog="system" width="128" height="123"/>
+        <image name="JejuToken" width="283.33334350585938" height="283.33334350585938"/>
+        <image name="arrow.counterclockwise" catalog="system" width="107" height="128"/>
+        <image name="xmark.circle.fill" catalog="system" width="128" height="128"/>
         <systemColor name="systemIndigoColor">
-            <color red="0.3803921569" green="0.33333333329999998" blue="0.96078431369999995" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+            <color red="0.38039215686274508" green="0.33333333333333331" blue="0.96078431372549022" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
         </systemColor>
     </resources>
 </document>

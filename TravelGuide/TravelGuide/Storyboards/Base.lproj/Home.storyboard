@@ -626,7 +626,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-VC-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1314" y="796"/>
+            <point key="canvasLocation" x="1315" y="0"/>
         </scene>
         <!--mood-->
         <scene sceneID="HOM-RF-001-scene">
@@ -634,7 +634,7 @@
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="mood" id="HOM-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1905" y="1311"/>
+            <point key="canvasLocation" x="429" y="11"/>
         </scene>
         <!--weather-->
         <scene sceneID="HOM-RF-002-scene">
@@ -642,7 +642,7 @@
                 <viewControllerPlaceholder storyboardName="Weather" referencedIdentifier="weather" id="HOM-RF-002" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-002-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2815" y="1311"/>
+            <point key="canvasLocation" x="504" y="868"/>
         </scene>
         <!--hallaCourse-->
         <scene sceneID="HOM-RF-003-scene">
@@ -650,7 +650,7 @@
                 <viewControllerPlaceholder storyboardName="Hallasan" referencedIdentifier="hallaCourse" id="HOM-RF-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3215" y="1311"/>
+            <point key="canvasLocation" x="-919" y="868"/>
         </scene>
     </scenes>
     <resources>

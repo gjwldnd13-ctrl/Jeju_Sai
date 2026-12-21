@@ -209,16 +209,15 @@ class ImmersiveFlowViewController: ViewController {
                 let ids = JejuSample.proposal(active: JourneyDefaults.isActive, hours: hours, transport: course.transport,
                     preferences: TravelPreference.selected, origin: origin, departingAt: departure,
                     excluding: skipped, diversifyMood: true, weather: weather)
-                if course.transport != "도보", !ids.isEmpty { return apply(ids) }
                 let check = CourseDirections()
                 self?.nearbyCheck = check
                 let finish: () -> Void = { [weak check] in
                     guard let check, self?.nearbyCheck === check else { return }
                     let trip = JejuSample.schedule(ids: ids, transport: course.transport, start: SavedCourse.minute(of: departure),
                                                    origin: origin, legMinutes: check.minutes)
-                    if let first = ids.first, trip.stops.count == ids.count, check.hasCompleteRoute {
-                        if trip.excessStop(transport: course.transport, hours: hours) == nil { return apply(ids) }
-                        if skipped.count < 3 { return search(excluding: skipped.union([first])) }
+                    if !ids.isEmpty, trip.stops.count == ids.count, check.hasCompleteRoute {
+                        guard let over = trip.excessStop(transport: course.transport, hours: hours) else { return apply(ids) }
+                        if skipped.count < 3 { return search(excluding: skipped.union([over.place.id])) }
                     }
                     self?.showToast("가까운 경로를 찾지 못해 기존 코스를 유지했어요.", bottomOffset: 110)
                 }
@@ -226,7 +225,7 @@ class ImmersiveFlowViewController: ViewController {
                              isDragging: { false }, completed: finish)
                 if !check.loading { finish() }
             }
-            if course.transport == "도보" { self?.showToast("도보 경로를 확인하고 있어요.", bottomOffset: 110, duration: 1.5) }
+            self?.showToast("\(course.transport) 이동 시간을 확인하고 있어요.", bottomOffset: 110, duration: 1.5)
             search(excluding: [excess.place.id])
         })
         present(alert, animated: true)
@@ -468,6 +467,7 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
     private var previewExpanded = false
     private let previewDirections = CourseDirections()
     private var previewSchedule: JejuSample.Schedule?
+    private var applyingPreviewResult = false
     private var walkNotice: UILabel?
     var isWalkUnavailable: Bool { walkNotice != nil }
     var hasEditedStops: Bool { weatherCourse?.selectedPlaceIDs != nil }
@@ -495,24 +495,31 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
             guard let self, let previewSchedule else { return }
             offerNearby(course, schedule: previewSchedule, departure: .now) { [weak self] in self?.editStops($0) }
         }
-        review.isHidden = true
-        if JejuSample.needsNearbyStops(course.transport) {
-            previewDirections.update(places: PlaceCatalog.shared.resolve(course.ids), origin: course.origin, transport: course.transport,
-                                     isDragging: { [weak self] in self?.reorder.isDragging == true }) { [weak self] in
-                guard let self else { return }
-                if previewDirections.hasCompleteRoute { reloadSheet() }
-                else { walkNotice?.text = "도보 경로를 확인하지 못했어요. 잠시 후 다시 시도해 주세요." }
+        let places = PlaceCatalog.shared.resolve(course.ids)
+        let needsRoute = previewExpanded || JejuSample.needsNearbyStops(course.transport)
+        previewDirections.update(places: places, origin: course.origin, transport: course.transport,
+                                 fetchMissing: needsRoute && !applyingPreviewResult,
+                                 isDragging: { [weak self] in self?.reorder.isDragging == true }) { [weak self] in
+            guard let self else { return }
+            if let walkNotice, !previewDirections.hasCompleteRoute {
+                walkNotice.text = "도보 경로를 확인하지 못했어요. 잠시 후 다시 시도해 주세요."
+                return
             }
-            let route = JejuSample.schedule(ids: course.ids, transport: course.transport, start: SavedCourse.currentMinute,
-                                            origin: course.origin, legMinutes: previewDirections.minutes)
-            previewSchedule = route
-            review.isHidden = previewDirections.loading || route.excessStop(transport: course.transport, hours: JourneyDefaults.hours) == nil
-            if course.transport == "도보", !hasEditedStops, previewDirections.loading || !review.isHidden {
-                let text = previewDirections.loading ? "도보 경로를 확인하고 있어요." : "이 출발지에서 걸어서 갈 만한 코스가 없어요. 이동수단이나 출발지를 바꿔 보세요."
-                walkNotice = JejuUI.label(text, size: 14, color: palette.muted, lines: 0)
-                return [sectionTitle("오늘의 맞춤 코스")]
-            }
-        } else { previewDirections.cancel() }
+            // 지도와 목록을 함께 갱신하되 실패한 구간을 즉시 반복 조회하지 않는다.
+            applyingPreviewResult = true
+            defer { applyingPreviewResult = false }
+            reloadSheet()
+        }
+        let schedule = JejuSample.schedule(ids: course.ids, transport: course.transport,
+                                           start: course.departureMinutes ?? SavedCourse.currentMinute,
+                                           origin: course.origin, legMinutes: previewDirections.minutes)
+        previewSchedule = schedule
+        review.isHidden = previewDirections.loading || schedule.excessStop(transport: course.transport, hours: JourneyDefaults.hours) == nil
+        if course.transport == "도보", !hasEditedStops, previewDirections.loading || !review.isHidden {
+            let text = previewDirections.loading ? "도보 경로를 확인하고 있어요." : "이 출발지에서 걸어서 갈 만한 코스가 없어요. 이동수단이나 출발지를 바꿔 보세요."
+            walkNotice = JejuUI.label(text, size: 14, color: palette.muted, lines: 0)
+            return [sectionTitle("오늘의 맞춤 코스")]
+        }
         guard previewExpanded else { return [heading, review] }
 
         let box = UIStoryboard(name: "Course", bundle: nil)
@@ -524,29 +531,18 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
         let center = box.viewWithTag(153) as! UIButton
         center.accessibilityLabel = "지도 중심으로"
         center.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
-        let places = PlaceCatalog.shared.resolve(course.ids)
         map.onStopSelected = { [weak self] index in
             if places.indices.contains(index) { self?.openStop(places[index]) }
         }
-        let render = { [weak self, weak map, weak credit] in
-            guard let self, let map, let credit else { return }
-            let schedule = JejuSample.schedule(ids: course.ids, transport: course.transport,
-                                              start: SavedCourse.currentMinute, origin: course.origin,
-                                              legMinutes: previewDirections.minutes)
-            previewSchedule = schedule
-            review.isHidden = previewDirections.loading || schedule.excessStop(transport: course.transport, hours: JourneyDefaults.hours) == nil
-            let day = OpeningHoursWarning.jejuCalendar.startOfDay(for: Date())
-            let pins = schedule.stops.enumerated().map { index, stop in
-                CourseStopPin(index: index, place: stop.place, warning: stop.openingWarning(on: day, includeClosingSoon: true))
-            }
-            map.showCourse(places, origin: course.origin, lines: previewDirections.lines, stopPins: pins)
-            map.showODsayCredit(previewDirections.usesODsay)
-            let labels = ["이동 약 \(JejuSample.durationText(schedule.travelMinutes))", previewDirections.summary]
-            credit.text = HallaMapCaption.join(labels + places.compactMap(\.coordinateCredit))
+        let day = OpeningHoursWarning.jejuCalendar.startOfDay(for: Date())
+        let pins = schedule.stops.enumerated().map { index, stop in
+            CourseStopPin(index: index, place: stop.place, warning: stop.openingWarning(on: day, includeClosingSoon: true))
         }
-        previewDirections.update(places: places, origin: course.origin, transport: course.transport,
-                                 isDragging: { [weak self] in self?.reorder.isDragging == true }, completed: render)
-        render()
+        map.showCourse(places, origin: course.origin, lines: previewDirections.lines, stopPins: pins)
+        map.showODsayCredit(previewDirections.usesODsay)
+        let labels = previewDirections.loading ? [previewDirections.summary] :
+            ["이동 약 \(JejuSample.durationText(schedule.travelMinutes))", previewDirections.summary]
+        credit.text = HallaMapCaption.join(labels + places.compactMap(\.coordinateCredit))
         return [heading, review, box, sectionTitle("이동 경로", linkTitle: "전체 지도 보기 ›", link: fullMap)]
     }
 
@@ -580,8 +576,7 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
     func editorRows(course: SavedCourse?) -> [UIView] {
         let ids = walkNotice == nil ? course?.ids ?? [] : []
         saveAction = .init(saved: course.flatMap { SavedCourses.match($0) } != nil, modified: false)
-        let stops = JejuSample.schedule(ids: ids, transport: course?.transport ?? "자동차",
-                                        start: SavedCourse.currentMinute, origin: course?.origin).stops
+        let stops = walkNotice == nil ? previewSchedule?.stops ?? [] : []
         let places = stops.map(\.place)
         let day = OpeningHoursWarning.jejuCalendar.startOfDay(for: Date())
         displayedIDs = places.map(\.id)

@@ -541,7 +541,8 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         box.layer.borderWidth = 1
         box.layer.borderColor = palette.line.cgColor
         let title = directions.includesShortWalk ? "총 이동" : "\(transport) · 이동"
-        var text = "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)"
+        var text = directions.loading ? directions.summary :
+            "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)"
         if transport == "자전거" {
             text += "\n시속 \(JejuSample.cyclingSpeedKmh)km 기준 · 계단이나 자전거 통행 제한 구간이 있을 수 있어요."
         }

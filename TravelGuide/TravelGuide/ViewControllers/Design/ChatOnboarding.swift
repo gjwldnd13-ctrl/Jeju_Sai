@@ -19,6 +19,8 @@ final class OnboardingNavigationController: UINavigationController {
 final class ChatOnboardingViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: 화면 부품(스토리보드)
 
+    @IBOutlet private weak var cancelButton: UIButton!
+    @IBOutlet private weak var heroHeightLimit: NSLayoutConstraint!
     @IBOutlet private weak var speakerLabel: UILabel!
     @IBOutlet private weak var brandLabel: UILabel!
     @IBOutlet private weak var illustration: UIImageView!
@@ -132,6 +134,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         NotificationCenter.default.addObserver(self, selector: #selector(stopTracking),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
         chatStack.accessibilityTraits = .updatesFrequently
+        cancelButton.isHidden = !skipsSavedPreferences
+        cancelButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 17, weight: .semibold)
+            return attributes
+        }
+        updateChatLayout()
         configureLabels()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: ChatOnboardingViewController, _) in
             controller.refreshBubbleBorders()
@@ -143,6 +152,11 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                 label.font = controller.chatFont(lead: label.tag == 1, mine: label.tag == 2)
             }
             controller.renderReplies()
+            controller.updateChatLayout()
+            // 글자 크기가 바뀐 뒤 스택의 실제 높이가 정해지면 마지막 답변까지 표시한다.
+            DispatchQueue.main.async { [weak controller] in
+                controller?.scrollToBottom(animated: false)
+            }
         }
     }
 
@@ -161,12 +175,18 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         Task { await start() }
     }
 
+    private func updateChatLayout() {
+        // 큰 글자에서는 삽화보다 질문과 답변 영역에 공간을 더 배정한다.
+        heroHeightLimit.priority = UILayoutPriority(traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 751 : 749)
+    }
+
     private func configureLabels() {
         brandLabel.text = "제주사이"
         speakerLabel.text = "제주 사는 친구 · 방금"
         illustration.accessibilityLabel = "귤이 올라간 제주 미니어처 일러스트"
         mapButton.configuration?.title = "지도 열기 →"
         resetButton.accessibilityLabel = "대화 초기화"
+        resetButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .semibold)
         weatherEffects.accessibilityLabel = "오늘의 제주 날씨 효과"
         weatherEffects.accessibilityHint = "날씨 효과를 다시 보여 줍니다."
         updateChips()
@@ -271,6 +291,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         }
     }
 
+    @IBAction private func cancelPreferences(_ sender: UIButton) {
+        guard skipsSavedPreferences, !finished else { return }
+        finished = true
+        stopTracking()
+        navigationController?.dismiss(animated: true)
+    }
+
     @IBAction private func openMap(_ sender: UIButton) {
         guard !busy, !completionActions.isHidden else { return }
         finish()
@@ -299,7 +326,6 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         finished = true
         view.endEditing(true)
         stopTracking()
-        if latestLocation == nil { TripStartStore.save(ExampleLocationStore.current.start) }
         OnboardingStore.complete(themes: answers.theme.map { [$0] }, transport: answers.transport, region: region.label)
         if let navigation = navigationController, navigation.presentingViewController != nil {
             (view.window?.rootViewController as? JourneyTabBarController)?.showHomeMap()
@@ -357,6 +383,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     private func append(_ line: ChatLine, mine: Bool, lead: Bool = false) {
+        guard !finished else { return }
         let text = line.text()
         let (row, label) = makeBubble(text: text, mine: mine, lead: lead)
         displayedLines.append((label, line))
@@ -448,10 +475,10 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         repliesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
     }
 
-    private func scrollToBottom() {
+    private func scrollToBottom(animated: Bool = true) {
         view.layoutIfNeeded()
-        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.contentInset.bottom)
-        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: true)
+        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.adjustedContentInset.bottom)
+        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: animated && !UIAccessibility.isReduceMotionEnabled)
     }
 
     private func updateChips() {

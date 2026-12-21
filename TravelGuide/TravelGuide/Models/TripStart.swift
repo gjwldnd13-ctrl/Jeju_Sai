@@ -54,6 +54,7 @@ enum TripStartStore {
     static let didChangeNotification = Notification.Name("TripStartStore.didChange")
 
     private static let lastRegionKey = "home.lastRegionCode"
+    private static let lastManualKey = "home.lastStartWasManual"
 
     /// 이번 실행에서 마지막으로 넘긴 출발 정보. 아직 코스 만들기를 누르지 않았으면 nil.
     private(set) static var current: TripStart?
@@ -70,9 +71,24 @@ enum TripStartStore {
         return ExampleLocationStore.current.start
     }
 
+    /// 마이에는 마지막으로 코스에 진입한 권역만 표시한다. GPS 좌표는 저장하지 않는다.
+    static var profileStart: TripStart {
+        if current == nil, UserDefaults.standard.bool(forKey: lastManualKey), let lastRegion {
+            return .manual(in: lastRegion)
+        }
+        return resolved
+    }
+
+    static func reset() {
+        current = nil
+        UserDefaults.standard.removeObject(forKey: lastRegionKey)
+        UserDefaults.standard.removeObject(forKey: lastManualKey)
+    }
+
     /// 코스 만들기를 누를 때마다 부른다. 같은 값으로 다시 눌러도 알림이 다시 간다.
     static func save(_ start: TripStart) {
         current = start
+        UserDefaults.standard.set(start.source == .manual, forKey: lastManualKey)
         UserDefaults.standard.set(start.region.code, forKey: lastRegionKey)
         NotificationCenter.default.post(name: didChangeNotification, object: start)
     }

@@ -18,7 +18,6 @@ final class HomeViewController: ViewController {
     @IBOutlet private weak var savedButton: UIButton!
     @IBOutlet private weak var chipsCollectionView: UICollectionView!
     @IBOutlet private weak var sheetView: UIView!
-    @IBOutlet private weak var regionLabel: UILabel!
     @IBOutlet private weak var statusLabel: UILabel!
     /// 위치 권한을 거부했을 때만 위치 문구 자리에 보이고, 누르면 설정 앱을 연다.
     @IBOutlet private weak var locationSettingsButton: UIButton!
@@ -92,10 +91,8 @@ final class HomeViewController: ViewController {
         statusLabel.isHidden = showsSettings
         locationSettingsButton.isHidden = !showsSettings
         if showsSettings {
-            locationSettingsButton.configuration?.title = ExampleLocationStore.current.displayLabel
-            locationSettingsButton.configuration?.subtitle = "위치 권한 켜기"
-            locationSettingsButton.configuration?.titleLineBreakMode = .byWordWrapping
-            locationSettingsButton.accessibilityLabel = ExampleLocationStore.current.displayLabel + ". 위치 권한 켜기"
+            locationSettingsButton.configuration?.title = text
+            locationSettingsButton.accessibilityLabel = text + ". 위치 권한 켜기"
         }
     }
 
@@ -106,11 +103,18 @@ final class HomeViewController: ViewController {
 
     private func configureLocationSettingsButton() {
         var config = UIButton.Configuration.plain()
-        config.title = "위치 권한 켜기"
+        config.subtitle = "위치 권한 켜기"
+        config.titleAlignment = .trailing
+        config.titleLineBreakMode = .byTruncatingTail
+        config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 12, weight: .medium)
+            return attributes
+        }
         config.image = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold))
         config.imagePlacement = .trailing
         config.imagePadding = 4
-        config.baseForegroundColor = rust
+        config.baseForegroundColor = UIColor(light: rust, dark: UIColor(hex: 0xFFAB6E))
         config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
@@ -118,6 +122,8 @@ final class HomeViewController: ViewController {
             return attributes
         }
         locationSettingsButton.configuration = config
+        locationSettingsButton.titleLabel?.adjustsFontSizeToFitWidth = true
+        locationSettingsButton.titleLabel?.minimumScaleFactor = 0.8
         // 거부한 권한은 앱에서 다시 물을 수 없으므로 설정 앱으로 보낸다. 돌아오면 위치 추적이 권한 변경을 받아 문구를 바꾼다.
         locationSettingsButton.addAction(UIAction { _ in
             guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
@@ -135,6 +141,8 @@ final class HomeViewController: ViewController {
     /// 코스 만들기(한라산 정보 포함)로 넘어갈 때 출발 정보를 남긴다.
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
+        guard let identifier = segue.identifier,
+              ["home-mood", "home-weather", Self.hallasanSegue].contains(identifier) else { return }
         let start = location.tripStart(selected: currentRegion.travelRegion)
         TripStartStore.save(start)
         (segue.destination as? TripStartReceiving)?.tripStart = start
@@ -207,6 +215,7 @@ final class HomeViewController: ViewController {
     private func configureHeaderButtons() {
         var saved = UIButton.Configuration.filled()
         saved.image = UIImage(systemName: "heart")
+        saved.preferredSymbolConfigurationForImage = .init(pointSize: 19, weight: .medium)
         saved.imagePadding = 8
         saved.title = "0"
         saved.baseBackgroundColor = PagePalette.adaptive.card.withAlphaComponent(0.85)
@@ -224,7 +233,6 @@ final class HomeViewController: ViewController {
 
     private func configureSheet() {
         sheetView.backgroundColor = FlowPalette.warm.sheet
-        regionLabel.textColor = PagePalette.adaptive.ink
         statusLabel.textColor = PagePalette.adaptive.muted
         sheetView.layer.cornerRadius = 24
         sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
@@ -279,7 +287,6 @@ final class HomeViewController: ViewController {
         let isOverview = region == .overview
 
         updateWeatherCard()
-        regionLabel.text = region.areaTitle
         updateCourseCard()
         updateStatus()
 

@@ -755,6 +755,21 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
+                            <button hidden="YES" opaque="NO" contentMode="scaleToFill" buttonType="system" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-cancel">
+                                <rect key="frame" x="16" y="65" width="44" height="44"/>
+                                <constraints>
+                                    <constraint firstAttribute="width" constant="44" id="CHT-cancel-w"/>
+                                    <constraint firstAttribute="height" constant="44" id="CHT-cancel-h"/>
+                                </constraints>
+                                <state key="normal" title="취소"/>
+                                <buttonConfiguration key="configuration" style="plain" title="취소">
+                                    <directionalEdgeInsets key="contentInsets" top="0.0" leading="0.0" bottom="0.0" trailing="0.0"/>
+                                    <color key="baseForegroundColor" name="OnboardingInk"/>
+                                </buttonConfiguration>
+                                <connections>
+                                    <action selector="cancelPreferences:" destination="CHT-VC" eventType="touchUpInside" id="CHT-cancel-action"/>
+                                </connections>
+                            </button>
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="CHT-header">
                                 <rect key="frame" x="16" y="119" width="361" height="44"/>
                                 <subviews>
@@ -952,6 +967,9 @@
                         <viewLayoutGuide key="safeArea" id="CHT-safe"/>
                         <color key="backgroundColor" name="OnboardingBackground"/>
                         <constraints>
+                            <constraint firstItem="CHT-cancel" firstAttribute="leading" secondItem="CHT-scroll" secondAttribute="leading" constant="16" id="CHT-cancel-l"/>
+                            <constraint firstItem="CHT-cancel" firstAttribute="centerY" secondItem="CHT-header" secondAttribute="centerY" id="CHT-cancel-y"/>
+                            <constraint firstItem="CHT-hero" firstAttribute="height" relation="lessThanOrEqual" constant="190" priority="749" id="CHT-hero-max"/>
                             <constraint firstItem="CHT-hero" firstAttribute="height" secondItem="CHT-safe" secondAttribute="height" multiplier="0.34" priority="750" id="CHT-heroH"/>
                             <constraint firstItem="CHT-hero" firstAttribute="leading" secondItem="CHT-scroll" secondAttribute="leading" constant="16" id="CHT-r-gl"/>
                             <constraint firstItem="CHT-scroll" firstAttribute="trailing" secondItem="CHT-hero" secondAttribute="trailing" constant="16" id="CHT-r-gr"/>
@@ -969,6 +987,8 @@
                         </constraints>
                     </view>
                     <connections>
+                        <outlet property="cancelButton" destination="CHT-cancel" id="CHT-o-cancel"/>
+                        <outlet property="heroHeightLimit" destination="CHT-hero-max" id="CHT-o-limit"/>
                         <outlet property="brandLabel" destination="CHT-brand" id="CHT-o-brand"/>
                         <outlet property="chatScroll" destination="CHT-scroll" id="CHT-o-scroll"/>
                         <outlet property="chatStack" destination="CHT-messages" id="CHT-o-chat"/>

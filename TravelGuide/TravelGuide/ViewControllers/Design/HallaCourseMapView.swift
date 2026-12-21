@@ -136,9 +136,11 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
             view.annotation = pin
             view.markerTintColor = UIColor(hex: 0xB84A14)
             view.glyphText = pin.location.kind == "lineStart" ? "출" : (pin.location.kind == "lineEnd" ? "도" : "·")
-            view.titleVisibility = .visible
-            view.subtitleVisibility = .adaptive
-            view.displayPriority = pin.location.kind == "lineFraction" ? .defaultHigh : .required
+            // 축소할 때 경유지보다 일정 번호와 출발·도착 지점을 우선한다.
+            view.titleVisibility = .adaptive
+            view.subtitleVisibility = .hidden
+            view.collisionMode = .rectangle
+            view.displayPriority = pin.location.kind == "lineFraction" ? .defaultLow : .defaultHigh
             view.canShowCallout = true
             view.accessibilityLabel = "\(pin.location.title), 탐방로 개요 참고 지점"
             return view
@@ -152,8 +154,8 @@ final class HallaCourseMapView: MKMapView, MKMapViewDelegate {
         view.markerTintColor = pin.point.role.color
         view.glyphText = String(pin.point.number)
         view.displayPriority = .required
-        view.titleVisibility = .visible
-        view.subtitleVisibility = .visible
+        view.titleVisibility = .adaptive
+        view.subtitleVisibility = .hidden
         view.accessibilityLabel = "\(pin.point.number)번, \(pin.point.role.title), \(pin.point.place.name)"
         return view
     }

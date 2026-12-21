@@ -47,6 +47,7 @@ final class SavedViewController: PageViewController {
         view.backgroundColor = pagePalette.background
         content.spacing = 12
         sortButton.accessibilityLabel = "정렬"
+        sortButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .medium)
         sortButton.configuration?.baseBackgroundColor = pagePalette.card
         sortButton.tintColor = pagePalette.ink
         sortButton.layer.cornerRadius = 22
@@ -141,7 +142,8 @@ final class SavedViewController: PageViewController {
         var views: [UIView] = [heading("저장"), tabs, chips()]
         let sortStatus = UILabel()
         sortStatus.text = "정렬: \(sortTitle)"
-        sortStatus.font = .preferredFont(forTextStyle: .caption1)
+        sortStatus.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12), maximumPointSize: 18)
+        sortStatus.numberOfLines = 0
         sortStatus.adjustsFontForContentSizeCategory = true
         sortStatus.textColor = pagePalette.ink
         sortStatus.textAlignment = .right

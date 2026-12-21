@@ -37,8 +37,7 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
         case .locating: "현재 위치 확인 중…"
         case .found(let region) where region == selected: "지금 여기 · GPS"
         case .found(let region): "지금 \(region.placeName) · GPS"
-        case .denied, .failed: ExampleLocationStore.current.displayLabel
-        case .outsideJeju: ExampleLocationStore.current.displayLabel
+        case .denied, .failed, .outsideJeju: tripStart(selected: selected).locationLabel
         }
     }
 

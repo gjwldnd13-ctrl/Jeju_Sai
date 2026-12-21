@@ -124,7 +124,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     override var showsSheetTabBar: Bool { false }
     override var trailingButtonSpec: (symbol: String, label: String)? {
-        ("shuffle", "다른 추천 장소 보기")
+        ("shuffle", "로컬 발견 추천 장소 바꾸기")
     }
     override var prefersIndoor: Bool { current?.plan == "B" || weatherCourse?.plan == "B" }
 
@@ -286,7 +286,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         )
     }
 
-    override func trailingTapped() { refreshRecommendations() }
+    override func trailingTapped() {
+        if !isSheetExpanded { setSheetExpanded(true, animated: false) }
+        refreshRecommendations(message: nil)
+        revealDiscoveryCards()
+    }
 
     private func refreshWeatherHeader() {
         guard let demoIndex else {
@@ -385,7 +389,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         }
         views.append(JejuUI.stack(.horizontal, spacing: 6, plans).distributed())
         views += editorRows(course: course?.course)
-        views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
+        let discoveryTitle = recommendationPage == 0 ? "내 취향의 로컬 발견" : "새로 추천한 로컬 장소"
+        views.append(sectionTitle(discoveryTitle, linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
         views.append(localDiscoveryCards(detailSegue: Segue.localPlaceDetail))
         return views
     }

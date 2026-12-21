@@ -114,10 +114,12 @@ final class ProfileViewController: PageViewController {
     // MARK: 내 여행 취향
 
     private func tasteCard() -> UIView {
-        let location = JejuUI.label("⌖ \(TripStartStore.resolved.locationLabel)", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let start = TripStartStore.profileStart
+        let title = start.source == .manual ? "마지막 코스 권역 · \(start.region.placeName)" : start.locationLabel
+        let location = JejuUI.label("⌖ \(title)", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         var views: [UIView] = [location]
-        if LocationAccess.state == .denied {
-            views.append(bodyText("위치 권한이 꺼져 있어요. 위에 표시한 예시 위치나 직접 선택한 권역을 기준으로 추천해요.", size: 12))
+        if start.source != .gps {
+            views.append(bodyText("홈에서 권역을 선택하고 코스를 열면 여기에 반영돼요.", size: 12))
         }
         let icons = ["로컬 맛집": "🍊", "힐링 · 웰니스": "🌿", "트레킹 · 액티비티": "🥾",
                      "문화 · 공간": "🎨", "한라산 등반": "⛰️", "자동차": "🚙", "대중교통": "🚌",
@@ -374,6 +376,7 @@ final class ProfileViewController: PageViewController {
                 return
             }
             OnboardingStore.reset()
+            TripStartStore.reset()
             self.reload()
             self.go(Self.onboardingSegue)
         })

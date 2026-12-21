@@ -60,11 +60,12 @@ final class AvoidViewController: PageViewController {
         }
     }
 
+    /// `point`는 메인 지도와 같은 섬 일러스트(JejuIslandMap, 3:2) 위에서 날씨 아이콘을 놓을 위치(비율).
     private let areas: [Area] = [
-        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.39, y: 0.30)),
-        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.42, y: 0.69)),
-        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.69, y: 0.39)),
-        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.13, y: 0.59)),
+        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.40, y: 0.34)),
+        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.44, y: 0.69)),
+        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.68, y: 0.42)),
+        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.14, y: 0.60)),
     ]
 
     private lazy var selected: Int? = {
@@ -274,7 +275,7 @@ final class AvoidViewController: PageViewController {
     private func mapView() -> UIView {
         let container = UIView()
         container.translatesAutoresizingMaskIntoConstraints = false
-        let image = UIImageView(image: UIImage(named: "JejuMap"))
+        let image = UIImageView(image: UIImage(named: "JejuIslandMap"))
         image.contentMode = .scaleAspectFit
         image.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(image)
@@ -283,7 +284,7 @@ final class AvoidViewController: PageViewController {
             image.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             image.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             image.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            container.heightAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.64),
+            container.heightAnchor.constraint(equalTo: container.widthAnchor, multiplier: 2.0 / 3.0),
         ])
 
         for (index, area) in areas.enumerated() {

@@ -30,7 +30,7 @@
         <scene sceneID="app-NV-001-scene">
             <objects>
                 <navigationController id="app-NV-001" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="홈" image="house" id="app-NV-001-item"/>
+                    <tabBarItem key="tabBarItem" title="홈" image="house" catalog="system" id="app-NV-001-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-001-bar">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -47,7 +47,7 @@
         <scene sceneID="app-NV-002-scene">
             <objects>
                 <navigationController id="app-NV-002" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="발견" image="safari" id="app-NV-002-item"/>
+                    <tabBarItem key="tabBarItem" title="발견" image="safari" catalog="system" id="app-NV-002-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-002-bar">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -64,7 +64,7 @@
         <scene sceneID="app-NV-003-scene">
             <objects>
                 <navigationController id="app-NV-003" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="코스" image="map" id="app-NV-003-item"/>
+                    <tabBarItem key="tabBarItem" title="코스" image="map" catalog="system" id="app-NV-003-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-003-bar">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -81,7 +81,7 @@
         <scene sceneID="app-NV-004-scene">
             <objects>
                 <navigationController id="app-NV-004" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="저장" image="heart" id="app-NV-004-item"/>
+                    <tabBarItem key="tabBarItem" title="저장" image="heart" catalog="system" id="app-NV-004-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-004-bar">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -98,7 +98,7 @@
         <scene sceneID="app-NV-005-scene">
             <objects>
                 <navigationController id="app-NV-005" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="My" image="person.crop.circle" id="app-NV-005-item"/>
+                    <tabBarItem key="tabBarItem" title="My" image="person.crop.circle" catalog="system" id="app-NV-005-item"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="app-NV-005-bar">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -220,10 +220,10 @@
         </scene>
     </scenes>
     <resources>
-        <image name="heart" width="128" height="128"/>
-        <image name="house" width="128" height="128"/>
-        <image name="map" width="128" height="128"/>
-        <image name="person.crop.circle" width="128" height="128"/>
-        <image name="safari" width="128" height="128"/>
+        <image name="heart" catalog="system" width="128" height="128"/>
+        <image name="house" catalog="system" width="128" height="128"/>
+        <image name="map" catalog="system" width="128" height="128"/>
+        <image name="person.crop.circle" catalog="system" width="128" height="128"/>
+        <image name="safari" catalog="system" width="128" height="128"/>
     </resources>
 </document>

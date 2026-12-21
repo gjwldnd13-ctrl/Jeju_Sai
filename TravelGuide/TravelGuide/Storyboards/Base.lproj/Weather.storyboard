@@ -62,7 +62,7 @@
                                     <constraint firstAttribute="height" constant="44" id="WEA-VC-001-back-h"/>
                                     <constraint firstAttribute="width" constant="44" id="WEA-VC-001-back-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -75,7 +75,7 @@
                                     <constraint firstAttribute="height" constant="44" id="WEA-VC-001-trailing-h"/>
                                     <constraint firstAttribute="width" constant="44" id="WEA-VC-001-trailing-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -677,9 +677,9 @@
     </inferredMetricsTieBreakers>
     <resources>
         <image name="ArtCoast" width="1280" height="854"/>
-        <image name="arrow.clockwise" width="128" height="128"/>
+        <image name="arrow.clockwise" catalog="system" width="128" height="128"/>
         <image name="arrow.right" catalog="system" width="128" height="99"/>
-        <image name="chevron.left" width="128" height="128"/>
+        <image name="chevron.left" catalog="system" width="128" height="128"/>
         <image name="chevron.up" catalog="system" width="128" height="75"/>
         <systemColor name="labelColor">
             <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>

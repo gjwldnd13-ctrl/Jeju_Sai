@@ -28,18 +28,33 @@ final class CourseDirections {
         let minutes: Int
         let path: MKPolyline?
         var bus: ODsayBus?
-        let fetched = Date()
         var hasPath: Bool { path != nil || bus?.lines.isEmpty == false }
     }
 
-    // 구간별 조회 결과만 공유한다. 화면을 떠날 때 다른 화면의 요청까지 취소하지 않는다.
-    private static var recent: [Leg: Result] = [:]
-    private var cache: [Leg: Result] = [:]
+    /// 편집 중인 코스의 미리보기와 전체 지도만 결과를 공유한다. 조회와 취소는 화면별로 처리한다.
+    private final class Draft {
+        var origin: SavedCourse.Origin?
+        var legs: Set<Leg> = []
+        var results: [Leg: Result] = [:]
+    }
+
+    private var draft = Draft()
+    private var cache: [Leg: Result] { draft.results }
+
+    func shareResults(with other: CourseDirections) {
+        draft = other.draft
+    }
+
+    /// 재추천 후보는 별도로 검증하고, 통과한 경우에만 편집 중인 코스에 복사한다.
+    func copyResults(from other: CourseDirections) {
+        draft.origin = other.draft.origin
+        draft.legs = other.draft.legs
+        draft.results = other.draft.results
+    }
 
     private func remember(_ result: Result?, for leg: Leg) {
-        // 같은 구간을 동시에 조회한 경우 먼저 도착한 결과를 유지한다.
-        if Self.recent[leg] == nil { Self.recent[leg] = result }
-        cache[leg] = Self.recent[leg]
+        guard draft.legs.contains(leg), cache[leg] == nil else { return }
+        draft.results[leg] = result
     }
 
     private var legs: [Int: Leg] = [:]
@@ -108,21 +123,20 @@ final class CourseDirections {
                 fetchMissing: Bool = true, isDragging: @escaping () -> Bool,
                 completed: @escaping () -> Void) {
         cancel()
-        let cutoff = Date().addingTimeInterval(-300)
-        Self.recent = Self.recent.filter { $0.value.fetched > cutoff }
-        cache.removeAll(keepingCapacity: true)
         legs.removeAll()
         var previous = origin
         for (index, place) in places.enumerated() {
             let next = SavedCourse.Origin(latitude: place.latitude, longitude: place.longitude)
             if let previous, previous != next {
                 let walk = JejuSample.walksInsteadOfBus(transport, meters: place.distance(from: previous.location))
-                let leg = Leg(from: previous, to: next, transport: transport, walksInsteadOfBus: walk)
-                legs[index] = leg
-                cache[leg] = Self.recent[leg]
+                legs[index] = Leg(from: previous, to: next, transport: transport, walksInsteadOfBus: walk)
             }
             previous = next
         }
+        // 출발지가 바뀌면 새로 시작하고, 편집 시에는 방향과 이동수단이 같은 구간만 남긴다.
+        draft.legs = Set(legs.values)
+        draft.results = draft.origin == origin ? cache.filter { draft.legs.contains($0.key) } : [:]
+        draft.origin = origin
         guard fetchMissing else { return }
         let pending = legs.keys.sorted().compactMap { legs[$0] }.filter { cache[$0] == nil }
         guard !pending.isEmpty else { return }
@@ -139,10 +153,7 @@ final class CourseDirections {
             defer { timeout.cancel() }
             for leg in pending where ContinuousClock.now < deadline {
                 guard !Task.isCancelled else { return }
-                if let cached = Self.recent[leg] {
-                    self?.cache[leg] = cached
-                    continue
-                }
+                if self?.cache[leg] != nil { continue }
                 if leg.usesTransit {
                     let lookup = Task { await ODsayBus.route(from: leg.from, to: leg.to) }
                     self?.busRequest = lookup

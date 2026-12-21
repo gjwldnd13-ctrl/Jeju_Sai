@@ -12,7 +12,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     // MARK: 상태
 
-    private let directions = CourseDirections()
+    private var directions: CourseDirections { routeDirections }
     private var checkTransportChange = false
     private struct NearbyPlanKey: Hashable {
         let origin: SavedCourse.Origin

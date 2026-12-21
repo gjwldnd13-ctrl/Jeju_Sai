@@ -820,7 +820,7 @@
                                         </subviews>
                                         <color key="backgroundColor" name="OnboardingCard"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="116" id="CHT-locChip-width"/>
+                                            <constraint firstAttribute="width" constant="180" id="CHT-locChip-width"/>
                                         </constraints>
                                         <edgeInsets key="layoutMargins" top="5" left="10" bottom="5" right="10"/>
                                         <userDefinedRuntimeAttributes>

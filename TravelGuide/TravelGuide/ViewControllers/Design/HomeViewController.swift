@@ -91,6 +91,12 @@ final class HomeViewController: ViewController {
         let showsSettings = location.needsPermission
         statusLabel.isHidden = showsSettings
         locationSettingsButton.isHidden = !showsSettings
+        if showsSettings {
+            locationSettingsButton.configuration?.title = ExampleLocationStore.current.displayLabel
+            locationSettingsButton.configuration?.subtitle = "위치 권한 켜기"
+            locationSettingsButton.configuration?.titleLineBreakMode = .byWordWrapping
+            locationSettingsButton.accessibilityLabel = ExampleLocationStore.current.displayLabel + ". 위치 권한 켜기"
+        }
     }
 
     @objc private func appWillEnterForeground() {

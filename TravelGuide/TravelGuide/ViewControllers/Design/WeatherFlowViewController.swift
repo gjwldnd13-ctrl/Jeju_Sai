@@ -101,6 +101,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private var current: JejuWeatherPreview?
     private var lastWeather: CurrentWeather?
     private var region: TravelRegion?
+    private var weatherStart: TripStart?
     private var refreshTimer: Timer?
     private var isWeatherVisible = false
     private var request: Task<Void, Never>?
@@ -206,7 +207,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private func refreshWeather() {
         let start = TripStartStore.resolved
         let nextRegion = start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
-        if nextRegion != region {
+        if nextRegion != region || weatherStart != start {
+            weatherStart = start
             request?.cancel()
             request = nil
             region = nextRegion
@@ -221,7 +223,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         refreshTimer?.invalidate()
         refreshTimer = nil
-        let coordinate = nextRegion.weatherCoordinate
+        let coordinate = start.source == .example ? start.coordinate : nextRegion.weatherCoordinate
         request = Task { [weak self] in
             let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude, longitude: coordinate.longitude)
             guard !Task.isCancelled, let self else { return }
@@ -259,7 +261,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     private func renderWeather() {
-        eyebrowLabel?.text = region.map { "날씨 지도 · \($0.placeName) · Open-Meteo" } ?? "날씨 지도 · 애월"
+        eyebrowLabel?.text = "날씨 지도 · \(TripStartStore.resolved.locationLabel) · Open-Meteo"
         titleLabel.text = weatherTitle
         readingLabel.text = weatherReading
         reloadSheet()
@@ -435,7 +437,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let placeName = region?.placeName ?? "애월"
+        let placeName = TripStartStore.resolved.source == .gps
+            ? (region?.placeName ?? "현재 위치") : TripStartStore.resolved.locationLabel
         let regionLabel = JejuUI.label("⌖ \(placeName)", size: 13, weight: .heavy, color: palette.ink)
         regionLabel.accessibilityLabel = placeName
         let location = JejuUI.stack(.horizontal, spacing: 0, [regionLabel])

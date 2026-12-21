@@ -96,25 +96,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     private enum Question { case theme, transport }
 
-    // 화면을 여는 시점에 한 번 선택하고 위치 조회 실패 시 같은 지역을 유지한다.
-    private let fallbackRegion = ChatOnboardingViewController.randomFallbackRegion()
+    private let fallbackRegion: Region = {
+        let sample = ExampleLocationStore.current
+        return Region(name: sample.name, label: sample.regionLabel,
+                      latitude: sample.latitude, longitude: sample.longitude)
+    }()
     private var isLocating = false
 
-    private static func randomFallbackRegion() -> Region {
-        // 읍·면·동을 먼저 뽑아 장소가 많은 도심으로만 편중되지 않도록 한다.
-        let places = PlaceCatalog.bundled.places.filter {
-            $0.district?.isEmpty == false && ["jejuCity", "seogwipoCity"].contains($0.region)
-        }
-        let districts = Dictionary(grouping: places, by: { $0.district! })
-        guard let district = districts.keys.sorted().randomElement(),
-              let place = districts[district]?.randomElement() else {
-            return regions.randomElement()!
-        }
-        let coordinate = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
-        let area = TravelRegion.nearestArea(to: coordinate)
-        return Region(name: district, label: "\(area.buttonTitle) · \(district)",
-                      latitude: place.latitude, longitude: place.longitude)
-    }
     private lazy var region = fallbackRegion
     private var weather = Weather()
     private var answers: (theme: String?, transport: String?) = (nil, nil)
@@ -311,6 +299,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         finished = true
         view.endEditing(true)
         stopTracking()
+        if latestLocation == nil { TripStartStore.save(ExampleLocationStore.current.start) }
         OnboardingStore.complete(themes: answers.theme.map { [$0] }, transport: answers.transport, region: region.label)
         if let navigation = navigationController, navigation.presentingViewController != nil {
             (view.window?.rootViewController as? JourneyTabBarController)?.showHomeMap()
@@ -332,9 +321,10 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         let name = region.name
         let topic = name + (Self.hasFinalConsonant(name) ? "은" : "는")
         let area = topic
+        let prefix = latestLocation == nil ? "예시 위치 기준이야.\n" : ""
         if weather.isSample {
             let status = receivedWeather ? "오늘 %@ 날씨를 확인하지 못했어." : "오늘 %@ 날씨를 확인 중이야."
-            return String(format: status, area)
+            return prefix + String(format: status, area)
         }
         let key: String
         switch weather.sky {
@@ -346,7 +336,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         case .clear:
             key = weather.isWindy ? "오늘 %@ 맑아.\n바람이 꽤 불어." : "오늘 %@ 맑아.\n바람도 잔잔해."
         }
-        return String(format: key, area)
+        return prefix + String(format: key, area)
     }
 
     private static func hasFinalConsonant(_ text: String) -> Bool {
@@ -469,7 +459,8 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             let text = line.text()
             if label.text != text { label.text = text }
         }
-        let locationText = NSAttributedString(string: "⌖ \(region.label)",
+        let label = latestLocation == nil ? ExampleLocationStore.current.displayLabel : region.label
+        let locationText = NSAttributedString(string: "⌖ \(label)",
             attributes: [.font: UIFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: Look.ink])
         if isLocating {
             locationButton.setAttributedTitle(nil, for: .normal)

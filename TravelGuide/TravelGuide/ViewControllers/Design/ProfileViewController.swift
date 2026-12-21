@@ -114,10 +114,10 @@ final class ProfileViewController: PageViewController {
     // MARK: 내 여행 취향
 
     private func tasteCard() -> UIView {
-        let location = JejuUI.label("⌖ 제주 현지 위치 기반", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let location = JejuUI.label("⌖ \(TripStartStore.resolved.locationLabel)", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         var views: [UIView] = [location]
         if LocationAccess.state == .denied {
-            views.append(bodyText("위치 권한이 꺼져 있어요. 기본 위치(제주 서부) 기준으로 추천해요.", size: 12))
+            views.append(bodyText("위치 권한이 꺼져 있어요. 위에 표시한 예시 위치나 직접 선택한 권역을 기준으로 추천해요.", size: 12))
         }
         let icons = ["로컬 맛집": "🍊", "힐링 · 웰니스": "🌿", "트레킹 · 액티비티": "🥾",
                      "문화 · 공간": "🎨", "한라산 등반": "⛰️", "자동차": "🚙", "대중교통": "🚌",

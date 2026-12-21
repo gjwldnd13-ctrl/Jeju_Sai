@@ -44,10 +44,29 @@ final class BrandMarkView: UIView {
         tile.lineWidth = 1
         tile.stroke()
 
-        // 반원: 가운데에서 조금 아래, 살짝 기울임.
+        // 기존 크기와 기울기는 유지하고, 완만한 능선과 얕은 분화구만 표현한다.
         let dome = CGRect(x: -w * 0.28, y: -h * 0.14, width: w * 0.56, height: h * 0.28)
-        let domePath = UIBezierPath(roundedRect: dome, byRoundingCorners: [.topLeft, .topRight],
-                                    cornerRadii: CGSize(width: dome.width / 2, height: dome.height))
+        let domePath = UIBezierPath()
+        domePath.move(to: CGPoint(x: 0.01, y: 0.92))
+        domePath.addCurve(to: CGPoint(x: 0.28, y: 0.34),
+                          controlPoint1: CGPoint(x: 0.04, y: 0.77), controlPoint2: CGPoint(x: 0.18, y: 0.67))
+        domePath.addCurve(to: CGPoint(x: 0.40, y: 0.08),
+                          controlPoint1: CGPoint(x: 0.34, y: 0.18), controlPoint2: CGPoint(x: 0.35, y: 0.03))
+        domePath.addCurve(to: CGPoint(x: 0.50, y: 0.14),
+                          controlPoint1: CGPoint(x: 0.44, y: 0.09), controlPoint2: CGPoint(x: 0.45, y: 0.14))
+        domePath.addCurve(to: CGPoint(x: 0.60, y: 0.08),
+                          controlPoint1: CGPoint(x: 0.55, y: 0.14), controlPoint2: CGPoint(x: 0.57, y: 0.07))
+        domePath.addCurve(to: CGPoint(x: 0.73, y: 0.34),
+                          controlPoint1: CGPoint(x: 0.66, y: 0.06), controlPoint2: CGPoint(x: 0.69, y: 0.20))
+        domePath.addCurve(to: CGPoint(x: 0.99, y: 0.92),
+                          controlPoint1: CGPoint(x: 0.83, y: 0.67), controlPoint2: CGPoint(x: 0.96, y: 0.77))
+        domePath.addQuadCurve(to: CGPoint(x: 0.97, y: 0.97), controlPoint: CGPoint(x: 1, y: 0.97))
+        domePath.addCurve(to: CGPoint(x: 0.03, y: 0.97),
+                          controlPoint1: CGPoint(x: 0.75, y: 1.01), controlPoint2: CGPoint(x: 0.25, y: 1.01))
+        domePath.addQuadCurve(to: CGPoint(x: 0.01, y: 0.92), controlPoint: CGPoint(x: 0, y: 0.97))
+        domePath.close()
+        domePath.apply(CGAffineTransform(scaleX: dome.width, y: dome.height))
+        domePath.apply(CGAffineTransform(translationX: dome.minX, y: dome.minY))
         domePath.apply(CGAffineTransform(rotationAngle: -12 * .pi / 180))
         domePath.apply(CGAffineTransform(translationX: box.midX, y: box.midY + h * 0.08))
         Self.ink.setFill()

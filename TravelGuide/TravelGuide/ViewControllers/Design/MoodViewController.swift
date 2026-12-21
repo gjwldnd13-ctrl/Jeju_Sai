@@ -25,6 +25,7 @@ final class MoodViewController: DiscoverySheetViewController {
         get { JourneyDefaults.hours }
         set { JourneyDefaults.hours = newValue }
     }
+    override var hasEditedStops: Bool { editedCourse != nil }
     private var mapTransport: String?
     private var transport: String {
         if let mapTransport { return mapTransport }
@@ -210,6 +211,7 @@ final class MoodViewController: DiscoverySheetViewController {
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if isWalkUnavailable { displayedProposal?.ids = [] }
         super.prepare(for: segue, sender: sender)
         if let detail = segue.destination as? RainyDetailViewController, let place = sender as? Place {
             let current = conditions

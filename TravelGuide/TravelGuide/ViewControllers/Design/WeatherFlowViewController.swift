@@ -336,6 +336,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if isWalkUnavailable { weatherCourse?.discardWalkingPlan() }
         super.prepare(for: segue, sender: sender)
         (segue.destination as? WeatherCourseViewController)?.weatherSky = current?.sky
         (segue.destination as? AvoidViewController)?.editingCourse = weatherCourse

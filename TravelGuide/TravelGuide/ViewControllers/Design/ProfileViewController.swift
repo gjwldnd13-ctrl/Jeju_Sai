@@ -11,6 +11,17 @@ final class ProfileViewController: PageViewController {
     private var chipOn: UIColor { UIColor(light: UIColor(hex: 0x3049D8), dark: UIColor(hex: 0x4A63EA)) }
     private var chipOff: UIColor { UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49)) }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedLocationChanged),
+                                               name: DeviceLocationStore.didChange, object: nil)
+    }
+
+    @objc private func sharedLocationChanged() {
+        guard viewIfLoaded?.window != nil, presentedViewController == nil else { return }
+        reload()
+    }
+
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
         guard segue.identifier == Self.onboardingSegue,

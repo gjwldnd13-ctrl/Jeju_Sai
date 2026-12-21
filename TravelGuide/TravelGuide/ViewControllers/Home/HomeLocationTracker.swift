@@ -22,9 +22,26 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     private var isRequesting = false
 
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedLocationChanged),
+                                               name: DeviceLocationStore.didChange, object: nil)
+    }
+
+    @objc private func sharedLocationChanged() {
+        if let fix = DeviceLocationStore.recent {
+            applyLocation(fix.coordinate)
+        } else {
+            coordinate = nil
+            state = LocationAccess.state == .allowed ? .failed : .denied
+            onChange?()
+        }
+    }
+
     func start() {
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        if DeviceLocationStore.recent != nil { sharedLocationChanged() }
         handleAuthorization(manager.authorizationStatus)
     }
 
@@ -67,6 +84,7 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
                 manager.requestLocation()
             }
         case .denied, .restricted:
+            DeviceLocationStore.clear()
             state = .denied
             coordinate = nil
             isRequesting = false
@@ -76,7 +94,7 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
         onChange?()
     }
 
-    private func handleLocation(_ location: CLLocationCoordinate2D) {
+    private func applyLocation(_ location: CLLocationCoordinate2D) {
         isRequesting = false
         if let region = TravelRegion.nearest(to: location) {
             coordinate = location
@@ -90,8 +108,14 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
 
     private func handleError(_ error: Error) {
         isRequesting = false
-        guard coordinate == nil else { return }
-        state = (error as? CLError)?.code == .denied ? .denied : .failed
+        if (error as? CLError)?.code == .denied {
+            DeviceLocationStore.clear()
+            coordinate = nil
+            state = .denied
+        } else {
+            guard coordinate == nil else { return }
+            state = .failed
+        }
         onChange?()
     }
 
@@ -101,8 +125,11 @@ final class HomeLocationTracker: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let coordinate = locations.last?.coordinate else { return }
-        MainActor.assumeIsolated { handleLocation(coordinate) }
+        guard let fix = locations.last, CLLocationCoordinate2DIsValid(fix.coordinate),
+              fix.horizontalAccuracy >= 0, abs(fix.timestamp.timeIntervalSinceNow) < 120 else { return }
+        MainActor.assumeIsolated {
+            if !DeviceLocationStore.update(fix) { sharedLocationChanged() }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {

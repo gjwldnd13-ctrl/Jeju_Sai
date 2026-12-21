@@ -341,7 +341,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             enjoy.updateHeading(weather.guide.title)
         }
         if let discover = segue.destination as? DiscoverListViewController {
-            discover.initialScope = (sender as? DiscoverListViewController.Scope) ?? .all
+            discover.scope = (sender as? DiscoverListViewController.Scope) ?? .all
             discover.editingRoute = weatherCourse
         } else if segue.identifier == Segue.localPlaceDetail,
                   let detail = segue.destination as? RainyDetailViewController,

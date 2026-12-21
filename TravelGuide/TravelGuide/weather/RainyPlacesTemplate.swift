@@ -12,7 +12,7 @@ enum RainyPlacesTemplate {
         if section == .rest {
             let screen: DiscoverListViewController = UIStoryboard(name: "Discover", bundle: nil)
                 .instantiateViewController(identifier: "discover")
-            screen.initialScope = .indoor
+            screen.scope = .indoor
             return screen
         }
         let screen: RainyPlacesViewController = UIStoryboard(name: "Weather", bundle: nil)

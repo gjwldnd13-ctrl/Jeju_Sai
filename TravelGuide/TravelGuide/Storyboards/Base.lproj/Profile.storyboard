@@ -91,7 +91,7 @@
                 <viewControllerPlaceholder storyboardName="Onboarding" referencedIdentifier="onboardingNavigation" id="PRO-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="PRO-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-2" y="535"/>
+            <point key="canvasLocation" x="0" y="720"/>
         </scene>
     </scenes>
     <resources>

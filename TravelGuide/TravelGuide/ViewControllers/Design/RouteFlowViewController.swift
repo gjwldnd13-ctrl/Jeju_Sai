@@ -903,8 +903,10 @@ final class CourseAddPlacesViewController: UIViewController {
 extension ImmersiveFlowViewController {
     func placeThumbnail(_ place: Place?, fallback: UIImage? = nil, isCandidate: Bool = false) -> UIImageView {
         let image = UIImageView()
-        if let place, isCandidate, self is DiscoverySheetViewController || self is RouteFlowViewController {
-            // 실사진이 없으면 같은 분류 사진을 반복하는 대신 장소별 이름표를 쓴다.
+        // 야외 코스는 실사진이 없을 때도 분류별 예시 이미지를 표시한다.
+        let weatherPlan = (self as? WeatherCourseViewController)?.plan
+            ?? (self as? WeatherFlowViewController)?.weatherCourse?.plan
+        if let place, isCandidate, weatherPlan != "A", self is DiscoverySheetViewController || self is RouteFlowViewController {
             let name = place.name.trimmingCharacters(in: .whitespacesAndNewlines)
             let prefix = ["주식회사", "(주)", "㈜", "유한회사"].first { name.hasPrefix($0) }
             let shortName = name.dropFirst(prefix?.count ?? 0).trimmingCharacters(in: .whitespacesAndNewlines)

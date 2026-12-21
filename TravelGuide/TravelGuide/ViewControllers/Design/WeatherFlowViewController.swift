@@ -93,7 +93,6 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private enum Segue {
         static let avoid = "WEA-VC-001-button-3-segue"
         static let enjoy = "places:비 오는 날 즐기기"
-        static let themes = "WEA-VC-001-button-6-segue"
         static let discover = "WEA-VC-001-discover"
         static let localPlaceDetail = "WEA-VC-001-local-place-detail"
     }
@@ -436,7 +435,16 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let location = locationChip(themesSegue: Segue.themes, location: region?.placeName ?? "애월")
+        let placeName = region?.placeName ?? "애월"
+        let regionLabel = JejuUI.label("⌖ \(placeName)", size: 13, weight: .heavy, color: palette.ink)
+        regionLabel.accessibilityLabel = placeName
+        let location = JejuUI.stack(.horizontal, spacing: 0, [regionLabel])
+        location.isLayoutMarginsRelativeArrangement = true
+        location.directionalLayoutMargins = .init(top: 7, leading: 12, bottom: 7, trailing: 12)
+        location.backgroundColor = palette.option
+        location.layer.cornerRadius = 22
+        location.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        location.isUserInteractionEnabled = false
         let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
 
         [photo, controls, labels].forEach(header.addSubview)

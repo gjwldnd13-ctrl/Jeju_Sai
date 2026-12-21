@@ -13,6 +13,15 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     // MARK: 상태
 
     private let directions = CourseDirections()
+    private var checkTransportChange = false
+    private struct NearbyPlanKey: Hashable {
+        let origin: SavedCourse.Origin
+        let transport, plan: String
+        let category: Int
+        let hours = JourneyDefaults.hours
+        let revision = PlaceCatalog.shared.revision
+    }
+    private var nearbyPlans: [NearbyPlanKey: [String]] = [:]
     var plan = "A"
     var transport = "자동차"
     var origin: SavedCourse.Origin?
@@ -93,9 +102,23 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         return JejuSample.routeDraft ?? Self.defaultRoute
     }
 
+    func discardWalkingPlan() {
+        guard let origin, selectedPlaceIDs == nil, transport == "도보" else { return }
+        nearbyPlans[NearbyPlanKey(origin: origin, transport: transport, plan: plan, category: category)] = []
+    }
     func weatherIDs(for plan: String, category: Int) -> [String] {
         if plan == self.plan, category == self.category, let selectedPlaceIDs { return selectedPlaceIDs }
         if let edited = editedPlans[category]?[plan] { return edited }
+        if JejuSample.needsNearbyStops(transport) {
+            guard let origin else { return [] }
+            let key = NearbyPlanKey(origin: origin, transport: transport, plan: plan, category: category)
+            if let cached = nearbyPlans[key] { return cached }
+            nearbyPlans = nearbyPlans.filter { $0.key.origin == origin && $0.key.revision == key.revision }
+            let stops = JejuSample.proposal(active: false, hours: key.hours, transport: transport, origin: origin,
+                                            departingAt: departureDate, weather: (category, plan))
+            nearbyPlans[key] = stops
+            return stops
+        }
         let options = JejuSample.weatherCategories[category]
         return Array((plan == "B" ? options.planB : options.planA).prefix(2))
     }
@@ -251,6 +274,15 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         }
         updateSavedButton()
         reloadSheet()
+        if checkTransportChange, !directions.loading {
+            checkTransportChange = false
+            if view.window != nil, presentedViewController == nil { reviewDistance() }
+        }
+    }
+
+    private func reviewDistance() {
+        guard itineraryIDs == nil else { return }
+        offerNearby(course, schedule: schedule, departure: departureDate) { [weak self] in self?.replacePlaceIDs(with: $0) }
     }
 
     private func updateSavedButton() {
@@ -349,7 +381,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let visits = courseVisits(schedule.stops, on: day)
         displayedWarnings = visits.map(\.warning)
         var views: [UIView] = []
-        if let original {
+        if isWeather, let original {
             views.append(JejuUI.label(original.displayTitle, size: 15, weight: .bold, color: palette.ink, lines: 2))
         }
         if isWeather {
@@ -370,6 +402,14 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         views.append(embeddedMap(visits: visits))
         views.append(transportRow())
         views.append(timingBox(travelMinutes: schedule.travelMinutes))
+        if ids.isEmpty && JejuSample.needsNearbyStops(transport) {
+            views.append(JejuUI.label("가까운 추천 장소가 없어요. 이동수단을 바꿔 보세요.", size: 14, color: palette.muted, lines: 0))
+        } else if itineraryIDs == nil, !directions.loading,
+                  schedule.excessStop(transport: transport, hours: JourneyDefaults.hours) != nil {
+            views.append(JejuUI.placeButton("이동 시간 초과 · 가까운 코스 찾기", primary: false) { [weak self] in
+                self?.reviewDistance()
+            })
+        }
         if !isWeather, schedule.stops.contains(where: { $0.place.displayTags.contains("노을") }) {
             views.append(JejuUI.stack(.horizontal, spacing: 0, [
                 PaddedLabel(text: "☀ 노을 명소", size: 14, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFE3CF)), UIView(),
@@ -441,6 +481,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func embeddedMap(visits: [PlaceDetailViewController.CourseVisit]) -> UIView {
         let map = CourseMapView()
+        map.usesNumberPins = JejuSample.needsNearbyStops(transport)
         map.layer.cornerRadius = 18
         map.clipsToBounds = true
         configureMap(map, visits: visits)
@@ -477,8 +518,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: name, palette: palette, height: 44)
             button.isSelected = transport == name
             button.addAction(UIAction { [weak self] _ in
-                guard let self else { return }
+                guard let self, transport != name else { return }
+                // 이동수단만 바꾼 경우 기존 장소로 먼저 경로를 계산한다.
+                if isWeather, !ids.isEmpty { selectedPlaceIDs = ids }
                 transport = name
+                checkTransportChange = JejuSample.needsNearbyStops(name)
                 onMoodEdit?(ids, transport)
                 refresh()
             }, for: .touchUpInside)
@@ -495,7 +539,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         box.layer.borderColor = palette.line.cgColor
         let credit = directions.usesODsay ? "\npowered by www.ODsay.com" : ""
         let title = directions.includesShortWalk ? "총 이동" : "\(transport) · 이동"
-        var text = "\(title) 약 \(travelMinutes)분\n\(directions.summary)\(credit)"
+        var text = "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)\(credit)"
         if transport == "자전거" {
             text += "\n시속 \(JejuSample.cyclingSpeedKmh)km 기준 · 계단이나 자전거 통행 제한 구간이 있을 수 있어요."
         }

@@ -37,6 +37,7 @@ final class CourseDirections {
     private var task: Task<Void, Never>?
     private var current: MKDirections?
     private var busRequest: Task<ODsayBus?, Never>?
+    var hasCompleteRoute: Bool { minutes.count == legs.count }
     var loading: Bool { task != nil }
     var minutes: [Int: Int] { legs.compactMapValues { cache[$0]?.minutes } }
 

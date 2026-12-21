@@ -634,7 +634,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CPP-list-responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1217" y="1075"/>
+            <point key="canvasLocation" x="-1215" y="1075"/>
         </scene>
         <!--장소 정보-->
         <scene sceneID="CPP-detail-scene">
@@ -715,7 +715,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CPP-detail-responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1217" y="2150"/>
+            <point key="canvasLocation" x="-1215" y="2150"/>
         </scene>
         <!--saved-->
         <scene sceneID="COU-RF-003-scene">
@@ -788,7 +788,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="add-place-responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2400" y="1400"/>
+            <point key="canvasLocation" x="-31" y="1660"/>
         </scene>
         <scene sceneID="Preview-163">
             <objects>
@@ -842,7 +842,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Preview-165" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4200" y="3100"/>
+            <point key="canvasLocation" x="-31" y="2270"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

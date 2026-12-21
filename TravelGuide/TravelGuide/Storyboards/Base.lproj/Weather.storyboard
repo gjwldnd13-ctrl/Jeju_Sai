@@ -288,7 +288,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-950" y="-142"/>
+            <point key="canvasLocation" x="0" y="0"/>
         </scene>
         <!--비 피하기-->
         <scene sceneID="WEA-VC-002-scene">
@@ -385,7 +385,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-002-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="146" y="-687"/>
+            <point key="canvasLocation" x="540" y="-1150"/>
         </scene>
         <!--비 오는 날 갈 곳-->
         <scene sceneID="WEA-VC-003-scene">
@@ -482,7 +482,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1505" y="-142"/>
+            <point key="canvasLocation" x="1080" y="0"/>
         </scene>
         <!--장소 상세-->
         <scene sceneID="WEA-VC-004-scene">
@@ -632,7 +632,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-004-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2848" y="-142"/>
+            <point key="canvasLocation" x="540" y="1150"/>
         </scene>
         <!--weatherCourse-->
         <scene sceneID="WEA-RF-001-scene">
@@ -640,7 +640,7 @@
                 <viewControllerPlaceholder storyboardName="Course" referencedIdentifier="weatherCourse" id="WEA-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="352" y="581"/>
+            <point key="canvasLocation" x="-750" y="-330"/>
         </scene>
         <!--discover-->
         <scene sceneID="WEA-RF-003-scene">
@@ -648,7 +648,7 @@
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="WEA-RF-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="352" y="710"/>
+            <point key="canvasLocation" x="-750" y="0"/>
         </scene>
         <scene sceneID="weatherExampleSwitch-scene">
             <objects>
@@ -669,7 +669,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="weatherExampleSwitch-first" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4700" y="3400"/>
+            <point key="canvasLocation" x="-950" y="620"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>

@@ -24,7 +24,7 @@
                 </navigationController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="ONB-NV-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1692" y="0.0"/>
+            <point key="canvasLocation" x="-1692" y="1200"/>
         </scene>
         <!--제주와 나 사이-->
         <scene sceneID="ONB-VC-001-scene">
@@ -1005,7 +1005,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="CHT-firstResponder" userLabel="First Responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-729" y="773"/>
+            <point key="canvasLocation" x="-729" y="1200"/>
         </scene>
         <!--journeyTabs-->
         <scene sceneID="ONB-RF-001-scene">
@@ -1071,7 +1071,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="TRP-FR-001" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-700" y="1000"/>
+            <point key="canvasLocation" x="221" y="1200"/>
         </scene>
     </scenes>
     <resources>

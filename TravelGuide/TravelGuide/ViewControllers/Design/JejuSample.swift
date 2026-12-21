@@ -150,11 +150,34 @@ enum JejuSample {
         }
     }
 
-    static var moodFeature: [Place] {
-        let destinations = self.destinations
-        return ["beach", "park", "cafe", "restaurant", "museum"].compactMap { category in
-            destinations.first { $0.category == category }
+    // 이름만으로 방문 목적을 알기 어려운 행정 번호 공원은 자동 추천에서만 제외한다.
+    private static func isMoodDestination(_ place: Place) -> Bool {
+        guard place.category == "park" || place.name.hasSuffix("공원") else { return true }
+        let name = place.name.replacingOccurrences(of: " ", with: "")
+        if ["공원", "소공원", "근린공원", "어린이공원"].contains(name) { return false }
+        return name.range(of: #"[0-9]+호(근린|어린이|소)?공원$"#, options: .regularExpression) == nil
+    }
+
+    /// 출발 권역 안에서 취향이 맞는 가까운 곳부터 보여 준다.
+    static func moodFeatures(start: TripStart, preferences: Set<TravelPreference>) -> [Place] {
+        let region = start.source == .gps ? TravelRegion.nearestArea(to: start.coordinate) : start.region
+        let categories: Set<String> = ["beach", "park", "walkingTrail", "cafe", "restaurant", "museum"]
+        let origin = CLLocation(latitude: start.coordinate.latitude, longitude: start.coordinate.longitude)
+        let candidates = destinations.filter { categories.contains($0.category) && isMoodDestination($0) }
+        let local = candidates.filter { $0.area == region.code }
+        let pool = local.isEmpty ? candidates : local
+        let nearest = pool.map { ($0, $0.distance(from: origin)) }.sorted { $0.1 < $1.1 }
+        // 공항이나 번화가에서 같은 업종만 이어지지 않게 업종별 후보를 번갈아 제시한다.
+        let ordered = TravelPreference.ranked(nearest.map { $0.0 }, by: preferences)
+        var rounds = [[Place]]()
+        var counts = [String: Int]()
+        for place in ordered {
+            let index = counts[place.category, default: 0]
+            if index == rounds.count { rounds.append([]) }
+            rounds[index].append(place)
+            counts[place.category] = index + 1
         }
+        return rounds.flatMap { $0 }
     }
 
     // 앱 실행 중에는 동일한 후보가 화면을 다시 그릴 때마다 바뀌지 않게 한다.
@@ -243,7 +266,9 @@ enum JejuSample {
     /// 같은 행정구역의 방문 후보 중 취향에 맞고 가까운 곳을 우선한다.
     static func proposal(active: Bool, hours: Int, transport: String = "자동차",
                          preferences: Set<TravelPreference> = [], origin: SavedCourse.Origin? = nil,
-                         departingAt: Date? = nil) -> [String] {
+                         departingAt: Date? = nil, excluding excluded: Set<String> = [],
+                         diversifyMood: Bool = false, weather: (category: Int, plan: String)? = nil) -> [String] {
+        if needsNearbyStops(transport), origin == nil { return [] }
         let start = departingAt.map { SavedCourse.minute(of: $0) } ?? 0
         let day = departingAt.map(OpeningHoursWarning.jejuCalendar.startOfDay(for:))
         let deadline = start + hours * 60
@@ -255,8 +280,10 @@ enum JejuSample {
         }
         func chooseStop(from candidates: [Place], after ids: [String]) -> Place? {
             func visit(_ place: Place) -> Stop? {
-                let stop = schedule(ids: ids + [place.id], transport: transport, start: start, origin: origin).stops.last
-                return stop.flatMap { canVisit($0) ? $0 : nil }
+                if ids.isEmpty, needsNearbyStops(transport), let origin, estimatedMinutes(meters: place.distance(from: origin.location), transport: transport) > firstLegLimit { return nil }
+                let route = schedule(ids: ids + [place.id], transport: transport, start: start, origin: origin)
+                guard route.excessStop(transport: transport, hours: hours) == nil else { return nil }
+                return route.stops.last.flatMap { canVisit($0) ? $0 : nil }
             }
             guard var best = candidates.lazy.compactMap(visit).first else { return nil }
             guard let day else { return best.place }
@@ -267,18 +294,41 @@ enum JejuSample {
             }
             return best.place
         }
+        if let weather, let origin {
+            guard weatherTypes.indices.contains(weather.category) else { return [] }
+            let indoor = weather.plan == "B"
+            let categories = indoor ? weatherTypes[weather.category].indoor : weatherTypes[weather.category].outdoor
+            let candidates = destinations.filter { categories.contains($0.category) && (!indoor || $0.isIndoor == true) && !excluded.contains($0.id) }
+            func nearest(from location: CLLocation, after ids: [String]) -> Place? {
+                let limit = ids.isEmpty ? firstLegLimit : nextLegLimit
+                let nearby = candidates.map { ($0, $0.distance(from: location)) }
+                    .filter { !ids.contains($0.0.id) && estimatedMinutes(meters: $0.1, transport: transport) <= limit }
+                return chooseStop(from: nearby.sorted { $0.1 < $1.1 }.map { $0.0 }, after: ids)
+            }
+            guard let first = nearest(from: origin.location, after: []) else { return [] }
+            let next = nearest(from: CLLocation(latitude: first.latitude, longitude: first.longitude), after: [first.id])
+            return [first, next].compactMap { $0?.id }
+        }
         let ranked = rankedPlaces(active: active, preferences: preferences, origin: origin) { candidates in
+            let candidates = diversifyMood ? candidates.filter { isMoodDestination($0) } : candidates
             if origin == nil, day == nil { return candidates.first }
-            return chooseStop(from: candidates, after: [])
+            return chooseStop(from: candidates.filter { !excluded.contains($0.id) }, after: [])
         }
         let firstEligible = origin == nil && day == nil ? ranked.first : chooseStop(from: ranked, after: [])
         guard let first = firstEligible else { return [] }
         let count = [2: 2, 4: 3, 6: 5][hours] ?? 3
-        let nearby = destinations.filter { $0.id != first.id && $0.category != first.category && $0.region == first.region }
+        let nearby = destinations.filter { !excluded.contains($0.id) && $0.id != first.id && $0.category != first.category && $0.region == first.region
+            && (!diversifyMood || isMoodDestination($0)) }
             .map { ($0, first.distance(to: $0)) }.sorted { $0.1 < $1.1 }
         var ids = [first.id]
         var candidates = TravelPreference.ranked(nearby.map { $0.0 }, by: preferences)
-        while ids.count < count, let place = chooseStop(from: candidates, after: ids) {
+        var usedCategories = [first.category]
+        while ids.count < count {
+            // 취향·거리 순서를 유지하며 시간 안에 방문 가능한 새 유형부터 선택한다.
+            let fresh = diversifyMood ? candidates.filter { !usedCategories.contains($0.category) } : candidates
+            let alternative = chooseStop(from: fresh, after: ids)
+            guard let place = alternative ?? (fresh.count < candidates.count ? chooseStop(from: candidates, after: ids) : nil) else { break }
+            usedCategories.append(place.category)
             ids.append(place.id)
             candidates.removeAll { $0.id == place.id }
         }
@@ -287,6 +337,13 @@ enum JejuSample {
 
     static let transports = ["자동차", "버스", "도보", "자전거"]
     static let cyclingSpeedKmh = 15
+    static let firstLegLimit = 30, nextLegLimit = 20
+    static func needsNearbyStops(_ transport: String) -> Bool { transport == "도보" || transport == "자전거" }
+
+    static func durationText(_ minutes: Int) -> String {
+        guard minutes >= 60 else { return "\(minutes)분" }
+        return "\(minutes / 60)시간" + (minutes % 60 == 0 ? "" : " \(minutes % 60)분")
+    }
 
     /// ODsay는 출발지와 도착지 사이가 700m 이내면 경로 대신 -98을 반환한다.
     static func walksInsteadOfBus(_ transport: String, meters: Double) -> Bool {
@@ -299,7 +356,7 @@ enum JejuSample {
         case "자전거": minutes = meters * 60 / (Double(cyclingSpeedKmh) * 1000)
         case "버스" where walksInsteadOfBus(transport, meters: meters): minutes = meters * 60 / 4500
         case "버스": minutes = meters / 500 * 1.7
-        case "도보": minutes = meters / 500 * 3.4
+        case "도보": minutes = meters * 60 / 4500
         default: minutes = meters / 500
         }
         return Int(ceil(minutes))
@@ -337,6 +394,20 @@ enum JejuSample {
 
     struct Schedule {
         let stops: [Stop]
+
+        /// 추천 전 추정치와 길찾기 후 실제 구간 시간에 같은 기준을 적용한다.
+        func excessStop(transport: String, hours: Int) -> Stop? {
+            guard JejuSample.needsNearbyStops(transport), let first = stops.first else { return nil }
+            let start = first.arrive - first.travel
+            let budget = [2: 40, 4: 70, 6: 100][hours] ?? 70
+            var travel = 0
+            for (index, stop) in stops.enumerated() {
+                travel += stop.travel
+                if stop.travel > (index == 0 ? firstLegLimit : nextLegLimit) || travel > budget ||
+                    stop.arrive + stop.stay - start > hours * 60 { return stop }
+            }
+            return nil
+        }
 
         var travelMinutes: Int {
             stops.reduce(0) { total, stop in total + stop.travel }
@@ -378,6 +449,11 @@ enum JejuSample {
                            guide: ("눈 오는 날 즐기는 제주", "따뜻한 전시 공간과 카페", "권역별 눈 소식 확인")),
     ]
 
+    private static let weatherTypes: [(name: String, outdoor: [String], indoor: [String])] = [
+        ("액티비티", ["walkingTrail", "beach"], ["museum", "cafe"]),
+        ("웰니스", ["park", "walkingTrail"], ["museum", "cafe"]),
+        ("맛집 탐방", ["restaurant", "market"], ["restaurant", "cafe"])
+    ]
     static let weatherCategories: [(name: String, planA: [String], planB: [String])] = {
         func picks(_ categories: [String], indoor: Bool) -> [String] {
             let candidates = destinations.filter { categories.contains($0.category) && (!indoor || $0.isIndoor == true) }
@@ -385,12 +461,7 @@ enum JejuSample {
             let next = candidates.dropFirst().min { first.distance(to: $0) < first.distance(to: $1) }
             return [first, next].compactMap { $0?.id }
         }
-        let indoors = picks(["museum", "cafe"], indoor: true)
-        return [
-            ("액티비티", picks(["walkingTrail", "beach"], indoor: false), indoors),
-            ("웰니스", picks(["park", "walkingTrail"], indoor: false), indoors),
-            ("맛집 탐방", picks(["restaurant", "market"], indoor: false), picks(["restaurant", "cafe"], indoor: true)),
-        ]
+        return weatherTypes.map { ($0.name, picks($0.outdoor, indoor: false), picks($0.indoor, indoor: true)) }
     }()
 }
 

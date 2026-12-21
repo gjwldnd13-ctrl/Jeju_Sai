@@ -98,8 +98,11 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         self.bar = bar
         bar.onSelect = { [weak self] index in self?.barTapped(index) }
 
-        for navigation in viewControllers as? [UINavigationController] ?? [] {
-            navigation.delegate = self
+        let tabs = viewControllers as? [UINavigationController] ?? []
+        for navigation in tabs { navigation.delegate = self }
+        if tabs.indices.contains(Tab.course.rawValue) {
+            connectCourseMaps(discover: tabs[Tab.discover.rawValue].viewControllers.first,
+                              course: tabs[Tab.course.rawValue].viewControllers.first)
         }
         refreshBar(animated: false)
     }
@@ -248,6 +251,13 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
         selectedViewController = navigation
     }
 
+    // 편집 탭 한 쌍만 연결한다. 저장 목록에서 새로 여는 코스는 독립적으로 조회한다.
+    private func connectCourseMaps(discover: UIViewController?, course: UIViewController?) {
+        guard let discover = discover as? DiscoverySheetViewController,
+              let course = course as? RouteFlowViewController else { return }
+        discover.routeDirections.shareResults(with: course.routeDirections)
+    }
+
     private func switchRecommendationTabs(_ tabs: [UINavigationController], toWeather: Bool) {
         let previous = inactiveTheme
         if let discover = tabs[Tab.discover.rawValue].viewControllers.first as? DiscoverySheetViewController,
@@ -270,6 +280,7 @@ final class JourneyTabBarController: UITabBarController, UINavigationControllerD
             weather.transport = OnboardingStore.transport == "대중교통" ? "버스" : OnboardingStore.transport
         }
 
+        connectCourseMaps(discover: discover, course: course)
         tabs[Tab.discover.rawValue].setViewControllers([discover], animated: false)
         tabs[Tab.course.rawValue].setViewControllers([course], animated: false)
         showsWeather = toWeather

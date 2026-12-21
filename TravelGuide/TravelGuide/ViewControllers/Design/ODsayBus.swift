@@ -6,6 +6,11 @@ final class BusLine: MKPolyline {
     var transfer: MKPointAnnotation?
 }
 
+/// 같은 버스의 노선 데이터가 끊어진 곳은 정류장 간 도보 이동과 구분한다.
+final class BusConnector: MKPolyline {
+    var isWalk = false
+}
+
 struct ODsayBus {
     let minutes: Int
     let steps: [(text: String, ride: Int?)]
@@ -40,33 +45,37 @@ struct ODsayBus {
         struct Lane: Decodable { let section: [Section] }
         let lane: [Lane]
 
-        func lines(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, rides: [Step]) -> [MKPolyline] {
+        func lines(from start: CLLocationCoordinate2D, to end: CLLocationCoordinate2D, steps: [Step]) -> [MKPolyline] {
+            let rides = steps.enumerated().filter { $0.element.trafficType == 2 }
             guard lane.count == rides.count, lane.allSatisfy({ !$0.section.isEmpty }) else { return [] }
             var lines: [MKPolyline] = []
             var last = start
-            func connect(to next: CLLocationCoordinate2D) {
+            func connect(to next: CLLocationCoordinate2D, isWalk: Bool) {
                 guard MKMapPoint(last).distance(to: MKMapPoint(next)) > 1 else { return }
-                let line = MKPolyline(coordinates: [last, next], count: 2)
+                let line = BusConnector(coordinates: [last, next], count: 2)
+                line.isWalk = isWalk
                 line.subtitle = "직선"
                 lines.append(line)
             }
             for (index, route) in lane.enumerated() {
+                let ride = rides[index]
+                let walksToStop = ride.offset > 0 && steps[ride.offset - 1].trafficType == 3
                 for (part, section) in route.section.enumerated() {
                     let points = section.graphPos.map { CLLocationCoordinate2D(latitude: $0.y, longitude: $0.x) }
                     guard points.count > 1, points.allSatisfy({ TravelRegion.isInJeju($0) }),
                           let first = points.first, let final = points.last else { return [] }
-                    connect(to: first)
+                    connect(to: first, isWalk: part == 0 && walksToStop)
                     let line = BusLine(coordinates: points, count: points.count)
                     line.ride = index
                     if index > 0, part == 0 {
-                        let next = rides[index]
+                        let next = ride.element
                         line.transfer = MKPointAnnotation(coordinate: first, title: "\(next.number) 환승", subtitle: next.startName)
                     }
                     lines.append(line)
                     last = final
                 }
             }
-            connect(to: end)
+            connect(to: end, isWalk: steps.last?.trafficType == 3)
             return lines
         }
     }
@@ -106,7 +115,7 @@ struct ODsayBus {
         if let map = path.info.mapObj, !map.isEmpty {
             let object = map.hasPrefix("0:0@") ? map : "0:0@" + map
             let geometry: Geometry? = try? await request("loadLane", ["mapObject": object])
-            lines = geometry?.lines(from: from.location.coordinate, to: to.location.coordinate, rides: rides) ?? []
+            lines = geometry?.lines(from: from.location.coordinate, to: to.location.coordinate, steps: path.subPath) ?? []
         }
         var steps: [(String, Int?)] = [(rides.count == 1 ? "환승 없음" : "환승 \(rides.count - 1)회", nil)]
         var ride = 0

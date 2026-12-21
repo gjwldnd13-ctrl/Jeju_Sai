@@ -38,7 +38,7 @@ struct PagePalette {
 
 /// 위에 머리글(뒤로 가기, 로고)이 있고 아래가 스크롤되는 일반 페이지의 뼈대.
 class PageViewController: ViewController {
-    var pagePalette: PagePalette { .cream }
+    var pagePalette: PagePalette { .adaptive }
 
     func buildContent() -> [UIView] { [] }
 
@@ -50,7 +50,15 @@ class PageViewController: ViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = pagePalette.background
+        // CALayer의 CGColor는 테마가 바뀌어도 자동 갱신되지 않는다.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (page: PageViewController, _) in
+            page.backButton?.layer.borderColor = page.pagePalette.line.resolvedColor(with: page.traitCollection).cgColor
+            if page.viewIfLoaded?.window != nil { page.reload() }
+        }
         if let backButton {
+            backButton.backgroundColor = pagePalette.card
+            backButton.configuration?.baseBackgroundColor = .clear
+            backButton.configuration?.baseForegroundColor = pagePalette.ink
             backButton.configuration?.image = UIImage(systemName: "chevron.left",
                                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .bold))
             backButton.layer.borderWidth = 1
@@ -64,15 +72,6 @@ class PageViewController: ViewController {
         navigationController?.setNavigationBarHidden(true, animated: animated)
         view.backgroundColor = pagePalette.background
         reload()
-    }
-
-    /// 라이트/다크가 바뀌면 테두리 색(`cgColor`)까지 새로 만들도록 내용을 다시 그린다.
-    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-        guard traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) else { return }
-        view.backgroundColor = pagePalette.background
-        backButton?.layer.borderColor = pagePalette.line.resolvedColor(with: traitCollection).cgColor
-        if isViewLoaded, view.window != nil { reload() }
     }
 
     override func viewWillDisappear(_ animated: Bool) {

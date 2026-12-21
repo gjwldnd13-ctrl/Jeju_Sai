@@ -18,7 +18,6 @@ final class HomeViewController: ViewController {
     @IBOutlet private weak var savedButton: UIButton!
     @IBOutlet private weak var chipsCollectionView: UICollectionView!
     @IBOutlet private weak var sheetView: UIView!
-    @IBOutlet private weak var regionLabel: UILabel!
     @IBOutlet private weak var statusLabel: UILabel!
     /// 위치 권한을 거부했을 때만 위치 문구 자리에 보이고, 누르면 설정 앱을 연다.
     @IBOutlet private weak var locationSettingsButton: UIButton!
@@ -91,6 +90,10 @@ final class HomeViewController: ViewController {
         let showsSettings = location.needsPermission
         statusLabel.isHidden = showsSettings
         locationSettingsButton.isHidden = !showsSettings
+        if showsSettings {
+            locationSettingsButton.configuration?.title = text
+            locationSettingsButton.accessibilityLabel = text + ". 위치 권한 켜기"
+        }
     }
 
     @objc private func appWillEnterForeground() {
@@ -100,11 +103,18 @@ final class HomeViewController: ViewController {
 
     private func configureLocationSettingsButton() {
         var config = UIButton.Configuration.plain()
-        config.title = "위치 권한 켜기"
+        config.subtitle = "위치 권한 켜기"
+        config.titleAlignment = .trailing
+        config.titleLineBreakMode = .byTruncatingTail
+        config.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 12, weight: .medium)
+            return attributes
+        }
         config.image = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold))
         config.imagePlacement = .trailing
         config.imagePadding = 4
-        config.baseForegroundColor = rust
+        config.baseForegroundColor = UIColor(light: rust, dark: UIColor(hex: 0xFFAB6E))
         config.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
@@ -112,6 +122,8 @@ final class HomeViewController: ViewController {
             return attributes
         }
         locationSettingsButton.configuration = config
+        locationSettingsButton.titleLabel?.adjustsFontSizeToFitWidth = true
+        locationSettingsButton.titleLabel?.minimumScaleFactor = 0.8
         // 거부한 권한은 앱에서 다시 물을 수 없으므로 설정 앱으로 보낸다. 돌아오면 위치 추적이 권한 변경을 받아 문구를 바꾼다.
         locationSettingsButton.addAction(UIAction { _ in
             guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
@@ -129,6 +141,8 @@ final class HomeViewController: ViewController {
     /// 코스 만들기(한라산 정보 포함)로 넘어갈 때 출발 정보를 남긴다.
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
+        guard let identifier = segue.identifier,
+              ["home-mood", "home-weather", Self.hallasanSegue].contains(identifier) else { return }
         let start = location.tripStart(selected: currentRegion.travelRegion)
         TripStartStore.save(start)
         (segue.destination as? TripStartReceiving)?.tripStart = start
@@ -136,6 +150,10 @@ final class HomeViewController: ViewController {
 
     private func configureTemperatureTap() {
         guard let stack = temperatureValueLabel.superview as? UIStackView, let card = stack.superview else { return }
+        card.backgroundColor = UIColor(light: UIColor.white.withAlphaComponent(0.72),
+                                       dark: UIColor(hex: 0x17232C, alpha: 0.94))
+        temperatureTitleLabel.textColor = UIColor(light: UIColor(hex: 0x1E4A4A), dark: UIColor(hex: 0xBCE9E5))
+        temperatureValueLabel.textColor = temperatureTitleLabel.textColor
         hintLabel.text = "터치하여 날씨 지표 바꾸기"
         hintLabel.font = .systemFont(ofSize: 11)
         hintLabel.textColor = temperatureTitleLabel.textColor
@@ -197,10 +215,11 @@ final class HomeViewController: ViewController {
     private func configureHeaderButtons() {
         var saved = UIButton.Configuration.filled()
         saved.image = UIImage(systemName: "heart")
+        saved.preferredSymbolConfigurationForImage = .init(pointSize: 19, weight: .medium)
         saved.imagePadding = 8
         saved.title = "0"
-        saved.baseBackgroundColor = UIColor.white.withAlphaComponent(0.78)
-        saved.baseForegroundColor = UIColor(red: 0.10, green: 0.12, blue: 0.13, alpha: 1)
+        saved.baseBackgroundColor = PagePalette.adaptive.card.withAlphaComponent(0.85)
+        saved.baseForegroundColor = PagePalette.adaptive.ink
         saved.cornerStyle = .capsule
         saved.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
         saved.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
@@ -213,10 +232,15 @@ final class HomeViewController: ViewController {
     }
 
     private func configureSheet() {
+        sheetView.backgroundColor = FlowPalette.warm.sheet
+        statusLabel.textColor = PagePalette.adaptive.muted
         sheetView.layer.cornerRadius = 24
         sheetView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         sheetView.layer.borderWidth = 1
-        sheetView.layer.borderColor = UIColor(red: 0.90, green: 0.88, blue: 0.80, alpha: 1).cgColor
+        sheetView.layer.borderColor = PagePalette.adaptive.line.resolvedColor(with: traitCollection).cgColor
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (screen: HomeViewController, _) in
+            screen.sheetView.layer.borderColor = PagePalette.adaptive.line.resolvedColor(with: screen.traitCollection).cgColor
+        }
     }
 
     private func updateCourseCard() {
@@ -226,8 +250,6 @@ final class HomeViewController: ViewController {
             button.superview?.accessibilityElements = [button]
         }
         weatherButton.superview?.isHidden = isMountain
-        courseButton.superview?.layer.borderWidth = isMountain ? 0 : 2
-        courseButton.superview?.layer.borderColor = UIColor.systemOrange.cgColor
         themePhoto.image = UIImage(named: isMountain ? "HallaSpring" : "CourseLocalMood")
         themeTitle.text = isMountain ? "한라산 등반" : "제주 로컬 무드"
         themeSubtitle.text = isMountain ? "탐방로 추천과 산행 일정" : "취향에 맞는 코스"
@@ -265,7 +287,6 @@ final class HomeViewController: ViewController {
         let isOverview = region == .overview
 
         updateWeatherCard()
-        regionLabel.text = region.areaTitle
         updateCourseCard()
         updateStatus()
 

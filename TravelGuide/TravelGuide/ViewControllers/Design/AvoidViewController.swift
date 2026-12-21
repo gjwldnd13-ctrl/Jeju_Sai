@@ -60,11 +60,12 @@ final class AvoidViewController: PageViewController {
         }
     }
 
+    /// `point`는 메인 지도와 같은 섬 일러스트(JejuIslandMap, 3:2) 위에서 날씨 아이콘을 놓을 위치(비율).
     private let areas: [Area] = [
-        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.39, y: 0.30)),
-        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.42, y: 0.69)),
-        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.69, y: 0.39)),
-        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.13, y: 0.59)),
+        Area(region: .jeju, name: "제주시", point: CGPoint(x: 0.40, y: 0.34)),
+        Area(region: .seogwipo, name: "서귀포", point: CGPoint(x: 0.44, y: 0.69)),
+        Area(region: .seongsan, name: "성산", point: CGPoint(x: 0.68, y: 0.42)),
+        Area(region: .aewol, name: "애월", point: CGPoint(x: 0.14, y: 0.60)),
     ]
 
     private lazy var selected: Int? = {
@@ -162,7 +163,16 @@ final class AvoidViewController: PageViewController {
         scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: false)
     }
 
-    private func candidates(in region: Region, excluding included: Set<String>) -> [Place] {
+    // 날씨가 아직 없거나 갱신에 실패한 동안에도 야외 후보를 먼저 노출하지 않는다.
+    private func requiresIndoor(in region: Region, plan: String) -> Bool {
+        if plan == "B" || missingRegions.contains(region) { return true }
+        switch Condition(weatherByRegion[region]) {
+        case .clear, .cloud: return false
+        case .rain, .wind, .snow, .unavailable: return true
+        }
+    }
+
+    private func candidates(in region: Region, excluding included: Set<String>, indoorOnly: Bool) -> [Place] {
         let catalog = PlaceCatalog.shared
         let preferences = TravelPreference.selected
         if ranking?.region != region || ranking?.revision != catalog.revision || ranking?.preferences != preferences {
@@ -173,8 +183,11 @@ final class AvoidViewController: PageViewController {
             let ranked = TravelPreference.ranked(places, by: preferences)
             ranking = (region, catalog.revision, preferences, ranked.map(\.id))
         }
-        let ids = (ranking?.ids ?? []).lazy.filter { !included.contains($0) }.prefix(5)
-        return ids.compactMap { catalog.byID[$0] }
+        // 순위는 재사용하되 날씨와 선택 코스가 바뀔 때마다 필터링한 뒤 5곳을 뽑는다.
+        let places = (ranking?.ids ?? []).lazy.compactMap { catalog.byID[$0] }.filter {
+            !included.contains($0.id) && (!indoorOnly || $0.isIndoor == true)
+        }
+        return Array(places.prefix(5))
     }
 
     override func buildContent() -> [UIView] {
@@ -199,9 +212,13 @@ final class AvoidViewController: PageViewController {
             let planName = CoursePlan(key: plan).displayName
             let category = JejuSample.categoryIndex
             views.append(heading("현재 \(planName) 코스에 추가 · \(course.ids.count)곳 선택됨", size: 18))
-            let places = candidates(in: area.region, excluding: Set(course.ids))
+            let indoorOnly = requiresIndoor(in: area.region, plan: plan)
+            let places = candidates(in: area.region, excluding: Set(course.ids), indoorOnly: indoorOnly)
             if places.isEmpty {
-                views.append(bodyText("추가할 장소가 없어요. 지도에서 다른 지역을 선택해 보세요."))
+                let kind = indoorOnly ? "실내 장소" : "장소"
+                views.append(bodyText("추가할 \(kind)가 없어요. 지도에서 다른 지역을 선택해 보세요."))
+            } else if indoorOnly {
+                views.append(bodyText("실내로 확인된 장소만 보여드려요."))
             }
             for place in places {
                 let card = course.candidateCard(place: place) { [weak self, weak course] in
@@ -209,7 +226,8 @@ final class AvoidViewController: PageViewController {
                           self.areas[selected].region == area.region,
                           course.plan == plan, JejuSample.categoryIndex == category,
                           !course.ids.contains(place.id),
-                          let current = PlaceCatalog.shared.byID[place.id], area.region.contains(current) else { return }
+                          let current = PlaceCatalog.shared.byID[place.id], area.region.contains(current),
+                          !self.requiresIndoor(in: area.region, plan: plan) || current.isIndoor == true else { return }
                     course.replacePlaceIDs(with: course.ids + [place.id])
                     self.reload()
                     self.showToast("\(place.name) · \(planName) 코스에 추가했어요.", bottomOffset: 98, duration: 1.5)
@@ -257,7 +275,7 @@ final class AvoidViewController: PageViewController {
     private func mapView() -> UIView {
         let container = UIView()
         container.translatesAutoresizingMaskIntoConstraints = false
-        let image = UIImageView(image: UIImage(named: "JejuMap"))
+        let image = UIImageView(image: UIImage(named: "JejuIslandMap"))
         image.contentMode = .scaleAspectFit
         image.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(image)
@@ -266,7 +284,7 @@ final class AvoidViewController: PageViewController {
             image.bottomAnchor.constraint(equalTo: container.bottomAnchor),
             image.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             image.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            container.heightAnchor.constraint(equalTo: container.widthAnchor, multiplier: 0.64),
+            container.heightAnchor.constraint(equalTo: container.widthAnchor, multiplier: 2.0 / 3.0),
         ])
 
         for (index, area) in areas.enumerated() {

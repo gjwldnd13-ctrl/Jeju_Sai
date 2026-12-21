@@ -47,7 +47,7 @@ final class CourseMapDelegate: NSObject, MKMapViewDelegate {
         let number = "\(pin.index + 1)"
         let alert = pin.warning != nil && pin.warning != .unverified
         view.accessibilityLabel = [number, pin.place.name, pin.warning?.text].compactMap { $0 }.joined(separator: ", ")
-        view.backgroundColor = UIColor(hex: 0xFCF8EE)
+        view.backgroundColor = UIColor(light: UIColor(hex: 0xFCF8EE), dark: UIColor(hex: 0x22333E))
         view.layer.cornerRadius = 10
         view.layer.borderWidth = 1.5
         let color = UIColor(hex: alert ? 0xA33822 : 0xB84A14)
@@ -60,7 +60,7 @@ final class CourseMapDelegate: NSObject, MKMapViewDelegate {
         view.addSubview(photo)
         let label = UILabel(frame: CGRect(x: 39, y: 3, width: 94, height: 32))
         label.font = .systemFont(ofSize: 11, weight: .heavy)
-        label.textColor = alert ? color : FlowPalette.warm.ink
+        label.textColor = alert ? UIColor(light: color, dark: UIColor(hex: 0xFFB796)) : FlowPalette.warm.ink
         label.numberOfLines = 2
         label.text = "\(alert ? "⚠ " : "")\(number). \(pin.place.name)"
         view.addSubview(label)
@@ -147,6 +147,30 @@ final class CourseMapView: MKMapView {
     var usesNumberPins = false
     var onStopSelected: ((Int) -> Void)?
     private var fittedSize: CGSize = .zero
+    private var busCredit: UILabel?
+
+    /// 지도 하단의 Apple 지도 출처와 중심 이동 버튼을 가리지 않도록 버튼 위에 둔다.
+    func showODsayCredit(_ visible: Bool) {
+        guard visible else {
+            busCredit?.removeFromSuperview()
+            busCredit = nil
+            return
+        }
+        guard busCredit == nil else { return }
+        let label = JejuUI.label("powered by www.ODsay.com", size: 10, color: .darkGray)
+        label.backgroundColor = UIColor.white.withAlphaComponent(0.92)
+        label.layer.cornerRadius = 4
+        label.clipsToBounds = true
+        label.textAlignment = .center
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -58),
+            label.heightAnchor.constraint(equalToConstant: 16),
+            label.widthAnchor.constraint(equalToConstant: label.intrinsicContentSize.width + 8)
+        ])
+        busCredit = label
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

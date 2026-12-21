@@ -101,6 +101,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private var current: JejuWeatherPreview?
     private var lastWeather: CurrentWeather?
     private var region: TravelRegion?
+    private var weatherStart: TripStart?
     private var refreshTimer: Timer?
     private var isWeatherVisible = false
     private var request: Task<Void, Never>?
@@ -123,7 +124,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     override var showsSheetTabBar: Bool { false }
     override var trailingButtonSpec: (symbol: String, label: String)? {
-        ("shuffle", "다른 추천 장소 보기")
+        ("shuffle", "로컬 발견 추천 장소 바꾸기")
     }
     override var prefersIndoor: Bool { current?.plan == "B" || weatherCourse?.plan == "B" }
 
@@ -208,8 +209,10 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     private func refreshWeather() {
+        let start = TripStartStore.resolved
         let nextRegion = selectedWeatherRegion
-        if nextRegion != region {
+        if nextRegion != region || weatherStart != start {
+            weatherStart = start
             request?.cancel()
             request = nil
             region = nextRegion
@@ -224,7 +227,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         refreshTimer?.invalidate()
         refreshTimer = nil
-        let coordinate = nextRegion.weatherCoordinate
+        let coordinate = start.source == .example ? start.coordinate : nextRegion.weatherCoordinate
         request = Task { [weak self] in
             let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude, longitude: coordinate.longitude)
             guard !Task.isCancelled, let self else { return }
@@ -262,7 +265,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     private func renderWeather() {
-        eyebrowLabel?.text = region.map { "날씨 지도 · \($0.placeName) · Open-Meteo" } ?? "날씨 지도 · 애월"
+        eyebrowLabel?.text = "날씨 지도 · \(TripStartStore.resolved.locationLabel) · Open-Meteo"
         titleLabel.text = weatherTitle
         readingLabel.text = weatherReading
         reloadSheet()
@@ -287,7 +290,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         )
     }
 
-    override func trailingTapped() { refreshRecommendations() }
+    override func trailingTapped() {
+        if !isSheetExpanded { setSheetExpanded(true, animated: false) }
+        refreshRecommendations(message: nil)
+        revealDiscoveryCards()
+    }
 
     private func refreshWeatherHeader() {
         guard let demoIndex else {
@@ -333,6 +340,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+        if isWalkUnavailable { weatherCourse?.discardWalkingPlan() }
         super.prepare(for: segue, sender: sender)
         (segue.destination as? WeatherCourseViewController)?.weatherSky = current?.sky
         (segue.destination as? AvoidViewController)?.editingCourse = weatherCourse
@@ -386,7 +394,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         }
         views.append(JejuUI.stack(.horizontal, spacing: 6, plans).distributed())
         views += editorRows(course: course?.course)
-        views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
+        let discoveryTitle = recommendationPage == 0 ? "내 취향의 로컬 발견" : "새로 추천한 로컬 장소"
+        views.append(sectionTitle(discoveryTitle, linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
         views.append(localDiscoveryCards(detailSegue: Segue.localPlaceDetail))
         return views
     }
@@ -426,7 +435,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         let refresh = UIStoryboard(name: "Weather", bundle: nil)
             .instantiateViewController(withIdentifier: "weatherExampleSwitch").view as! UIButton
-        refresh.configuration?.image = UIImage(systemName: "shuffle")
+        refresh.configuration?.image = UIImage(systemName: demoIndex == nil ? "arrow.clockwise" : "cloud.sun")
         refresh.accessibilityLabel = weatherRefreshLabel
         refresh.isEnabled = request == nil
         weatherRefreshButton = refresh
@@ -438,8 +447,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
+        let start = TripStartStore.resolved
         let displayedRegion = demoIndex == nil ? (region ?? selectedWeatherRegion) : .west
-        let location = JejuUI.label(displayedRegion.placeName, size: 13, weight: .bold, color: .white)
+        let placeName = demoIndex != nil || start.source == .gps ? displayedRegion.placeName : start.locationLabel
+        let location = JejuUI.label(placeName, size: 13, weight: .bold, color: .white)
+        location.isUserInteractionEnabled = false
         let controls = JejuUI.stack(.horizontal, spacing: 8, [location, UIView(), refresh])
         controls.alignment = .center
 
@@ -564,7 +576,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
             tile(symbol: "☼", title: "피하기", text: avoidText) { [weak self] in
                 self?.go(Segue.avoid)
             },
-            tile(symbol: "☕", title: "쉬기", text: "취향에 맞는 실내 장소") { [weak self] in
+            tile(symbol: "☕", title: "쉬기", text: "카페·실내 문화공간") { [weak self] in
                 self?.performSegue(withIdentifier: Segue.discover, sender: DiscoverListViewController.Scope.indoor)
             },
         ]).distributed()

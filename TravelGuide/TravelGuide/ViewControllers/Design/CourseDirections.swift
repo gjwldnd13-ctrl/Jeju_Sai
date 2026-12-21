@@ -28,15 +28,40 @@ final class CourseDirections {
         let minutes: Int
         let path: MKPolyline?
         var bus: ODsayBus?
-        let fetched = Date()
         var hasPath: Bool { path != nil || bus?.lines.isEmpty == false }
     }
 
-    private var cache: [Leg: Result] = [:]
+    /// 편집 중인 코스의 미리보기와 전체 지도만 결과를 공유한다. 조회와 취소는 화면별로 처리한다.
+    private final class Draft {
+        var origin: SavedCourse.Origin?
+        var legs: Set<Leg> = []
+        var results: [Leg: Result] = [:]
+    }
+
+    private var draft = Draft()
+    private var cache: [Leg: Result] { draft.results }
+
+    func shareResults(with other: CourseDirections) {
+        draft = other.draft
+    }
+
+    /// 재추천 후보는 별도로 검증하고, 통과한 경우에만 편집 중인 코스에 복사한다.
+    func copyResults(from other: CourseDirections) {
+        draft.origin = other.draft.origin
+        draft.legs = other.draft.legs
+        draft.results = other.draft.results
+    }
+
+    private func remember(_ result: Result?, for leg: Leg) {
+        guard draft.legs.contains(leg), cache[leg] == nil else { return }
+        draft.results[leg] = result
+    }
+
     private var legs: [Int: Leg] = [:]
     private var task: Task<Void, Never>?
     private var current: MKDirections?
     private var busRequest: Task<ODsayBus?, Never>?
+    var hasCompleteRoute: Bool { minutes.count == legs.count }
     var loading: Bool { task != nil }
     var minutes: [Int: Int] { legs.compactMapValues { cache[$0]?.minutes } }
 
@@ -53,23 +78,24 @@ final class CourseDirections {
 
     var summary: String {
         if legs.isEmpty { return "첫 장소에서 시작" }
-        if loading { return "경로 조회 중 · 임시 추정" }
+        if loading { return "경로 조회 중" }
         let hasGaps = minutes.count < legs.count
         if legs.values.first?.transport == "자전거" {
-            if minutes.isEmpty { return "직선거리로 시간 추정" }
-            return hasGaps ? "도보 경로 참고 · 점선은 직선 추정" : "도보 경로 기반 추정"
+            if minutes.isEmpty { return "직선거리 기준" }
+            return hasGaps ? "도보 경로 참고 · 점선은 직선 표시" : "도보 경로 기준"
         }
-        if includesShortWalk {
-            let mixed = legs.values.contains(where: \.usesTransit)
-            let label = mixed ? "버스 + 도보" : "700m 이내 · 도보"
-            if !legs.values.allSatisfy({ cache[$0]?.hasPath == true }) { return label + " · 점선은 직선 추정" }
-            return mixed ? label + " · 점선은 도보 추정" : label
+        if includesShortWalk || usesODsay {
+            let label: String
+            if !legs.values.contains(where: \.usesTransit) { label = "700m 이내 · 도보" }
+            else { label = includesShortWalk ? "버스 + 도보" : "버스 노선" }
+            guard legs.values.allSatisfy({ cache[$0]?.hasPath == true }) else {
+                return label + " · 점선은 직선 표시"
+            }
+            let connectors = lines.compactMap { $0 as? BusConnector }
+            if connectors.isEmpty { return label }
+            return label + (connectors.allSatisfy(\.isWalk) ? " · 점선은 도보 구간" : " · 점선은 직선 표시")
         }
-        if usesODsay {
-            let complete = legs.values.allSatisfy { cache[$0]?.bus?.lines.isEmpty == false }
-            return complete ? "버스 노선 · 점선은 도보 추정" : "버스 · 점선은 직선 표시"
-        }
-        if hasGaps { return "점선 구간은 직선거리 추정" }
+        if hasGaps { return "점선 구간은 직선거리 기준" }
         if legs.values.first?.transport == "버스" { return "대중교통 시간 · 직선 표시" }
         return "지도 경로 기준"
     }
@@ -93,10 +119,10 @@ final class CourseDirections {
         current = nil
     }
 
-    func update(places: [Place], origin: SavedCourse.Origin?, transport: String, isDragging: @escaping () -> Bool,
+    func update(places: [Place], origin: SavedCourse.Origin?, transport: String,
+                fetchMissing: Bool = true, isDragging: @escaping () -> Bool,
                 completed: @escaping () -> Void) {
         cancel()
-        cache = cache.filter { Date().timeIntervalSince($0.value.fetched) < 300 }
         legs.removeAll()
         var previous = origin
         for (index, place) in places.enumerated() {
@@ -107,6 +133,11 @@ final class CourseDirections {
             }
             previous = next
         }
+        // 출발지가 바뀌면 새로 시작하고, 편집 시에는 방향과 이동수단이 같은 구간만 남긴다.
+        draft.legs = Set(legs.values)
+        draft.results = draft.origin == origin ? cache.filter { draft.legs.contains($0.key) } : [:]
+        draft.origin = origin
+        guard fetchMissing else { return }
         let pending = legs.keys.sorted().compactMap { legs[$0] }.filter { cache[$0] == nil }
         guard !pending.isEmpty else { return }
         task = Task { [weak self] in
@@ -122,6 +153,7 @@ final class CourseDirections {
             defer { timeout.cancel() }
             for leg in pending where ContinuousClock.now < deadline {
                 guard !Task.isCancelled else { return }
+                if self?.cache[leg] != nil { continue }
                 if leg.usesTransit {
                     let lookup = Task { await ODsayBus.route(from: leg.from, to: leg.to) }
                     self?.busRequest = lookup
@@ -129,7 +161,7 @@ final class CourseDirections {
                     guard !Task.isCancelled else { return }
                     self?.busRequest = nil
                     if let bus {
-                        self?.cache[leg] = Result(minutes: bus.minutes, path: nil, bus: bus)
+                        self?.remember(Result(minutes: bus.minutes, path: nil, bus: bus), for: leg)
                         continue
                     }
                     if ContinuousClock.now >= deadline { break }
@@ -151,7 +183,7 @@ final class CourseDirections {
                     }
                 }
                 guard !Task.isCancelled else { return }
-                self?.cache[leg] = result
+                self?.remember(result, for: leg)
                 self?.current = nil
             }
             while isDragging() {

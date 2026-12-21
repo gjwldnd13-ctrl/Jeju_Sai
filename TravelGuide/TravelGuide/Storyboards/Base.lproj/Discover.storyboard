@@ -129,13 +129,13 @@
                             <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="2"  translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-001-info">
                                 <rect key="frame" x="0.0" y="0.0" width="100" height="40"/>
                                 <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 해안 산책" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-001-info-name">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="애월 해안 산책" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" minimumScaleFactor="0.8" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-001-info-name">
                                         <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
                                         <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="24"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                         <nil key="highlightedColor"/>
                                     </label>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="차로 12분" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-001-info-minutes">
+                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="서부 · 애월 · 차로 12분" lineBreakMode="tailTruncation" numberOfLines="1" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="YES" minimumScaleFactor="0.8" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-001-info-minutes">
                                         <rect key="frame" x="0.0" y="0.0" width="100" height="20"/>
                                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="14"/>
                                         <color key="textColor" red="1" green="1" blue="1" alpha="0.9" colorSpace="custom" customColorSpace="sRGB"/>
@@ -328,7 +328,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-002-brand-label">
                                                 <rect key="frame" x="31.999999999999996" y="2.3333333333333286" width="55.666666666666657" height="19.333333333333332"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -381,7 +381,7 @@
                                                         <string key="text">유명한 곳 너머,
 진짜 제주다운 발견.</string>
                                                         <fontDescription key="fontDescription" type="system" weight="black" pointSize="30"/>
-                                                        <color key="textColor" red="0.13700000000000001" green="0.122" blue="0.16900000000000001" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                        <color key="textColor" systemColor="labelColor"/>
                                                     </label>
                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="scaleToFill" text="취향·상황 기반 장소" lineBreakMode="tailTruncation" numberOfLines="0" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-002-context">
                                                         <rect key="frame" x="0.0" y="97" width="353" height="15.666666666666671"/>
@@ -446,6 +446,7 @@
                             <constraint firstItem="DIS-VC-002-toast" firstAttribute="height" relation="greaterThanOrEqual" constant="48" id="DIS-VC-002-toast-h"/>
                             <constraint firstItem="DIS-VC-002-toast" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="DIS-VC-002-safe" secondAttribute="leading" constant="12" id="DIS-VC-002-toast-l"/>
                             <constraint firstItem="DIS-VC-002-toast" firstAttribute="top" secondItem="DIS-VC-002-safe" secondAttribute="top" constant="8" id="DIS-VC-002-toast-top"/>
+                            <constraint firstItem="DIS-VC-002-safe" firstAttribute="bottom" secondItem="DIS-VC-002-toast" secondAttribute="bottom" priority="200" constant="12" id="DIS-VC-002-toast-bottom"/>
                             <constraint firstItem="DIS-VC-002-toast" firstAttribute="centerX" secondItem="DIS-VC-002-view" secondAttribute="centerX" id="DIS-VC-002-toast-x"/>
                         </constraints>
                     </view>
@@ -455,7 +456,9 @@
                         <outlet property="backdrop" destination="DIS-VC-002-background" id="DIS-VC-002-o-bg"/>
                         <outlet property="backdropShade" destination="DIS-VC-002-scrim" id="DIS-VC-002-o-shade"/>
                         <outlet property="content" destination="DIS-VC-002-content" id="DIS-VC-002-o-content"/>
+                        <outlet property="discoveryHeadline" destination="DIS-VC-002-headline" id="DIS-VC-002-o-headline"/>
                         <outlet property="contextLabel" destination="DIS-VC-002-context" id="DIS-VC-002-o-context"/>
+                        <outlet property="noticeTop" destination="DIS-VC-002-toast-top" id="DIS-VC-002-toast-top-out"/>
                         <outlet property="courseNotice" destination="DIS-VC-002-toast" id="DIS-VC-002-toast-out"/>
                         <outlet property="kicker" destination="DIS-VC-002-kicker" id="DIS-VC-002-o-kicker"/>
                         <outlet property="scrollView" destination="DIS-VC-002-scroll" id="DIS-VC-002-o-scrollView"/>
@@ -492,7 +495,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-VC-003-brand-label">
                                                 <rect key="frame" x="31.999999999999996" y="2.3333333333333286" width="55.666666666666657" height="19.333333333333332"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -604,7 +607,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="DIS-REC-007">
                                                 <rect key="frame" x="31.999999999999996" y="2.3333333333333286" width="55.666666666666657" height="19.333333333333332"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -799,5 +802,8 @@
         <image name="arrow.right" catalog="system" width="128" height="99"/>
         <image name="chevron.left" width="128" height="128"/>
         <image name="chevron.up" width="128" height="76"/>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
     </resources>
 </document>

@@ -35,10 +35,10 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     // MARK: 색
 
     private enum Look {
-        static let paper = UIColor(hex: 0xF8F2E8)
-        static let cream = UIColor(hex: 0xFFFAF0)
-        static let line = UIColor(hex: 0xD9CFC1)
-        static let ink = UIColor(hex: 0x20202A)
+        static let paper = UIColor(named: "OnboardingBackground") ?? PagePalette.adaptive.background
+        static let cream = UIColor(named: "OnboardingCard") ?? PagePalette.adaptive.card
+        static let line = UIColor(named: "OnboardingLine") ?? PagePalette.adaptive.line
+        static let ink = UIColor(named: "OnboardingInk") ?? PagePalette.adaptive.ink
         static let blue = UIColor(hex: 0x3049D8)
     }
 
@@ -135,7 +135,6 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        overrideUserInterfaceStyle = .light
         view.backgroundColor = Look.paper
         locator.delegate = self
         locator.desiredAccuracy = kCLLocationAccuracyHundredMeters
@@ -146,6 +145,11 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
         chatStack.accessibilityTraits = .updatesFrequently
         configureLabels()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: ChatOnboardingViewController, _) in
+            controller.refreshBubbleBorders()
+            controller.renderReplies()
+            controller.updateChips()
+        }
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: ChatOnboardingViewController, _: UITraitCollection) in
             for (label, _) in controller.displayedLines {
                 label.font = controller.chatFont(lead: label.tag == 1, mine: label.tag == 2)
@@ -387,12 +391,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         label.textColor = mine ? .white : Look.ink
         label.translatesAutoresizingMaskIntoConstraints = false
         let bubble = UIView()
+        bubble.tag = mine ? 1 : 0
         bubble.backgroundColor = mine ? Look.blue : Look.cream
         bubble.layer.cornerRadius = 16
         bubble.layer.maskedCorners = mine ? [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner]
                                           : [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMaxXMaxYCorner]
         bubble.layer.borderWidth = 1
-        bubble.layer.borderColor = (mine ? Look.blue : Look.line).cgColor
+        bubble.layer.borderColor = (mine ? Look.blue : Look.line).resolvedColor(with: traitCollection).cgColor
         bubble.translatesAutoresizingMaskIntoConstraints = false
         bubble.addSubview(label)
         NSLayoutConstraint.activate([
@@ -404,6 +409,16 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         row.axis = .horizontal
         bubble.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor, multiplier: 0.82).isActive = true
         return (row, label)
+    }
+
+    /// CALayer의 테두리는 동적 색을 자동으로 다시 계산하지 않으므로 모드 변경 시 갱신한다.
+    private func refreshBubbleBorders() {
+        for case let row as UIStackView in chatStack.arrangedSubviews {
+            for bubble in row.arrangedSubviews where bubble.layer.borderWidth > 0 {
+                let mine = bubble.tag == 1
+                bubble.layer.borderColor = (mine ? Look.blue : Look.line).resolvedColor(with: traitCollection).cgColor
+            }
+        }
     }
 
     private func offer(_ replies: [Reply], question: ChatLine) {
@@ -455,7 +470,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             if label.text != text { label.text = text }
         }
         let locationText = NSAttributedString(string: "⌖ \(region.label)",
-            attributes: [.font: UIFont.systemFont(ofSize: 11, weight: .bold)])
+            attributes: [.font: UIFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: Look.ink])
         if isLocating {
             locationButton.setAttributedTitle(nil, for: .normal)
             locationButton.setTitle("위치 확인 중…", for: .normal)

@@ -254,7 +254,7 @@ class ImmersiveFlowViewController: ViewController {
         let start = TripStartStore.resolved.coordinate
         let origin = SavedCourse.Origin(latitude: start.latitude, longitude: start.longitude)
         let minutes = JejuSample.totalMinutes(ids: ids, transport: transport, origin: origin)
-        let facts = [transport, "약 \(minutes)분 이동 · 직선 추정", "\(places.count)곳 방문"]
+        let facts = [transport, "이동 약 \(minutes)분 · 직선거리 기준", "\(places.count)곳 방문"]
         let badges = facts.map { fact in
             let badge = PaddedLabel(text: fact, size: 12, weight: .bold, color: .white, background: .white.withAlphaComponent(0.16))
             badge.allowShrink()
@@ -540,8 +540,8 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
                 CourseStopPin(index: index, place: stop.place, warning: stop.openingWarning(on: day, includeClosingSoon: true))
             }
             map.showCourse(places, origin: course.origin, lines: previewDirections.lines, stopPins: pins)
-            var labels = ["이동 약 \(JejuSample.durationText(schedule.travelMinutes))", previewDirections.summary]
-            if previewDirections.usesODsay { labels.append("powered by www.ODsay.com") }
+            map.showODsayCredit(previewDirections.usesODsay)
+            let labels = ["이동 약 \(JejuSample.durationText(schedule.travelMinutes))", previewDirections.summary]
             credit.text = HallaMapCaption.join(labels + places.compactMap(\.coordinateCredit))
         }
         previewDirections.update(places: places, origin: course.origin, transport: course.transport,

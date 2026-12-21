@@ -147,6 +147,30 @@ final class CourseMapView: MKMapView {
     var usesNumberPins = false
     var onStopSelected: ((Int) -> Void)?
     private var fittedSize: CGSize = .zero
+    private var busCredit: UILabel?
+
+    /// 지도 하단의 Apple 지도 출처와 중심 이동 버튼을 가리지 않도록 버튼 위에 둔다.
+    func showODsayCredit(_ visible: Bool) {
+        guard visible else {
+            busCredit?.removeFromSuperview()
+            busCredit = nil
+            return
+        }
+        guard busCredit == nil else { return }
+        let label = JejuUI.label("powered by www.ODsay.com", size: 10, color: .darkGray)
+        label.backgroundColor = UIColor.white.withAlphaComponent(0.92)
+        label.layer.cornerRadius = 4
+        label.clipsToBounds = true
+        label.textAlignment = .center
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -58),
+            label.heightAnchor.constraint(equalToConstant: 16),
+            label.widthAnchor.constraint(equalToConstant: label.intrinsicContentSize.width + 8)
+        ])
+        busCredit = label
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()

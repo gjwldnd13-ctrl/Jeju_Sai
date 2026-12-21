@@ -54,23 +54,24 @@ final class CourseDirections {
 
     var summary: String {
         if legs.isEmpty { return "첫 장소에서 시작" }
-        if loading { return "경로 조회 중 · 임시 추정" }
+        if loading { return "경로 조회 중" }
         let hasGaps = minutes.count < legs.count
         if legs.values.first?.transport == "자전거" {
-            if minutes.isEmpty { return "직선거리로 시간 추정" }
-            return hasGaps ? "도보 경로 참고 · 점선은 직선 추정" : "도보 경로 기반 추정"
+            if minutes.isEmpty { return "직선거리 기준" }
+            return hasGaps ? "도보 경로 참고 · 점선은 직선 표시" : "도보 경로 기준"
         }
-        if includesShortWalk {
-            let mixed = legs.values.contains(where: \.usesTransit)
-            let label = mixed ? "버스 + 도보" : "700m 이내 · 도보"
-            if !legs.values.allSatisfy({ cache[$0]?.hasPath == true }) { return label + " · 점선은 직선 추정" }
-            return mixed ? label + " · 점선은 도보 추정" : label
+        if includesShortWalk || usesODsay {
+            let label: String
+            if !legs.values.contains(where: \.usesTransit) { label = "700m 이내 · 도보" }
+            else { label = includesShortWalk ? "버스 + 도보" : "버스 노선" }
+            guard legs.values.allSatisfy({ cache[$0]?.hasPath == true }) else {
+                return label + " · 점선은 직선 표시"
+            }
+            let connectors = lines.compactMap { $0 as? BusConnector }
+            if connectors.isEmpty { return label }
+            return label + (connectors.allSatisfy(\.isWalk) ? " · 점선은 도보 구간" : " · 점선은 직선 표시")
         }
-        if usesODsay {
-            let complete = legs.values.allSatisfy { cache[$0]?.bus?.lines.isEmpty == false }
-            return complete ? "버스 노선 · 점선은 도보 추정" : "버스 · 점선은 직선 표시"
-        }
-        if hasGaps { return "점선 구간은 직선거리 추정" }
+        if hasGaps { return "점선 구간은 직선거리 기준" }
         if legs.values.first?.transport == "버스" { return "대중교통 시간 · 직선 표시" }
         return "지도 경로 기준"
     }

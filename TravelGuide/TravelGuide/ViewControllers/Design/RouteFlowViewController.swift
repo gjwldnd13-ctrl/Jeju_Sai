@@ -465,6 +465,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func configureMap(_ map: CourseMapView, visits: [PlaceDetailViewController.CourseVisit]) {
         let places = visits.map(\.stop.place)
+        map.showODsayCredit(directions.usesODsay)
         guard usesLocalNavigation || isWeather else {
             map.showCourse(places, origin: origin, lines: directions.lines)
             return
@@ -493,6 +494,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let region = area == "central" ? TravelRegion.hallasan : area.flatMap { TravelRegion(code: $0) } ?? .all
         let label = PaddedLabel(text: region.placeName + " · " + directions.summary, size: 12, weight: .bold,
                                 color: palette.ink, background: palette.card)
+        label.allowShrink()
         let center = JejuUI.circleButton(symbol: "scope", label: "지도 중심으로")
         center.isEnabled = !visits.isEmpty
         center.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
@@ -507,6 +509,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             map.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             label.topAnchor.constraint(equalTo: map.topAnchor, constant: 8),
             label.leadingAnchor.constraint(equalTo: map.leadingAnchor, constant: 8),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: map.trailingAnchor, constant: -8),
             center.bottomAnchor.constraint(equalTo: map.bottomAnchor, constant: -8),
             center.trailingAnchor.constraint(equalTo: map.trailingAnchor, constant: -8),
         ])
@@ -537,9 +540,8 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         box.layer.cornerRadius = 12
         box.layer.borderWidth = 1
         box.layer.borderColor = palette.line.cgColor
-        let credit = directions.usesODsay ? "\npowered by www.ODsay.com" : ""
         let title = directions.includesShortWalk ? "총 이동" : "\(transport) · 이동"
-        var text = "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)\(credit)"
+        var text = "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)"
         if transport == "자전거" {
             text += "\n시속 \(JejuSample.cyclingSpeedKmh)km 기준 · 계단이나 자전거 통행 제한 구간이 있을 수 있어요."
         }
@@ -608,7 +610,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         nameViews.append(UIView())
         let nameRow = JejuUI.stack(.horizontal, spacing: 6, nameViews)
         let from = index == 0 ? "출발지점" : "이전 장소"
-        let estimate = directions.minutes[index] == nil && stop.travel > 0 ? " (직선 추정)" : ""
+        let estimate = directions.minutes[index] == nil && stop.travel > 0 ? " (직선거리 기준)" : ""
         let arrival = index == 0 && origin == nil ? "첫 장소" : "\(from)에서 이동 약 \(stop.travel)분\(estimate)"
         let stay = place.courseVisitMinutes == nil ? "체류 예시" : "예상 체류"
         let detail = JejuUI.label("", size: 12, color: palette.muted, lines: 0)
@@ -931,7 +933,7 @@ extension ImmersiveFlowViewController {
     func candidateCard(place: Place, stop: JejuSample.Stop? = nil, warning: OpeningHoursWarning? = nil,
                        add: @escaping () -> Void) -> UIButton {
         let stay = place.courseVisitMinutes.map { "예상 체류 \($0)분" } ?? stop.map { "체류 예시 \($0.stay)분" }
-        let timing = [place.categoryName, stay, stop.map { "직선 추정 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
+        let timing = [place.categoryName, stay, stop.map { "직선거리 기준 약 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
         return candidateCard(name: place.name, thumbnail: placeThumbnail(place, isCandidate: true), timing: timing, warning: warning, add: add)
     }
 

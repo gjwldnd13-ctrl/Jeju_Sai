@@ -67,13 +67,17 @@ enum TripStartStore {
 
     /// 홈을 거치지 않고 코스를 열어도 추천과 장소 거리 표시에 같은 출발지를 쓴다.
     static var resolved: TripStart {
-        if let current, current.source != .gps || LocationAccess.state == .allowed { return current }
+        if let gps = DeviceLocationStore.current {
+            let selected = current.flatMap { $0.source == .example ? nil : $0.region } ?? .all
+            return TripStart(region: selected, coordinate: gps.coordinate, source: .gps)
+        }
+        if let current, current.source != .gps { return current }
         return ExampleLocationStore.current.start
     }
 
     /// 마이에는 마지막으로 코스에 진입한 권역만 표시한다. GPS 좌표는 저장하지 않는다.
     static var profileStart: TripStart {
-        if current == nil, UserDefaults.standard.bool(forKey: lastManualKey), let lastRegion {
+        if DeviceLocationStore.current == nil, current == nil, UserDefaults.standard.bool(forKey: lastManualKey), let lastRegion {
             return .manual(in: lastRegion)
         }
         return resolved

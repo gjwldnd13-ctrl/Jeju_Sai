@@ -103,7 +103,19 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         return Region(name: sample.name, label: sample.regionLabel,
                       latitude: sample.latitude, longitude: sample.longitude)
     }()
-    private var isLocating = false
+    private enum LocationFallback {
+        case permission, unavailable, outsideJeju
+
+        var explanation: String {
+            switch self {
+            case .permission: return "위치 권한이 없어 예시 위치로 안내할게."
+            case .unavailable: return "현재 위치를 찾지 못해 예시 위치로 안내할게."
+            case .outsideJeju: return "제주 밖에서는 예시 위치로 안내할게."
+            }
+        }
+    }
+    private var locationFallback: LocationFallback = .unavailable
+    private var isLocating = true
 
     private lazy var region = fallbackRegion
     private var weather = Weather()
@@ -133,6 +145,8 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(stopTracking),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedLocationChanged),
+                                               name: DeviceLocationStore.didChange, object: nil)
         chatStack.accessibilityTraits = .updatesFrequently
         cancelButton.isHidden = !skipsSavedPreferences
         cancelButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
@@ -344,10 +358,11 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     private func greetingText() -> String {
+        if isLocating { return "지금 있는 곳을 확인하고 있어.\n잠시만 기다려 줘." }
         let name = region.name
         let topic = name + (Self.hasFinalConsonant(name) ? "은" : "는")
         let area = topic
-        let prefix = latestLocation == nil ? "예시 위치 기준이야.\n" : ""
+        let prefix = latestLocation == nil ? locationFallback.explanation + "\n" : ""
         if weather.isSample {
             let status = receivedWeather ? "오늘 %@ 날씨를 확인하지 못했어." : "오늘 %@ 날씨를 확인 중이야."
             return prefix + String(format: status, area)
@@ -512,8 +527,18 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     @objc private func startTracking() {
         guard !finished, !tracking, viewIfLoaded?.window != nil else { return }
         tracking = true
+        if let shared = DeviceLocationStore.recent { useLocation(shared) }
         configureLocation()
         if weatherTask == nil { requestWeather() }
+    }
+
+    @objc private func sharedLocationChanged() {
+        guard tracking else { return }
+        if let shared = DeviceLocationStore.recent {
+            useLocation(shared)
+        } else if LocationAccess.state != .allowed {
+            useLocation(nil, reason: .permission)
+        }
     }
 
     @objc private func stopTracking() {
@@ -555,34 +580,45 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         guard tracking else { return }
         switch locator.authorizationStatus {
         case .notDetermined:
+            isLocating = true
+            updateChips()
             locator.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
-            isLocating = true
+            // 홈에서 이미 받은 GPS가 있으면 예시 위치로 초기화하지 않는다.
+            isLocating = latestLocation == nil
             updateChips()
             locator.startUpdatingLocation()
             if locationTimeoutTask == nil {
                 locationTimeoutTask = Task { [weak self] in
                     do { try await Task.sleep(for: .seconds(10)) } catch { return }
-                    self?.useLocation(nil)
+                    self?.handleLocationFailure()
                 }
             }
         default:
             locator.stopUpdatingLocation()
-            useLocation(nil)
+            DeviceLocationStore.clear()
+            useLocation(nil, reason: .permission)
         }
     }
 
-    private func useLocation(_ location: CLLocation?) {
+    private func useLocation(_ location: CLLocation?, reason: LocationFallback = .unavailable) {
         guard tracking else { return }
         locationTimeoutTask?.cancel()
         locationTimeoutTask = nil
         isLocating = false
-        updateChips()
         let point = location.flatMap { fix in
             TravelRegion.isInJeju(fix.coordinate) ? fix : nil
         }
-        if let point, let latestLocation, point.distance(from: latestLocation) < 500 { return }
-        if point == nil && latestLocation == nil { return }
+        if point == nil { locationFallback = location == nil ? reason : .outsideJeju }
+        if let point, let latestLocation, point.distance(from: latestLocation) < 500 {
+            self.latestLocation = point
+            updateChips()
+            return
+        }
+        if point == nil && latestLocation == nil {
+            updateChips()
+            return
+        }
         latestLocation = point
         let previous = region.name
         region = point.flatMap { fix in
@@ -594,6 +630,17 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         }
         updateChips()
         requestWeather()
+    }
+
+    /// 권한 허용과 좌표 수신은 별개다. 일시 오류에는 최근의 유효한 GPS를 유지한다.
+    private func handleLocationFailure() {
+        guard tracking else { return }
+        let authorized = locator.authorizationStatus == .authorizedWhenInUse || locator.authorizationStatus == .authorizedAlways
+        if authorized, let latestLocation, abs(latestLocation.timestamp.timeIntervalSinceNow) < 120 {
+            useLocation(latestLocation)
+        } else {
+            useLocation(nil, reason: authorized ? .unavailable : .permission)
+        }
     }
 
     private func requestWeather() {
@@ -659,17 +706,29 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let fix = locations.last, fix.horizontalAccuracy >= 0,
+        guard let fix = locations.last, CLLocationCoordinate2DIsValid(fix.coordinate), fix.horizontalAccuracy >= 0,
               abs(fix.timestamp.timeIntervalSinceNow) < 120 else { return }
         Task { @MainActor in
             guard self.locator.authorizationStatus == .authorizedWhenInUse ||
                   self.locator.authorizationStatus == .authorizedAlways else { return }
-            self.useLocation(fix)
+            if !DeviceLocationStore.update(fix) { self.useLocation(DeviceLocationStore.recent ?? fix) }
         }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.useLocation(nil) }
+        let denied = (error as? CLError)?.code == .denied
+        Task { @MainActor in
+            guard self.tracking else { return }
+            if denied {
+                DeviceLocationStore.clear()
+                self.useLocation(nil, reason: .permission)
+            } else if self.isLocating, self.latestLocation == nil, self.locationTimeoutTask != nil {
+                // 최초 조회 중의 일시 오류는 10초 대기 안에서 계속 재시도한다.
+                return
+            } else {
+                self.handleLocationFailure()
+            }
+        }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

@@ -194,6 +194,7 @@ class ImmersiveFlowViewController: ViewController {
         return row
     }
 
+    let routeDirections = CourseDirections()
     private var nearbyCheck: CourseDirections?
     func offerNearby(_ course: SavedCourse, schedule: JejuSample.Schedule, departure: Date,
                      apply: @escaping ([String]) -> Void) {
@@ -210,13 +211,17 @@ class ImmersiveFlowViewController: ViewController {
                     preferences: TravelPreference.selected, origin: origin, departingAt: departure,
                     excluding: skipped, diversifyMood: true, weather: weather)
                 let check = CourseDirections()
+                if let self { check.copyResults(from: self.routeDirections) }
                 self?.nearbyCheck = check
                 let finish: () -> Void = { [weak check] in
                     guard let check, self?.nearbyCheck === check else { return }
                     let trip = JejuSample.schedule(ids: ids, transport: course.transport, start: SavedCourse.minute(of: departure),
                                                    origin: origin, legMinutes: check.minutes)
                     if !ids.isEmpty, trip.stops.count == ids.count, check.hasCompleteRoute {
-                        guard let over = trip.excessStop(transport: course.transport, hours: hours) else { return apply(ids) }
+                        guard let over = trip.excessStop(transport: course.transport, hours: hours) else {
+                            self?.routeDirections.copyResults(from: check)
+                            return apply(ids)
+                        }
                         if skipped.count < 3 { return search(excluding: skipped.union([over.place.id])) }
                     }
                     self?.showToast("가까운 경로를 찾지 못해 기존 코스를 유지했어요.", bottomOffset: 110)
@@ -472,7 +477,7 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
     }
 
     private var previewExpanded = false
-    private let previewDirections = CourseDirections()
+    private var previewDirections: CourseDirections { routeDirections }
     private var previewSchedule: JejuSample.Schedule?
     private var applyingPreviewResult = false
     private var walkNotice: UILabel?

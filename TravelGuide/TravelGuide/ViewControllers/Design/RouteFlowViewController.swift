@@ -12,7 +12,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     // MARK: 상태
 
-    private let directions = CourseDirections()
+    private var directions: CourseDirections { routeDirections }
     private var checkTransportChange = false
     private struct NearbyPlanKey: Hashable {
         let origin: SavedCourse.Origin
@@ -536,7 +536,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func timingBox(travelMinutes: Int) -> UIView {
         let box = UIView()
-        box.backgroundColor = isWeather ? palette.option : UIColor(hex: 0xE3F1F0)
+        box.backgroundColor = waypointBackground
         box.layer.cornerRadius = 12
         box.layer.borderWidth = 1
         box.layer.borderColor = palette.line.cgColor
@@ -561,7 +561,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         stop.openingWarning(on: day, includeClosingSoon: usesLocalNavigation || isWeather)
     }
 
-    private var waypointBackground: UIColor { isWeather ? palette.option : UIColor(hex: 0xE3F1F0) }
+    private var waypointBackground: UIColor {
+        if isWeather { return palette.option }
+        let mint = UIColor(hex: 0xE3F1F0)
+        return usesLocalNavigation ? UIColor(light: mint, dark: palette.option) : mint
+    }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
@@ -606,7 +610,9 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let name = JejuUI.label(place.name, size: 16, weight: .heavy, color: palette.ink)
         var nameViews: [UIView] = [name]
         if let benefit = place.moodTags.first(where: { ["오늘 이벤트", "오늘 특가"].contains($0) }) {
-            nameViews.append(JejuUI.label("● \(benefit)", size: 12, weight: .heavy, color: UIColor(hex: 0x2F7A2B)))
+            let green = UIColor(hex: 0x2F7A2B)
+            let color = usesLocalNavigation ? UIColor(light: green, dark: UIColor(hex: 0x9CE29B)) : green
+            nameViews.append(JejuUI.label("● \(benefit)", size: 12, weight: .heavy, color: color))
         }
         nameViews.append(UIView())
         let nameRow = JejuUI.stack(.horizontal, spacing: 6, nameViews)

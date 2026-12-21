@@ -10,6 +10,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
     private var showsEntryDetails = false
     private var showsMap = false
     private var addingBefore: Bool?
+    private var pendingVisitID: String?
     private var sourceIndex = 0
     private var savedLimit = 5
     private var nearby: (course: String, revision: UUID, items: [HallaFacility])?
@@ -132,6 +133,14 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         if let editorExpanded {
             setSheetExpanded(editorExpanded, animated: false)
             self.editorExpanded = nil
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if let id = pendingVisitID {
+            pendingVisitID = nil
+            scrollToSection("extra-" + id)
         }
     }
 
@@ -591,11 +600,13 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         let expectedBefore = beforeIDs
         let expectedAfter = afterIDs
         refresh()
+        scrollToSection("extra-" + id)
         let label = before ? "산행 전" : "하산 후"
         toast("\(label)에 \(entry.title) 추가", actionTitle: "되돌리기") { [weak self] in
             guard let self, course?.id == courseID, beforeIDs == expectedBefore, afterIDs == expectedAfter else { return }
             if before { beforeIDs.removeLast() } else { afterIDs.removeLast() }
             refresh()
+            scrollToSection(label)
         }
     }
 
@@ -656,7 +667,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         HallaDesign.image(row, 112, named: stage.art)
         HallaDesign.label(row, 111, stage.name)
         HallaDesign.label(row, 113, stage.note, color: palette.muted)
-        HallaDesign.label(row, 142, stage.difficultyText, color: palette.accent)
+        HallaDesign.label(row, 142, stage.difficultyText, color: UIColor(light: palette.accent, dark: UIColor(hex: 0xB4C6FF)))
         row.isAccessibilityElement = true
         row.accessibilityLabel = ["\(number)번 \(stage.name)", stage.note, stage.difficultyText].compactMap { $0 }.joined(separator: ", ")
         return row
@@ -766,6 +777,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
 
     func changeExtra(_ id: String, from presenter: UIViewController, before: Bool? = nil, completion: @escaping () -> Void = {}) {
         if extraIDs.contains(id) {
+            if pendingVisitID == id { pendingVisitID = nil }
             beforeIDs.removeAll { $0 == id }
             afterIDs.removeAll { $0 == id }
             refresh()
@@ -775,6 +787,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
         guard let entry = HallaExtras.resolve(id) else { return }
         if let before {
             if before { beforeIDs.append(id) } else { afterIDs.append(id) }
+            pendingVisitID = id
             refresh()
             completion()
             return
@@ -784,6 +797,7 @@ final class HallasanCourseViewController: HallaPlanningViewController {
             choice.addAction(UIAlertAction(title: label, style: .default) { [weak self] _ in
                 guard let self, !self.extraIDs.contains(id) else { return }
                 if before { self.beforeIDs.append(id) } else { self.afterIDs.append(id) }
+                self.pendingVisitID = id
                 self.refresh()
                 completion()
             })

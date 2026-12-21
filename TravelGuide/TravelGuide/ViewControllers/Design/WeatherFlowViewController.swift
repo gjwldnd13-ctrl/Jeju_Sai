@@ -101,6 +101,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private var current: JejuWeatherPreview?
     private var lastWeather: CurrentWeather?
     private var region: TravelRegion?
+    private var weatherStart: TripStart?
     private var refreshTimer: Timer?
     private var isWeatherVisible = false
     private var request: Task<Void, Never>?
@@ -123,7 +124,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
     override var showsSheetTabBar: Bool { false }
     override var trailingButtonSpec: (symbol: String, label: String)? {
-        ("shuffle", "다른 추천 장소 보기")
+        ("shuffle", "로컬 발견 추천 장소 바꾸기")
     }
     override var prefersIndoor: Bool { current?.plan == "B" || weatherCourse?.plan == "B" }
 
@@ -206,7 +207,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     private func refreshWeather() {
         let start = TripStartStore.resolved
         let nextRegion = start.region == .all ? TravelRegion.nearest(to: start.coordinate) ?? .west : start.region
-        if nextRegion != region {
+        if nextRegion != region || weatherStart != start {
+            weatherStart = start
             request?.cancel()
             request = nil
             region = nextRegion
@@ -221,7 +223,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
 
         refreshTimer?.invalidate()
         refreshTimer = nil
-        let coordinate = nextRegion.weatherCoordinate
+        let coordinate = start.source == .example ? start.coordinate : nextRegion.weatherCoordinate
         request = Task { [weak self] in
             let weather = try? await OpenMeteoWeather.fetch(latitude: coordinate.latitude, longitude: coordinate.longitude)
             guard !Task.isCancelled, let self else { return }
@@ -259,7 +261,7 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
     }
 
     private func renderWeather() {
-        eyebrowLabel?.text = region.map { "날씨 지도 · \($0.placeName) · Open-Meteo" } ?? "날씨 지도 · 애월"
+        eyebrowLabel?.text = "날씨 지도 · \(TripStartStore.resolved.locationLabel) · Open-Meteo"
         titleLabel.text = weatherTitle
         readingLabel.text = weatherReading
         reloadSheet()
@@ -284,7 +286,11 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         )
     }
 
-    override func trailingTapped() { refreshRecommendations() }
+    override func trailingTapped() {
+        if !isSheetExpanded { setSheetExpanded(true, animated: false) }
+        refreshRecommendations(message: nil)
+        revealDiscoveryCards()
+    }
 
     private func refreshWeatherHeader() {
         guard let demoIndex else {
@@ -383,7 +389,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         }
         views.append(JejuUI.stack(.horizontal, spacing: 6, plans).distributed())
         views += editorRows(course: course?.course)
-        views.append(sectionTitle("내 취향의 로컬 발견", linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
+        let discoveryTitle = recommendationPage == 0 ? "내 취향의 로컬 발견" : "새로 추천한 로컬 장소"
+        views.append(sectionTitle(discoveryTitle, linkTitle: "더 보기 ›", link: { [weak self] in self?.openMorePlaces() }))
         views.append(localDiscoveryCards(detailSegue: Segue.localPlaceDetail))
         return views
     }
@@ -435,7 +442,8 @@ final class WeatherFlowViewController: DiscoverySheetViewController {
         title.minimumScaleFactor = 0.75
         let reading = JejuUI.label(weatherReading, size: 14, weight: .bold, color: .white, lines: 0)
         let labels = JejuUI.stack(.vertical, spacing: 4, [title, reading])
-        let placeName = region?.placeName ?? "애월"
+        let placeName = TripStartStore.resolved.source == .gps
+            ? (region?.placeName ?? "현재 위치") : TripStartStore.resolved.locationLabel
         let regionLabel = JejuUI.label("⌖ \(placeName)", size: 13, weight: .heavy, color: palette.ink)
         regionLabel.accessibilityLabel = placeName
         let location = JejuUI.stack(.horizontal, spacing: 0, [regionLabel])

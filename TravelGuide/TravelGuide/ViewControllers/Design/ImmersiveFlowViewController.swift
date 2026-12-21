@@ -229,14 +229,14 @@ class ImmersiveFlowViewController: ViewController {
     var prefersIndoor: Bool { false }
     private(set) var recommendationPage = 0
 
-    func refreshRecommendations(message: String = "추천 장소를 새로 불러왔어요.") {
+    func refreshRecommendations(message: String? = "추천 장소를 새로 불러왔어요.") {
         recommendationPage += 1
         let scroll = sheet.scrollView!
         let offset = scroll.contentOffset.y
         reloadSheet()
         view.layoutIfNeeded()
         scroll.contentOffset.y = max(0, min(offset, scroll.contentSize.height - scroll.bounds.height))
-        showToast(message, bottomOffset: 110, duration: 1.5)
+        if let message { showToast(message, bottomOffset: 110, duration: 1.5) }
     }
 
     func localDiscoveryCards(detailSegue: String) -> UIView {
@@ -345,6 +345,13 @@ class DiscoverySheetViewController: ImmersiveFlowViewController {
         let row = super.localDiscoveryCards(detailSegue: detailSegue)
         discoveryRow = (context, recommendationPage, prefersIndoor, row)
         return row
+    }
+
+    func revealDiscoveryCards() {
+        guard let cards = discoveryRow?.view else { return }
+        let scroll = sheet.scrollView!
+        scroll.scrollRectToVisible(cards.convert(cards.bounds, to: scroll), animated: !UIAccessibility.isReduceMotionEnabled)
+        UIAccessibility.post(notification: .layoutChanged, argument: cards.subviews.first)
     }
 
     // 두 카드는 같은 가로 행에 있다. 위쪽 코스 요약의 높이가 바뀌어도 행의 위치를 맞춘다.

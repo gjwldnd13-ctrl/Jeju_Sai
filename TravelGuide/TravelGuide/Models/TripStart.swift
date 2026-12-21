@@ -2,7 +2,7 @@ import CoreLocation
 import Foundation
 
 /// 메인 지도(화면설계서 SC-02)에서 "여행 코스 만들기"를 눌렀을 때 다음 화면으로 넘기는 출발 정보. (담당: B)
-/// 규칙: 코스 추천은 GPS 위치 기준이고, GPS가 없을 때만 고른 권역을 쓴다.
+/// 규칙: GPS가 없으면 직접 고른 권역의 출발지 또는 공통 예시 좌표를 쓴다.
 struct TripStart: Equatable {
     /// 출발 좌표를 어디서 얻었는지.
     enum Source: String {
@@ -10,14 +10,25 @@ struct TripStart: Equatable {
         case gps
         /// GPS가 없어(권한 거부·위치 실패·제주 밖) 권역의 기본 출발지를 썼다.
         case manual
+        /// 기기에 저장한 공통 예시 좌표를 썼다.
+        case example
     }
 
     /// GPS가 있으면 지도에서 고른 권역(지도·날씨 표시용, 고르지 않았으면 제주전역 `.all`).
-    /// GPS가 없으면 출발 좌표를 정한 권역(고른 권역, 제주전역이면 기본 권역 서부나 제주 밖에서 가장 가까운 권역).
+    /// GPS가 없으면 직접 고른 권역 또는 공통 예시 좌표가 속한 권역.
     let region: TravelRegion
-    /// 출발 좌표. GPS가 있으면 실제 현재 위치, 없으면 `region`의 기본 출발지.
+    /// 출발 좌표. 실제 GPS, 직접 고른 권역의 기본 출발지 또는 저장된 예시 좌표.
     let coordinate: CLLocationCoordinate2D
     let source: Source
+
+    /// 현재 위치와 예시·수동 선택을 화면에서 구분하는 공통 문구.
+    var locationLabel: String {
+        switch source {
+        case .gps: return "현재 위치"
+        case .example: return ExampleLocationStore.current.displayLabel
+        case .manual: return "선택한 권역 · \(region.placeName)"
+        }
+    }
 
     static func manual(in region: TravelRegion) -> TripStart {
         TripStart(region: region, coordinate: region.defaultDeparture, source: .manual)
@@ -43,6 +54,7 @@ enum TripStartStore {
     static let didChangeNotification = Notification.Name("TripStartStore.didChange")
 
     private static let lastRegionKey = "home.lastRegionCode"
+    private static let lastManualKey = "home.lastStartWasManual"
 
     /// 이번 실행에서 마지막으로 넘긴 출발 정보. 아직 코스 만들기를 누르지 않았으면 nil.
     private(set) static var current: TripStart?
@@ -55,13 +67,72 @@ enum TripStartStore {
 
     /// 홈을 거치지 않고 코스를 열어도 추천과 장소 거리 표시에 같은 출발지를 쓴다.
     static var resolved: TripStart {
-        current ?? .manual(in: lastRegion ?? .all)
+        if let current, current.source != .gps || LocationAccess.state == .allowed { return current }
+        return ExampleLocationStore.current.start
+    }
+
+    /// 마이에는 마지막으로 코스에 진입한 권역만 표시한다. GPS 좌표는 저장하지 않는다.
+    static var profileStart: TripStart {
+        if current == nil, UserDefaults.standard.bool(forKey: lastManualKey), let lastRegion {
+            return .manual(in: lastRegion)
+        }
+        return resolved
+    }
+
+    static func reset() {
+        current = nil
+        UserDefaults.standard.removeObject(forKey: lastRegionKey)
+        UserDefaults.standard.removeObject(forKey: lastManualKey)
     }
 
     /// 코스 만들기를 누를 때마다 부른다. 같은 값으로 다시 눌러도 알림이 다시 간다.
     static func save(_ start: TripStart) {
         current = start
+        UserDefaults.standard.set(start.source == .manual, forKey: lastManualKey)
         UserDefaults.standard.set(start.region.code, forKey: lastRegionKey)
         NotificationCenter.default.post(name: didChangeNotification, object: start)
+    }
+}
+
+/// 실제 위치를 쓸 수 없을 때 모든 화면이 공유하는 예시 위치.
+/// 취향 초기화와 별도로 보관해 화면 재진입·앱 재실행 후에도 지역과 좌표가 달라지지 않는다.
+enum ExampleLocationStore {
+    struct Location: Codable {
+        let name: String
+        let region: TravelRegion
+        let latitude: Double
+        let longitude: Double
+
+        var coordinate: CLLocationCoordinate2D { .init(latitude: latitude, longitude: longitude) }
+        var regionLabel: String { "\(region.buttonTitle) · \(name)" }
+        var displayLabel: String { "예시 위치 · \(regionLabel)" }
+        var start: TripStart { TripStart(region: region, coordinate: coordinate, source: .example) }
+    }
+
+    private static let key = "jejusai-example-location-v1"
+
+    static var current: Location {
+        if let data = UserDefaults.standard.data(forKey: key),
+           let value = try? JSONDecoder().decode(Location.self, from: data),
+           !value.name.isEmpty, value.region != .all,
+           CLLocationCoordinate2DIsValid(value.coordinate),
+           (32...35).contains(value.latitude), (125...128).contains(value.longitude) {
+            return value
+        }
+        let places = PlaceCatalog.bundled.places.filter {
+            $0.district?.isEmpty == false && ["jejuCity", "seogwipoCity"].contains($0.region)
+        }
+        let districts = Dictionary(grouping: places, by: { $0.district! })
+        let value: Location
+        if let district = districts.keys.sorted().randomElement(), let place = districts[district]?.randomElement() {
+            let point = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
+            value = Location(name: district, region: .nearestArea(to: point),
+                             latitude: point.latitude, longitude: point.longitude)
+        } else {
+            let point = TravelRegion.west.defaultDeparture
+            value = Location(name: "애월/한림", region: .west, latitude: point.latitude, longitude: point.longitude)
+        }
+        if let data = try? JSONEncoder().encode(value) { UserDefaults.standard.set(data, forKey: key) }
+        return value
     }
 }

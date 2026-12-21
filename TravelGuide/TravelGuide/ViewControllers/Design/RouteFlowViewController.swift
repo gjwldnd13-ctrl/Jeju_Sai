@@ -690,6 +690,7 @@ final class CourseAddPlacesViewController: UIViewController {
         owner.addChild(panel)
         panel.loadViewIfNeeded()
         panel.view.translatesAutoresizingMaskIntoConstraints = false
+        panel.more.tintColor = UIColor(light: UIColor(hex: 0x3049D8), dark: UIColor(hex: 0xB4C6FF))
         panel.toggle.dashColor = owner.palette.muted
         panel.toggle.configuration?.baseForegroundColor = owner.palette.ink
         if panel.supportsRecommendations {
@@ -778,6 +779,7 @@ final class CourseAddPlacesViewController: UIViewController {
             let title = JejuUI.label("저장 장소 바로 추가", size: 14, weight: .bold, color: palette.ink)
             let all = UIButton(type: .system)
             all.setTitle("전체 보기 ›", for: .normal)
+            all.tintColor = more.tintColor
             all.accessibilityLabel = "추가 가능한 내 저장 장소 전체 보기"
             all.addAction(UIAction { [weak self] _ in
                 self?.source.selectedSegmentIndex = 1

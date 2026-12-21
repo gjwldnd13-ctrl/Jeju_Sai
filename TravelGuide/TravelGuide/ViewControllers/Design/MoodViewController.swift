@@ -128,7 +128,7 @@ final class MoodViewController: DiscoverySheetViewController {
             self.photoTask?.cancel()
             self.photoTask = TravelBackground.showMood(feature.photos, in: self.backgroundImageView,
                                                        fallback: feature.fallback)
-            self.eyebrowLabel?.text = TripStartStore.current?.source == .gps ? "로컬 무드 · 현재 위치" : "로컬 무드 · 제주 현지 위치 기반"
+            self.eyebrowLabel?.text = "로컬 무드 · \(TripStartStore.resolved.locationLabel)"
             self.titleLabel.text = feature.title
             self.nameLabel.text = place.name
             let minutes = JejuSample.totalMinutes(ids: [place.id], transport: "자동차", origin: self.origin)
@@ -258,7 +258,7 @@ final class MoodViewController: DiscoverySheetViewController {
 
     override func buildSheetContent() -> [UIView] {
         let start = TripStartStore.resolved
-        let region = start.source == .gps ? "현재 위치" : start.region.placeName
+        let region = start.locationLabel
         let pace = isActivePace ? "활동적" : "여유롭게"
         var views = [sectionTitle("제주 로컬 무드", linkTitle: showsConditions ? "조건 접기" : "조건 변경") { [weak self] in
             self?.showsConditions.toggle()

@@ -19,6 +19,8 @@ final class OnboardingNavigationController: UINavigationController {
 final class ChatOnboardingViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: 화면 부품(스토리보드)
 
+    @IBOutlet private weak var cancelButton: UIButton!
+    @IBOutlet private weak var heroHeightLimit: NSLayoutConstraint!
     @IBOutlet private weak var speakerLabel: UILabel!
     @IBOutlet private weak var brandLabel: UILabel!
     @IBOutlet private weak var illustration: UIImageView!
@@ -96,25 +98,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     private enum Question { case theme, transport }
 
-    // 화면을 여는 시점에 한 번 선택하고 위치 조회 실패 시 같은 지역을 유지한다.
-    private let fallbackRegion = ChatOnboardingViewController.randomFallbackRegion()
+    private let fallbackRegion: Region = {
+        let sample = ExampleLocationStore.current
+        return Region(name: sample.name, label: sample.regionLabel,
+                      latitude: sample.latitude, longitude: sample.longitude)
+    }()
     private var isLocating = false
 
-    private static func randomFallbackRegion() -> Region {
-        // 읍·면·동을 먼저 뽑아 장소가 많은 도심으로만 편중되지 않도록 한다.
-        let places = PlaceCatalog.bundled.places.filter {
-            $0.district?.isEmpty == false && ["jejuCity", "seogwipoCity"].contains($0.region)
-        }
-        let districts = Dictionary(grouping: places, by: { $0.district! })
-        guard let district = districts.keys.sorted().randomElement(),
-              let place = districts[district]?.randomElement() else {
-            return regions.randomElement()!
-        }
-        let coordinate = CLLocationCoordinate2D(latitude: place.latitude, longitude: place.longitude)
-        let area = TravelRegion.nearestArea(to: coordinate)
-        return Region(name: district, label: "\(area.buttonTitle) · \(district)",
-                      latitude: place.latitude, longitude: place.longitude)
-    }
     private lazy var region = fallbackRegion
     private var weather = Weather()
     private var answers: (theme: String?, transport: String?) = (nil, nil)
@@ -144,6 +134,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         NotificationCenter.default.addObserver(self, selector: #selector(stopTracking),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
         chatStack.accessibilityTraits = .updatesFrequently
+        cancelButton.isHidden = !skipsSavedPreferences
+        cancelButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 17, weight: .semibold)
+            return attributes
+        }
+        updateChatLayout()
         configureLabels()
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: ChatOnboardingViewController, _) in
             controller.refreshBubbleBorders()
@@ -155,6 +152,11 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                 label.font = controller.chatFont(lead: label.tag == 1, mine: label.tag == 2)
             }
             controller.renderReplies()
+            controller.updateChatLayout()
+            // 글자 크기가 바뀐 뒤 스택의 실제 높이가 정해지면 마지막 답변까지 표시한다.
+            DispatchQueue.main.async { [weak controller] in
+                controller?.scrollToBottom(animated: false)
+            }
         }
     }
 
@@ -173,12 +175,18 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         Task { await start() }
     }
 
+    private func updateChatLayout() {
+        // 큰 글자에서는 삽화보다 질문과 답변 영역에 공간을 더 배정한다.
+        heroHeightLimit.priority = UILayoutPriority(traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 751 : 749)
+    }
+
     private func configureLabels() {
         brandLabel.text = "제주사이"
         speakerLabel.text = "제주 사는 친구 · 방금"
         illustration.accessibilityLabel = "귤이 올라간 제주 미니어처 일러스트"
         mapButton.configuration?.title = "지도 열기 →"
         resetButton.accessibilityLabel = "대화 초기화"
+        resetButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .semibold)
         weatherEffects.accessibilityLabel = "오늘의 제주 날씨 효과"
         weatherEffects.accessibilityHint = "날씨 효과를 다시 보여 줍니다."
         updateChips()
@@ -283,6 +291,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         }
     }
 
+    @IBAction private func cancelPreferences(_ sender: UIButton) {
+        guard skipsSavedPreferences, !finished else { return }
+        finished = true
+        stopTracking()
+        navigationController?.dismiss(animated: true)
+    }
+
     @IBAction private func openMap(_ sender: UIButton) {
         guard !busy, !completionActions.isHidden else { return }
         finish()
@@ -332,9 +347,10 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         let name = region.name
         let topic = name + (Self.hasFinalConsonant(name) ? "은" : "는")
         let area = topic
+        let prefix = latestLocation == nil ? "예시 위치 기준이야.\n" : ""
         if weather.isSample {
             let status = receivedWeather ? "오늘 %@ 날씨를 확인하지 못했어." : "오늘 %@ 날씨를 확인 중이야."
-            return String(format: status, area)
+            return prefix + String(format: status, area)
         }
         let key: String
         switch weather.sky {
@@ -346,7 +362,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         case .clear:
             key = weather.isWindy ? "오늘 %@ 맑아.\n바람이 꽤 불어." : "오늘 %@ 맑아.\n바람도 잔잔해."
         }
-        return String(format: key, area)
+        return prefix + String(format: key, area)
     }
 
     private static func hasFinalConsonant(_ text: String) -> Bool {
@@ -367,6 +383,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     private func append(_ line: ChatLine, mine: Bool, lead: Bool = false) {
+        guard !finished else { return }
         let text = line.text()
         let (row, label) = makeBubble(text: text, mine: mine, lead: lead)
         displayedLines.append((label, line))
@@ -458,10 +475,10 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         repliesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
     }
 
-    private func scrollToBottom() {
+    private func scrollToBottom(animated: Bool = true) {
         view.layoutIfNeeded()
-        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.contentInset.bottom)
-        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: true)
+        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.adjustedContentInset.bottom)
+        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: animated && !UIAccessibility.isReduceMotionEnabled)
     }
 
     private func updateChips() {
@@ -469,7 +486,8 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             let text = line.text()
             if label.text != text { label.text = text }
         }
-        let locationText = NSAttributedString(string: "⌖ \(region.label)",
+        let label = latestLocation == nil ? ExampleLocationStore.current.displayLabel : region.label
+        let locationText = NSAttributedString(string: "⌖ \(label)",
             attributes: [.font: UIFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: Look.ink])
         if isLocating {
             locationButton.setAttributedTitle(nil, for: .normal)

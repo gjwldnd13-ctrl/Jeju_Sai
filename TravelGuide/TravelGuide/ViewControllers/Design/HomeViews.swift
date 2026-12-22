@@ -105,8 +105,8 @@ enum JejuRegion: Int, CaseIterable {
 
 /// 홈 화면 하늘 배경. 파란 바탕, 중앙의 밝은 빛 번짐, 가장자리로 갈수록 진한 타원 물결 무늬로 구성한다.
 final class SkyBackgroundView: UIView {
-    private let base = UIColor(red: 0.49, green: 0.70, blue: 0.81, alpha: 1)
-    private let glow = UIColor(red: 0.71, green: 0.87, blue: 0.91, alpha: 1)
+    private let base = UIColor(light: UIColor(red: 0.49, green: 0.70, blue: 0.81, alpha: 1), dark: UIColor(hex: 0x14253A))
+    private let glow = UIColor(light: UIColor(red: 0.71, green: 0.87, blue: 0.91, alpha: 1), dark: UIColor(hex: 0x29546A))
     /// 날씨에 따라 하늘 위에 덮는 색. 흐리거나 비가 오면 어둡게, 눈이 오면 밝게 한다.
     var weatherTone: UIColor = .clear {
         didSet { setNeedsDisplay() }
@@ -125,6 +125,9 @@ final class SkyBackgroundView: UIView {
     private func setUp() {
         contentMode = .redraw
         backgroundColor = base
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (sky: SkyBackgroundView, _) in
+            sky.setNeedsDisplay()
+        }
         isAccessibilityElement = false
         isUserInteractionEnabled = false
     }
@@ -592,11 +595,11 @@ final class RegionChipCell: UICollectionViewCell {
             content.backgroundColor = UIColor(red: 0.78, green: 0.38, blue: 0.17, alpha: 1)
             content.layer.borderColor = UIColor(red: 0.55, green: 0.24, blue: 0.10, alpha: 1).cgColor
         } else {
-            content.backgroundColor = UIColor(red: 0.93, green: 0.95, blue: 0.94, alpha: 0.92)
+            content.backgroundColor = UIColor(light: UIColor(red: 0.93, green: 0.95, blue: 0.94, alpha: 0.92), dark: UIColor(hex: 0x273C4B))
             content.layer.borderColor = UIColor(red: 0.74, green: 0.82, blue: 0.80, alpha: 1).cgColor
         }
         content.alpha = isHighlighted ? 0.7 : 1
-        titleLabel?.textColor = isSelected ? .white : UIColor(red: 0.10, green: 0.12, blue: 0.13, alpha: 1)
+        titleLabel?.textColor = isSelected ? .white : PagePalette.adaptive.ink
         titleLabel?.font = .systemFont(ofSize: 13, weight: .bold)
         accessibilityTraits = isSelected ? [.button, .selected] : .button
     }

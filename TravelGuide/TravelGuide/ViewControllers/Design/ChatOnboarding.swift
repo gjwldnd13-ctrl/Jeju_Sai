@@ -19,30 +19,28 @@ final class OnboardingNavigationController: UINavigationController {
 final class ChatOnboardingViewController: UIViewController, CLLocationManagerDelegate {
     // MARK: 화면 부품(스토리보드)
 
-    @IBOutlet private weak var languageButton: UIButton!
+    @IBOutlet private weak var cancelButton: UIButton!
+    @IBOutlet private weak var heroHeightLimit: NSLayoutConstraint!
     @IBOutlet private weak var speakerLabel: UILabel!
     @IBOutlet private weak var brandLabel: UILabel!
     @IBOutlet private weak var illustration: UIImageView!
     @IBOutlet private weak var mapButton: UIButton!
     @IBOutlet private weak var resetButton: UIButton!
     @IBOutlet private weak var weatherEffects: OnboardingWeatherView!
-    @IBOutlet private weak var locationLabel: UILabel!
+    @IBOutlet private weak var locationButton: UIButton!
     @IBOutlet private weak var weatherLabel: UILabel!
     @IBOutlet private weak var chatScroll: UIScrollView!
     @IBOutlet private weak var chatStack: UIStackView!
     @IBOutlet private weak var repliesStack: UIStackView!
     @IBOutlet private weak var completionActions: UIStackView!
-    @IBOutlet private weak var inputField: UITextField!
-    @IBOutlet private weak var sendButton: UIButton!
-    @IBOutlet private weak var inputBottom: NSLayoutConstraint!
 
     // MARK: 색
 
     private enum Look {
-        static let paper = UIColor(hex: 0xF8F2E8)
-        static let cream = UIColor(hex: 0xFFFAF0)
-        static let line = UIColor(hex: 0xD9CFC1)
-        static let ink = UIColor(hex: 0x20202A)
+        static let paper = UIColor(named: "OnboardingBackground") ?? PagePalette.adaptive.background
+        static let cream = UIColor(named: "OnboardingCard") ?? PagePalette.adaptive.card
+        static let line = UIColor(named: "OnboardingLine") ?? PagePalette.adaptive.line
+        static let ink = UIColor(named: "OnboardingInk") ?? PagePalette.adaptive.ink
         static let blue = UIColor(hex: 0x3049D8)
     }
 
@@ -79,13 +77,13 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     private struct ChatLine: ExpressibleByStringLiteral {
-        let text: (OnboardingLanguage) -> String
+        let text: () -> String
 
         init(stringLiteral key: String) {
-            text = { $0.text(key) }
+            text = { key }
         }
 
-        init(text: @escaping (OnboardingLanguage) -> String) {
+        init(text: @escaping () -> String) {
             self.text = text
         }
     }
@@ -100,11 +98,28 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     private enum Question { case theme, transport }
 
-    private var region = ChatOnboardingViewController.regions[0]
+    private let fallbackRegion: Region = {
+        let sample = ExampleLocationStore.current
+        return Region(name: sample.name, label: sample.regionLabel,
+                      latitude: sample.latitude, longitude: sample.longitude)
+    }()
+    private enum LocationFallback {
+        case permission, unavailable, outsideJeju
+
+        var explanation: String {
+            switch self {
+            case .permission: return "위치 권한이 없어 예시 위치로 안내할게."
+            case .unavailable: return "현재 위치를 찾지 못해 예시 위치로 안내할게."
+            case .outsideJeju: return "제주 밖에서는 예시 위치로 안내할게."
+            }
+        }
+    }
+    private var locationFallback: LocationFallback = .unavailable
+    private var isLocating = true
+
+    private lazy var region = fallbackRegion
     private var weather = Weather()
-    private var hasCurrentLocation = false
     private var answers: (theme: String?, transport: String?) = (nil, nil)
-    private var language = OnboardingLanguage.selected
     private var displayedLines: [(label: UILabel, line: ChatLine)] = []
     private var pendingReplies: [Reply] = []
     private var currentQuestion: ChatLine?
@@ -114,6 +129,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     private let locator = CLLocationManager()
     private var tracking = false
     private var latestLocation: CLLocation?
+    private var locationTimeoutTask: Task<Void, Never>?
     private var weatherTask: Task<Void, Never>?
     private var receivedWeather = false
 
@@ -121,7 +137,6 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        overrideUserInterfaceStyle = .light
         view.backgroundColor = Look.paper
         locator.delegate = self
         locator.desiredAccuracy = kCLLocationAccuracyHundredMeters
@@ -130,12 +145,33 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(stopTracking),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
-        sendButton.addAction(UIAction { [weak self] _ in self?.submitText() }, for: .touchUpInside)
-        inputField.addAction(UIAction { [weak self] _ in self?.submitText() }, for: .primaryActionTriggered)
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedLocationChanged),
+                                               name: DeviceLocationStore.didChange, object: nil)
         chatStack.accessibilityTraits = .updatesFrequently
-        updateLanguage()
-        NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged(_:)),
-                                               name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        cancelButton.isHidden = !skipsSavedPreferences
+        cancelButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = .systemFont(ofSize: 17, weight: .semibold)
+            return attributes
+        }
+        updateChatLayout()
+        configureLabels()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: ChatOnboardingViewController, _) in
+            controller.refreshBubbleBorders()
+            controller.renderReplies()
+            controller.updateChips()
+        }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: ChatOnboardingViewController, _: UITraitCollection) in
+            for (label, _) in controller.displayedLines {
+                label.font = controller.chatFont(lead: label.tag == 1, mine: label.tag == 2)
+            }
+            controller.renderReplies()
+            controller.updateChatLayout()
+            // 글자 크기가 바뀐 뒤 스택의 실제 높이가 정해지면 마지막 답변까지 표시한다.
+            DispatchQueue.main.async { [weak controller] in
+                controller?.scrollToBottom(animated: false)
+            }
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -153,54 +189,20 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         Task { await start() }
     }
 
-    @objc private func keyboardChanged(_ note: Notification) {
-        guard let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue else { return }
-        let overlap = max(0, view.bounds.height - view.convert(frame, from: nil).minY - view.safeAreaInsets.bottom)
-        inputBottom.constant = 10 + overlap
-        UIView.animate(withDuration: 0.25) { self.view.layoutIfNeeded() }
-        scrollToBottom()
+    private func updateChatLayout() {
+        // 큰 글자에서는 삽화보다 질문과 답변 영역에 공간을 더 배정한다.
+        heroHeightLimit.priority = UILayoutPriority(traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 751 : 749)
     }
 
-    private func selectLanguage(_ selection: OnboardingLanguage) {
-        guard language != selection else { return }
-        let isAtLatestMessage = chatScroll.contentSize.height - chatScroll.bounds.height - chatScroll.contentOffset.y < 20
-        language = selection
-        OnboardingLanguage.selected = selection
-        updateLanguage()
-        if isAtLatestMessage { scrollToBottom() }
-    }
-
-    private func updateLanguage() {
-        var config = languageButton.configuration ?? .filled()
-        config.cornerStyle = .capsule
-        config.title = language.displayName
-        config.image = UIImage(systemName: "globe")
-        config.imagePadding = 6
-        config.indicator = .popup
-        config.baseForegroundColor = Look.ink
-        config.baseBackgroundColor = Look.cream
-        config.background.strokeColor = Look.line
-        config.background.strokeWidth = 1
-        languageButton.configuration = config
-        languageButton.accessibilityLabel = language.text("언어")
-        languageButton.accessibilityValue = language.displayName
-        languageButton.showsMenuAsPrimaryAction = true
-        let options = OnboardingLanguage.allCases.map { option in
-            UIAction(title: option.displayName, state: option == language ? .on : .off) { [weak self] _ in
-                self?.selectLanguage(option)
-            }
-        }
-        languageButton.menu = UIMenu(title: language.text("언어"), options: .singleSelection, children: options)
-        brandLabel.text = language.text("제주사이")
-        speakerLabel.text = language.text("제주 사는 친구 · 방금")
-        illustration.accessibilityLabel = language.text("귤이 올라간 제주 미니어처 일러스트")
-        inputField.placeholder = language.text("자세한 여행 취향을 작성해 보세요.")
-        inputField.accessibilityLabel = language.text("직접 말하기")
-        sendButton.accessibilityLabel = language.text("보내기")
-        mapButton.configuration?.title = language.text("지도 열기 →")
-        resetButton.accessibilityLabel = language.text("대화 초기화")
-        weatherEffects.accessibilityLabel = language.text("오늘의 제주 날씨 효과")
-        weatherEffects.accessibilityHint = language.text("날씨 효과를 다시 보여 줍니다.")
+    private func configureLabels() {
+        brandLabel.text = "제주사이"
+        speakerLabel.text = "제주 사는 친구 · 방금"
+        illustration.accessibilityLabel = "귤이 올라간 제주 미니어처 일러스트"
+        mapButton.configuration?.title = "지도 열기 →"
+        resetButton.accessibilityLabel = "대화 초기화"
+        resetButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .semibold)
+        weatherEffects.accessibilityLabel = "오늘의 제주 날씨 효과"
+        weatherEffects.accessibilityHint = "날씨 효과를 다시 보여 줍니다."
         updateChips()
         renderReplies()
     }
@@ -225,8 +227,8 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             offer([Reply(title: "여행 기간 선택", action: .tripDates)], question: prompt)
         } else if OnboardingStore.completedAt != nil && !skipsSavedPreferences {
             let themes = OnboardingStore.themes
-            await say([ChatLine { language in
-                language.format("지난번 취향\n%@\n오늘도 그대로 갈까?", themes.map(language.text).joined(separator: "\n"))
+            await say([ChatLine {
+                String(format: "지난번 취향\n%@\n오늘도 그대로 갈까?", themes.joined(separator: "\n"))
             }])
             offer([Reply(title: "그대로 지도 열기", action: .keepPreferences),
                    Reply(title: "다시 답하기", action: .restartQuestions)], question: "오늘도 그대로 갈까?")
@@ -240,15 +242,15 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         busy = true
         switch question {
         case .theme:
-            let prompt = ChatLine { [weak self] language in
+            let prompt = ChatLine { [weak self] in
                 guard let self else { return "" }
-                if self.weather.isSample { return language.text("오늘은 뭐 하고 싶어?") }
+                if self.weather.isSample { return "오늘은 뭐 하고 싶어?" }
                 switch self.weather.sky {
                 case .cloud where self.weather.label == "흐림":
-                    return language.text("구름이 많아도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?")
-                case .rain: return language.text("비 오는 날에도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?")
-                case .snow: return language.text("눈 오는 날에도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?")
-                default: return language.text("오늘은 뭐 하고 싶어?")
+                    return "구름이 많아도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?"
+                case .rain: return "비 오는 날에도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?"
+                case .snow: return "눈 오는 날에도 갈 곳은 많아.\n오늘은 뭐 하고 싶어?"
+                default: return "오늘은 뭐 하고 싶어?"
                 }
             }
             await say([prompt])
@@ -275,7 +277,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
                 guard let self else { return }
                 self.trip = dates
                 self.clearReplies()
-                self.append(ChatLine { $0.tripSummary(dates) }, mine: true)
+                self.append(ChatLine { TripDateText.summary(dates, inBubble: true) }, mine: true)
                 self.busy = true
                 Task { await self.askDates() }
             }
@@ -303,20 +305,11 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         }
     }
 
-    private func submitText() {
-        guard !busy, !finished, let question = currentQuestion, !pendingReplies.isEmpty,
-              let text = inputField.text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return }
-        busy = true
-        inputField.text = ""
-        inputField.resignFirstResponder()
-        let pending = pendingReplies
-        clearReplies()
-        append(ChatLine { _ in text }, mine: true)
-        Task {
-            await say(["알려줘서 고마워! 참고할게.", question])
-            offer(pending, question: question)
-            busy = false
-        }
+    @IBAction private func cancelPreferences(_ sender: UIButton) {
+        guard skipsSavedPreferences, !finished else { return }
+        finished = true
+        stopTracking()
+        navigationController?.dismiss(animated: true)
     }
 
     @IBAction private func openMap(_ sender: UIButton) {
@@ -331,7 +324,6 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         clearReplies()
         answers = (nil, nil)
         currentQuestion = nil
-        inputField.text = ""
         view.endEditing(true)
         chatStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         displayedLines.removeAll()
@@ -360,18 +352,20 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     // MARK: 말풍선
 
     private func greeting() -> ChatLine {
-        ChatLine { [weak self] language in
-            self?.greetingText(language) ?? ""
+        ChatLine { [weak self] in
+            self?.greetingText() ?? ""
         }
     }
 
-    private func greetingText(_ language: OnboardingLanguage) -> String {
+    private func greetingText() -> String {
+        if isLocating { return "지금 있는 곳을 확인하고 있어.\n잠시만 기다려 줘." }
         let name = region.name
         let topic = name + (Self.hasFinalConsonant(name) ? "은" : "는")
-        let area = language == .korean ? topic : language.text(name)
+        let area = topic
+        let prefix = latestLocation == nil ? locationFallback.explanation + "\n" : ""
         if weather.isSample {
             let status = receivedWeather ? "오늘 %@ 날씨를 확인하지 못했어." : "오늘 %@ 날씨를 확인 중이야."
-            return language.format(status, area)
+            return prefix + String(format: status, area)
         }
         let key: String
         switch weather.sky {
@@ -383,7 +377,7 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         case .clear:
             key = weather.isWindy ? "오늘 %@ 맑아.\n바람이 꽤 불어." : "오늘 %@ 맑아.\n바람도 잔잔해."
         }
-        return language.format(key, area)
+        return prefix + String(format: key, area)
     }
 
     private static func hasFinalConsonant(_ text: String) -> Bool {
@@ -404,7 +398,8 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     private func append(_ line: ChatLine, mine: Bool, lead: Bool = false) {
-        let text = line.text(language)
+        guard !finished else { return }
+        let text = line.text()
         let (row, label) = makeBubble(text: text, mine: mine, lead: lead)
         displayedLines.append((label, line))
         chatStack.addArrangedSubview(row)
@@ -412,21 +407,29 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         scrollToBottom()
     }
 
+    private func chatFont(lead: Bool = false, mine: Bool = false) -> UIFont {
+        UIFontMetrics(forTextStyle: lead ? .title3 : .body).scaledFont(
+            for: .systemFont(ofSize: lead ? 20 : 16, weight: lead || mine ? .heavy : .regular))
+    }
+
     private func makeBubble(text: String, mine: Bool, lead: Bool) -> (row: UIView, label: UILabel) {
         let label = UILabel()
         label.text = text
         label.numberOfLines = 0
-        label.font = .systemFont(ofSize: lead ? 18 : 14, weight: lead || mine ? .heavy : .regular)
+        label.tag = lead ? 1 : mine ? 2 : 0
+        label.font = chatFont(lead: lead, mine: mine)
+        label.adjustsFontForContentSizeCategory = true
         label.textAlignment = mine ? .right : .natural
         label.textColor = mine ? .white : Look.ink
         label.translatesAutoresizingMaskIntoConstraints = false
         let bubble = UIView()
+        bubble.tag = mine ? 1 : 0
         bubble.backgroundColor = mine ? Look.blue : Look.cream
         bubble.layer.cornerRadius = 16
         bubble.layer.maskedCorners = mine ? [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner]
                                           : [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMaxXMaxYCorner]
         bubble.layer.borderWidth = 1
-        bubble.layer.borderColor = (mine ? Look.blue : Look.line).cgColor
+        bubble.layer.borderColor = (mine ? Look.blue : Look.line).resolvedColor(with: traitCollection).cgColor
         bubble.translatesAutoresizingMaskIntoConstraints = false
         bubble.addSubview(label)
         NSLayoutConstraint.activate([
@@ -438,6 +441,16 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         row.axis = .horizontal
         bubble.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor, multiplier: 0.82).isActive = true
         return (row, label)
+    }
+
+    /// CALayer의 테두리는 동적 색을 자동으로 다시 계산하지 않으므로 모드 변경 시 갱신한다.
+    private func refreshBubbleBorders() {
+        for case let row as UIStackView in chatStack.arrangedSubviews {
+            for bubble in row.arrangedSubviews where bubble.layer.borderWidth > 0 {
+                let mine = bubble.tag == 1
+                bubble.layer.borderColor = (mine ? Look.blue : Look.line).resolvedColor(with: traitCollection).cgColor
+            }
+        }
     }
 
     private func offer(_ replies: [Reply], question: ChatLine) {
@@ -458,13 +471,15 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
             config.background.strokeWidth = 1
             config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 18, bottom: 12, trailing: 18)
             config.titleAlignment = .trailing
-            var text = AttributedString(language.text(reply.title))
-            text.font = .systemFont(ofSize: 14, weight: .heavy)
+            config.titleLineBreakMode = .byWordWrapping
+            var text = AttributedString(reply.title)
+            text.font = chatFont(mine: true)
             config.attributedTitle = text
             let button = UIButton(configuration: config)
             button.addAction(UIAction { [weak self] _ in Task { await self?.answer(reply) } }, for: .touchUpInside)
             repliesStack.addArrangedSubview(button)
             button.heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
+            button.widthAnchor.constraint(lessThanOrEqualTo: repliesStack.widthAnchor).isActive = true
         }
         repliesStack.isHidden = pendingReplies.isEmpty
     }
@@ -475,27 +490,30 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
         repliesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
     }
 
-    private func scrollToBottom() {
+    private func scrollToBottom(animated: Bool = true) {
         view.layoutIfNeeded()
-        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.contentInset.bottom)
-        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: true)
+        let offset = max(0, chatScroll.contentSize.height - chatScroll.bounds.height + chatScroll.adjustedContentInset.bottom)
+        chatScroll.setContentOffset(CGPoint(x: 0, y: offset), animated: animated && !UIAccessibility.isReduceMotionEnabled)
     }
 
     private func updateChips() {
         for (label, line) in displayedLines {
-            let text = line.text(language)
+            let text = line.text()
             if label.text != text { label.text = text }
         }
-        let locationPrefix = hasCurrentLocation ? "● \(language.text("현재 위치")) · " : ""
-        let locationText = NSMutableAttributedString(string: "⌖ \(locationPrefix)\(language.text(region.label))")
-        if hasCurrentLocation {
-            let dot = (locationText.string as NSString).range(of: "●")
-            locationText.addAttribute(.foregroundColor, value: UIColor.systemGreen, range: dot)
+        let label = latestLocation == nil ? ExampleLocationStore.current.displayLabel : region.label
+        let locationText = NSAttributedString(string: "⌖ \(label)",
+            attributes: [.font: UIFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: Look.ink])
+        if isLocating {
+            locationButton.setAttributedTitle(nil, for: .normal)
+            locationButton.setTitle("위치 확인 중…", for: .normal)
+        } else {
+            locationButton.setAttributedTitle(locationText, for: .normal)
         }
-        locationLabel.attributedText = locationText
-        let skyLabel = language.text(weather.label)
-        let sample = weather.isSample ? " · \(language.text("시연 값"))" : ""
-        weatherLabel.text = "\(skyLabel) · \(weather.temperature)°C · \(language.text(weather.windText))\(sample)"
+        locationButton.accessibilityHint = "현재 위치를 다시 확인합니다."
+        let skyLabel = weather.label
+        let sample = weather.isSample ? " · 시연 값" : ""
+        weatherLabel.text = "\(skyLabel) · \(weather.temperature)°C · \(weather.windText)\(sample)"
         weatherEffects.apply(weather.sky, windy: weather.isWindy, label: skyLabel)
     }
 
@@ -509,49 +527,120 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     @objc private func startTracking() {
         guard !finished, !tracking, viewIfLoaded?.window != nil else { return }
         tracking = true
+        if let shared = DeviceLocationStore.recent { useLocation(shared) }
         configureLocation()
         if weatherTask == nil { requestWeather() }
     }
 
+    @objc private func sharedLocationChanged() {
+        guard tracking else { return }
+        if let shared = DeviceLocationStore.recent {
+            useLocation(shared)
+        } else if LocationAccess.state != .allowed {
+            useLocation(nil, reason: .permission)
+        }
+    }
+
     @objc private func stopTracking() {
         tracking = false
+        isLocating = false
         locator.stopUpdatingLocation()
+        locationTimeoutTask?.cancel()
+        locationTimeoutTask = nil
         weatherTask?.cancel()
         weatherTask = nil
+    }
+
+    @IBAction private func retryLocation(_ sender: UIButton) {
+        guard !finished, !isLocating else { return }
+        switch locator.authorizationStatus {
+        case .denied:
+            let alert = UIAlertController(title: "위치 권한 허용",
+                message: "현재 위치를 찾으려면 설정에서 위치 접근을 허용해 주세요.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "취소", style: .cancel))
+            alert.addAction(UIAlertAction(title: "설정 열기", style: .default) { _ in
+                guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
+                UIApplication.shared.open(url)
+            })
+            present(alert, animated: true)
+        case .restricted:
+            let alert = UIAlertController(title: "위치 사용 제한",
+                message: "기기 설정에서 위치 사용이 제한되어 있어요. 제한을 해제한 뒤 다시 시도해 주세요.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "확인", style: .default))
+            present(alert, animated: true)
+        default:
+            locator.stopUpdatingLocation()
+            locationTimeoutTask?.cancel()
+            locationTimeoutTask = nil
+            configureLocation()
+        }
     }
 
     private func configureLocation() {
         guard tracking else { return }
         switch locator.authorizationStatus {
         case .notDetermined:
+            isLocating = true
+            updateChips()
             locator.requestWhenInUseAuthorization()
         case .authorizedAlways, .authorizedWhenInUse:
+            // 홈에서 이미 받은 GPS가 있으면 예시 위치로 초기화하지 않는다.
+            isLocating = latestLocation == nil
+            updateChips()
             locator.startUpdatingLocation()
+            if locationTimeoutTask == nil {
+                locationTimeoutTask = Task { [weak self] in
+                    do { try await Task.sleep(for: .seconds(10)) } catch { return }
+                    self?.handleLocationFailure()
+                }
+            }
         default:
             locator.stopUpdatingLocation()
-            useLocation(nil)
+            DeviceLocationStore.clear()
+            useLocation(nil, reason: .permission)
         }
     }
 
-    private func useLocation(_ location: CLLocation?) {
+    private func useLocation(_ location: CLLocation?, reason: LocationFallback = .unavailable) {
         guard tracking else { return }
+        locationTimeoutTask?.cancel()
+        locationTimeoutTask = nil
+        isLocating = false
         let point = location.flatMap { fix in
-            Self.regions.contains { distance($0, fix.coordinate) <= 40 } ? fix : nil
+            TravelRegion.isInJeju(fix.coordinate) ? fix : nil
         }
-        if let point, let latestLocation, point.distance(from: latestLocation) < 500 { return }
-        if point == nil && latestLocation == nil { return }
+        if point == nil { locationFallback = location == nil ? reason : .outsideJeju }
+        if let point, let latestLocation, point.distance(from: latestLocation) < 500 {
+            self.latestLocation = point
+            updateChips()
+            return
+        }
+        if point == nil && latestLocation == nil {
+            updateChips()
+            return
+        }
         latestLocation = point
-        hasCurrentLocation = point != nil
         let previous = region.name
         region = point.flatMap { fix in
             Self.regions.min { distance($0, fix.coordinate) < distance($1, fix.coordinate) }
-        } ?? Self.regions[0]
+        } ?? fallbackRegion
         if previous != region.name {
             weather = Weather()
             receivedWeather = false
         }
         updateChips()
         requestWeather()
+    }
+
+    /// 권한 허용과 좌표 수신은 별개다. 일시 오류에는 최근의 유효한 GPS를 유지한다.
+    private func handleLocationFailure() {
+        guard tracking else { return }
+        let authorized = locator.authorizationStatus == .authorizedWhenInUse || locator.authorizationStatus == .authorizedAlways
+        if authorized, let latestLocation, abs(latestLocation.timestamp.timeIntervalSinceNow) < 120 {
+            useLocation(latestLocation)
+        } else {
+            useLocation(nil, reason: authorized ? .unavailable : .permission)
+        }
     }
 
     private func requestWeather() {
@@ -617,17 +706,29 @@ final class ChatOnboardingViewController: UIViewController, CLLocationManagerDel
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let fix = locations.last, fix.horizontalAccuracy >= 0,
+        guard let fix = locations.last, CLLocationCoordinate2DIsValid(fix.coordinate), fix.horizontalAccuracy >= 0,
               abs(fix.timestamp.timeIntervalSinceNow) < 120 else { return }
         Task { @MainActor in
             guard self.locator.authorizationStatus == .authorizedWhenInUse ||
                   self.locator.authorizationStatus == .authorizedAlways else { return }
-            self.useLocation(fix)
+            if !DeviceLocationStore.update(fix) { self.useLocation(DeviceLocationStore.recent ?? fix) }
         }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        Task { @MainActor in self.useLocation(nil) }
+        let denied = (error as? CLError)?.code == .denied
+        Task { @MainActor in
+            guard self.tracking else { return }
+            if denied {
+                DeviceLocationStore.clear()
+                self.useLocation(nil, reason: .permission)
+            } else if self.isLocating, self.latestLocation == nil, self.locationTimeoutTask != nil {
+                // 최초 조회 중의 일시 오류는 10초 대기 안에서 계속 재시도한다.
+                return
+            } else {
+                self.handleLocationFailure()
+            }
+        }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

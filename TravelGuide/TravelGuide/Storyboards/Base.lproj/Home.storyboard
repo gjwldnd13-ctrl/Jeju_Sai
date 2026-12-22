@@ -104,7 +104,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-brand-label">
                                                 <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -177,12 +177,6 @@
                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-sheet">
                                 <rect key="frame" x="0.0" y="734" width="393" height="84"/>
                                 <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주 전역" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-area">
-                                        <rect key="frame" x="24.000000000000004" y="28.333333333333371" width="59.333333333333343" height="19.333333333333329"/>
-                                        <fontDescription key="fontDescription" type="boldSystem" pointSize="13"/>
-                                        <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="250" text="현재 위치 확인 중…" numberOfLines="2" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HOM-VC-001-status">
                                         <rect key="frame" x="24" y="44" width="110" height="14.5"/>
                                         <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="12"/>
@@ -197,7 +191,7 @@
                                     </button>
                                     <label opaque="NO" translatesAutoresizingMaskIntoConstraints="NO" id="home-heading" text="어떤 여행을 떠날까요?" adjustsFontSizeToFit="YES" minimumScaleFactor="0.75" userInteractionEnabled="NO">
                                         <fontDescription key="fontDescription" type="boldSystem" pointSize="18"/>
-                                        <color key="textColor" red="0.1" green="0.12" blue="0.15" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                        <color key="textColor" systemColor="labelColor"/>
                                     </label>
                                     <stackView translatesAutoresizingMaskIntoConstraints="NO" id="home-theme-stack" distribution="fillEqually" spacing="10">
                                         <subviews>
@@ -291,15 +285,13 @@
                                 <constraints>
                                     <constraint firstItem="home-heading" firstAttribute="leading" secondItem="HOM-VC-001-sheet" secondAttribute="leading" constant="16" id="home-layout-0"/>
                                     <constraint firstItem="home-heading" firstAttribute="top" secondItem="HOM-VC-001-sheet" secondAttribute="top" constant="18" id="home-layout-1"/>
-                                    <constraint firstItem="HOM-VC-001-area" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" constant="-16" id="home-layout-2"/>
-                                    <constraint firstItem="HOM-VC-001-area" firstAttribute="leading" secondItem="home-heading" secondAttribute="trailing" constant="8" id="home-layout-3" relation="greaterThanOrEqual"/>
                                     <constraint firstItem="HOM-VC-001-status" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" constant="-16" id="home-layout-4"/>
                                     <constraint firstItem="HOM-VC-001-status" firstAttribute="leading" secondItem="home-heading" secondAttribute="trailing" constant="8" id="home-layout-5" relation="greaterThanOrEqual"/>
                                     <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" constant="-16" id="home-layout-6"/>
                                     <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="leading" secondItem="home-heading" secondAttribute="trailing" constant="8" id="home-layout-7" relation="greaterThanOrEqual"/>
-                                    <constraint firstItem="HOM-VC-001-area" firstAttribute="top" secondItem="HOM-VC-001-sheet" secondAttribute="top" constant="10" id="home-layout-8"/>
-                                    <constraint firstItem="HOM-VC-001-status" firstAttribute="top" secondItem="HOM-VC-001-area" secondAttribute="bottom" constant="2" id="home-layout-9"/>
-                                    <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="centerY" secondItem="HOM-VC-001-status" secondAttribute="centerY" constant="0" id="home-layout-10"/>
+                                    <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="centerY" secondItem="home-heading" secondAttribute="centerY" id="home-layout-10"/>
+                                    <constraint firstItem="HOM-VC-001-status" firstAttribute="centerY" secondItem="home-heading" secondAttribute="centerY" id="home-layout-9"/>
+                                    <constraint firstItem="HOM-VC-001-locationSettings" firstAttribute="height" constant="44" id="home-location-height"/>
                                     <constraint firstItem="home-theme-stack" firstAttribute="top" secondItem="HOM-VC-001-sheet" secondAttribute="top" constant="56" id="home-layout-11"/>
                                     <constraint firstItem="home-theme-stack" firstAttribute="leading" secondItem="HOM-VC-001-sheet" secondAttribute="leading" constant="16" id="home-layout-12"/>
                                     <constraint firstItem="home-theme-stack" firstAttribute="trailing" secondItem="HOM-VC-001-sheet" secondAttribute="trailing" constant="-16" id="home-layout-13"/>
@@ -399,7 +391,6 @@
                         <outlet property="themeSubtitle" destination="mood-subtitle" id="home-theme-subtitle"/>
                         <outlet property="courseButton" destination="HOM-VC-001-course" id="HOM-VC-001-o12"/>
                         <outlet property="mapView" destination="HOM-VC-001-map" id="HOM-VC-001-o3"/>
-                        <outlet property="regionLabel" destination="HOM-VC-001-area" id="HOM-VC-001-o11"/>
                         <outlet property="statusLabel" destination="HOM-VC-001-status" id="HOM-VC-001-o13"/>
                         <outlet property="cloudsView" destination="HOM-VC-001-clouds" id="HOM-VC-001-o17"/>
                         <outlet property="skyView" destination="HOM-VC-001-sky" id="HOM-VC-001-o19"/>
@@ -418,48 +409,6 @@
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-VC-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
             <point key="canvasLocation" x="-305" y="0.0"/>
-        </scene>
-        <!--Area Detail View Controller-->
-        <scene sceneID="idj-UX-9S8">
-            <objects>
-                <viewController id="0Ji-Pl-L8Y" customClass="AreaDetailViewController" customModule="TravelGuide" customModuleProvider="target" sceneMemberID="viewController">
-                    <view key="view" contentMode="scaleToFill" id="tgv-fK-pfs">
-                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
-                        <subviews>
-                            <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" dataMode="prototypes" style="insetGrouped" separatorStyle="default" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="MFC-9E-5gW">
-                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
-                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                                <prototypes>
-                                    <tableViewCell clipsSubviews="YES" contentMode="scaleToFill" preservesSuperviewLayoutMargins="YES" selectionStyle="default" indentationWidth="10" reuseIdentifier="areaDetail" rowHeight="101" id="FVR-Dm-3er">
-                                        <rect key="frame" x="16" y="55.333332061767578" width="361" height="101"/>
-                                        <autoresizingMask key="autoresizingMask"/>
-                                        <tableViewCellContentView key="contentView" opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" preservesSuperviewLayoutMargins="YES" insetsLayoutMarginsFromSafeArea="NO" tableViewCell="FVR-Dm-3er" id="ffd-yY-q1c">
-                                            <rect key="frame" x="0.0" y="0.0" width="361" height="101"/>
-                                            <autoresizingMask key="autoresizingMask"/>
-                                        </tableViewCellContentView>
-                                    </tableViewCell>
-                                </prototypes>
-                                <connections>
-                                    <outlet property="dataSource" destination="0Ji-Pl-L8Y" id="5QK-r0-PAE"/>
-                                    <outlet property="delegate" destination="0Ji-Pl-L8Y" id="1Xc-dJ-Nbc"/>
-                                </connections>
-                            </tableView>
-                        </subviews>
-                        <viewLayoutGuide key="safeArea" id="hZb-Gm-02z"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                        <constraints>
-                            <constraint firstItem="MFC-9E-5gW" firstAttribute="trailing" secondItem="hZb-Gm-02z" secondAttribute="trailing" id="9M2-Jd-KZY"/>
-                            <constraint firstItem="MFC-9E-5gW" firstAttribute="leading" secondItem="hZb-Gm-02z" secondAttribute="leading" id="Usl-Bi-fRH"/>
-                            <constraint firstItem="MFC-9E-5gW" firstAttribute="top" secondItem="tgv-fK-pfs" secondAttribute="top" id="ZG4-8I-xIm"/>
-                            <constraint firstAttribute="bottom" secondItem="MFC-9E-5gW" secondAttribute="bottom" id="nmq-xy-4WT"/>
-                        </constraints>
-                    </view>
-                    <navigationItem key="navigationItem" id="NWR-tn-MIJ"/>
-                </viewController>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="59S-ww-Rre" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="1146" y="-239"/>
         </scene>
         <!--여행코스 만들기-->
         <scene sceneID="HOM-VC-003-scene">
@@ -677,7 +626,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-VC-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1314" y="796"/>
+            <point key="canvasLocation" x="1315" y="0"/>
         </scene>
         <!--mood-->
         <scene sceneID="HOM-RF-001-scene">
@@ -685,7 +634,7 @@
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="mood" id="HOM-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1905" y="1311"/>
+            <point key="canvasLocation" x="429" y="11"/>
         </scene>
         <!--weather-->
         <scene sceneID="HOM-RF-002-scene">
@@ -693,7 +642,7 @@
                 <viewControllerPlaceholder storyboardName="Weather" referencedIdentifier="weather" id="HOM-RF-002" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-002-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2815" y="1311"/>
+            <point key="canvasLocation" x="504" y="868"/>
         </scene>
         <!--hallaCourse-->
         <scene sceneID="HOM-RF-003-scene">
@@ -701,7 +650,7 @@
                 <viewControllerPlaceholder storyboardName="Hallasan" referencedIdentifier="hallaCourse" id="HOM-RF-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HOM-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3215" y="1311"/>
+            <point key="canvasLocation" x="-919" y="868"/>
         </scene>
     </scenes>
     <resources>
@@ -709,11 +658,11 @@
         <image name="CourseWeatherMap" width="884" height="363"/>
         <image name="JejuToken" width="283.33334350585938" height="283.33334350585938"/>
         <image name="arrow.right" catalog="system" width="128" height="95"/>
-        <systemColor name="systemBackgroundColor">
-            <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-        </systemColor>
         <systemColor name="systemBrownColor">
             <color red="0.67450980390000004" green="0.49803921569999998" blue="0.36862745099999999" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </systemColor>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>
     </resources>
 </document>

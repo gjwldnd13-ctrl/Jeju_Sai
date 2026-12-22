@@ -23,7 +23,7 @@ final class SavedViewController: PageViewController {
     private var undo: (() -> Void)?
     private var hideTask: Task<Void, Never>?
     private let store = JourneyStore.shared
-    private let sand = UIColor(hex: 0xF2E8D9)
+    private let sand = UIColor(light: UIColor(hex: 0xF2E8D9), dark: UIColor(hex: 0x2A3D49))
     // reload()가 content를 비우기 전에 Saved.storyboard의 버튼 영역을 보관한다.
     private var emptyActions: UIStackView!
     private var showAllButton: UIButton!
@@ -47,13 +47,15 @@ final class SavedViewController: PageViewController {
         view.backgroundColor = pagePalette.background
         content.spacing = 12
         sortButton.accessibilityLabel = "정렬"
+        sortButton.configuration?.preferredSymbolConfigurationForImage = .init(pointSize: 18, weight: .medium)
+        sortButton.configuration?.baseBackgroundColor = pagePalette.card
         sortButton.tintColor = pagePalette.ink
         sortButton.layer.cornerRadius = 22
         sortButton.layer.borderColor = pagePalette.line.cgColor
         sortButton.layer.borderWidth = 1
         sortButton.showsMenuAsPrimaryAction = true
         toast.configuration?.baseBackgroundColor = pagePalette.ink
-        toast.configuration?.baseForegroundColor = .white
+        toast.configuration?.baseForegroundColor = pagePalette.background
         toast.addAction(UIAction { [weak self] _ in
             guard let self, let restore = self.undo else { return }
             self.clearToast()
@@ -140,7 +142,8 @@ final class SavedViewController: PageViewController {
         var views: [UIView] = [heading("저장"), tabs, chips()]
         let sortStatus = UILabel()
         sortStatus.text = "정렬: \(sortTitle)"
-        sortStatus.font = .preferredFont(forTextStyle: .caption1)
+        sortStatus.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12), maximumPointSize: 18)
+        sortStatus.numberOfLines = 0
         sortStatus.adjustsFontForContentSizeCategory = true
         sortStatus.textColor = pagePalette.ink
         sortStatus.textAlignment = .right
@@ -204,11 +207,11 @@ final class SavedViewController: PageViewController {
         let buttons = labels.enumerated().map { i, title in
             let button = action(title) { [weak self] in self?.selectFilter(i) }
             button.configuration?.cornerStyle = .capsule
-            button.configuration?.baseBackgroundColor = i == filter ? pagePalette.accent : sand
+            button.configuration?.baseBackgroundColor = i == filter ? FlowPalette.warm.accent : sand
             button.configuration?.baseForegroundColor = i == filter ? .white : pagePalette.ink
             button.configuration?.contentInsets = .init(top: 6, leading: 12, bottom: 6, trailing: 12)
-            button.configuration?.image = i == filter ? UIImage(systemName: "checkmark") : nil
-            button.configuration?.imagePadding = 4
+            // 선택은 배경색과 접근성 상태로 표시해 제목의 위치와 너비를 유지한다.
+            button.configuration?.image = nil
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             if i == filter { button.accessibilityTraits.insert(.selected) }
             return button
@@ -333,6 +336,7 @@ final class SavedViewController: PageViewController {
         more.showsMenuAsPrimaryAction = true
         more.menu = UIMenu(children: [
             UIAction(title: "이름 바꾸기", image: UIImage(systemName: "pencil")) { [weak self] _ in self?.rename(item) },
+            UIAction(title: "원본 편집", image: UIImage(systemName: "slider.horizontal.3")) { [weak self] _ in self?.open(item, departing: false) },
             UIAction(title: "복제해서 편집", image: UIImage(systemName: "doc.on.doc")) { [weak self] _ in self?.duplicate(item) },
             UIAction(title: "삭제", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in self?.delete(item) }
         ])
@@ -351,7 +355,7 @@ final class SavedViewController: PageViewController {
         let open = expanded == item.key
         if open {
             let depart = action("이 코스로 출발") { [weak self] in self?.open(item, departing: true) }
-            let edit = action("열기") { [weak self] in self?.open(item, departing: false) }
+            let edit = action("지도에서 보기") { [weak self] in self?.open(item, departing: false, preview: true) }
             depart.isEnabled = halla != nil || !item.availableIDs.isEmpty
             edit.isEnabled = depart.isEnabled
             components.append(JejuUI.stack(.horizontal, spacing: 8, [depart, edit]).distributed())
@@ -435,10 +439,14 @@ final class SavedViewController: PageViewController {
         }
     }
 
-    private func open(_ item: SavedCourse, departing: Bool) {
+    private func open(_ item: SavedCourse, departing: Bool, preview: Bool = false) {
         guard let screen = Self.courseScreen(for: item, departing: departing) else {
             notify("방문할 수 있는 장소가 없어요")
             return
+        }
+        if preview {
+            (screen as? RouteFlowViewController)?.startWithMap()
+            (screen as? HallasanCourseViewController)?.startWithMap()
         }
         navigationController?.pushViewController(screen, animated: true)
     }

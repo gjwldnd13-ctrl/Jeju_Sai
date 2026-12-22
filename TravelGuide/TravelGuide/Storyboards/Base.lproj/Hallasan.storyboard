@@ -293,7 +293,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-VC-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-2677" y="-351"/>
+            <point key="canvasLocation" x="0" y="0"/>
         </scene>
         <!--한라산 코스-->
         <scene sceneID="HAL-VC-002-scene">
@@ -582,7 +582,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-VC-002-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1215" y="0.0"/>
+            <point key="canvasLocation" x="1100" y="0"/>
         </scene>
         <!--saved-->
         <scene sceneID="HAL-RF-003-scene">
@@ -590,7 +590,7 @@
                 <viewControllerPlaceholder storyboardName="Saved" referencedIdentifier="saved" id="HAL-RF-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-1215" y="1100"/>
+            <point key="canvasLocation" x="1950" y="0"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-20">
@@ -698,7 +698,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-22" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-2700" y="-360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-47">
@@ -815,7 +815,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-49" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-1800" y="-360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-59">
@@ -868,7 +868,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-61" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-900" y="-360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-67">
@@ -902,7 +902,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-69" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-2700" y="0"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-93">
@@ -1042,7 +1042,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-95" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-1800" y="0"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-107">
@@ -1101,7 +1101,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-109" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-2700" y="360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-125">
@@ -1179,7 +1179,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-127" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-1800" y="360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-144">
@@ -1263,7 +1263,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-146" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-900" y="360"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-design-163">
@@ -1318,7 +1318,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-design-165" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3150" y="-791"/>
+            <point key="canvasLocation" x="-900" y="0"/>
         </scene>
         <!--한라산 장소 상세-->
         <scene sceneID="DIS-REC-scene">
@@ -1345,7 +1345,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="HAL-DETAIL-DIS-REC-007">
                                                 <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -1518,7 +1518,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-DETAIL-DIS-REC-035" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2300" y="1500"/>
+            <point key="canvasLocation" x="550" y="1000"/>
         </scene>
         <!--discover-->
         <scene sceneID="HAL-LOCAL-DISCOVERY-reference-scene">
@@ -1526,7 +1526,7 @@
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="HAL-PLACES-DIS-VC-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-LOCAL-DISCOVERY-reference-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="611" y="-351"/>
+            <point key="canvasLocation" x="550" y="-620"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="DIS-HALLA-MAPS-scene">
@@ -1566,7 +1566,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="DIS-HALLA-MAPS-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3315" y="-221"/>
+            <point key="canvasLocation" x="-900" y="1550"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="HAL-entry-details-scene">
@@ -1627,7 +1627,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="HAL-entry-details-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-3316" y="-80"/>
+            <point key="canvasLocation" x="-1800" y="1550"/>
         </scene>
         <!--View Controller-->
         <scene sceneID="VIS-scene">
@@ -1694,7 +1694,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="VIS-responder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4500" y="2600"/>
+            <point key="canvasLocation" x="1650" y="1000"/>
         </scene>
         <scene sceneID="hallaCandidateSource-scene">
             <objects>
@@ -1722,7 +1722,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="hallaCandidateSource-first" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2880" y="3500"/>
+            <point key="canvasLocation" x="-2700" y="1000"/>
         </scene>
         <scene sceneID="hallaAddStop-scene">
             <objects>
@@ -1746,7 +1746,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="hallaAddStop-first" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4000" y="3500"/>
+            <point key="canvasLocation" x="-1800" y="1000"/>
         </scene>
         <scene sceneID="hallaScheduleLinks-scene">
             <objects>
@@ -1777,7 +1777,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="hallaScheduleLinks-first" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="3890" y="3500"/>
+            <point key="canvasLocation" x="-900" y="1000"/>
         </scene>
     </scenes>
     <resources>
@@ -1789,5 +1789,8 @@
         <image name="chevron.up" catalog="system" width="128" height="75"/>
         <image name="heart" catalog="system" width="128" height="111"/>
         <image name="scope" catalog="system" width="128" height="128"/>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
     </resources>
 </document>

@@ -12,7 +12,16 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     // MARK: 상태
 
-    private let directions = CourseDirections()
+    private var directions: CourseDirections { routeDirections }
+    private var checkTransportChange = false
+    private struct NearbyPlanKey: Hashable {
+        let origin: SavedCourse.Origin
+        let transport, plan: String
+        let category: Int
+        let hours = JourneyDefaults.hours
+        let revision = PlaceCatalog.shared.revision
+    }
+    private var nearbyPlans: [NearbyPlanKey: [String]] = [:]
     var plan = "A"
     var transport = "자동차"
     var origin: SavedCourse.Origin?
@@ -45,7 +54,10 @@ class RouteFlowViewController: ImmersiveFlowViewController {
     private var originalIDs: [String] = []
     private var category = JejuSample.categoryIndex
     private var usesLocalNavigation: Bool { self is LocalCourseViewController && itineraryIDs == nil }
-    private lazy var headingAlert = JejuUI.label("", size: 13, weight: .bold, color: UIColor(hex: 0xA33822), lines: 2)
+    private lazy var headingAlert = JejuUI.label("", size: 13, weight: .bold, color: UIColor(light: UIColor(hex: 0xA33822), dark: UIColor(hex: 0xFFB796)), lines: 2)
+
+    // 출발 시각을 그대로 두고 저장된 경로부터 보여 준다.
+    func startWithMap() { editorExpanded = false }
 
     func restore(_ saved: SavedCourse, departing: Bool) {
         original = saved
@@ -90,9 +102,23 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         return JejuSample.routeDraft ?? Self.defaultRoute
     }
 
+    func discardWalkingPlan() {
+        guard let origin, selectedPlaceIDs == nil, transport == "도보" else { return }
+        nearbyPlans[NearbyPlanKey(origin: origin, transport: transport, plan: plan, category: category)] = []
+    }
     func weatherIDs(for plan: String, category: Int) -> [String] {
         if plan == self.plan, category == self.category, let selectedPlaceIDs { return selectedPlaceIDs }
         if let edited = editedPlans[category]?[plan] { return edited }
+        if JejuSample.needsNearbyStops(transport) {
+            guard let origin else { return [] }
+            let key = NearbyPlanKey(origin: origin, transport: transport, plan: plan, category: category)
+            if let cached = nearbyPlans[key] { return cached }
+            nearbyPlans = nearbyPlans.filter { $0.key.origin == origin && $0.key.revision == key.revision }
+            let stops = JejuSample.proposal(active: false, hours: key.hours, transport: transport, origin: origin,
+                                            departingAt: departureDate, weather: (category, plan))
+            nearbyPlans[key] = stops
+            return stops
+        }
         let options = JejuSample.weatherCategories[category]
         return Array((plan == "B" ? options.planB : options.planA).prefix(2))
     }
@@ -248,6 +274,15 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         }
         updateSavedButton()
         reloadSheet()
+        if checkTransportChange, !directions.loading {
+            checkTransportChange = false
+            if view.window != nil, presentedViewController == nil { reviewDistance() }
+        }
+    }
+
+    private func reviewDistance() {
+        guard itineraryIDs == nil else { return }
+        offerNearby(course, schedule: schedule, departure: departureDate) { [weak self] in self?.replacePlaceIDs(with: $0) }
     }
 
     private func updateSavedButton() {
@@ -346,6 +381,9 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let visits = courseVisits(schedule.stops, on: day)
         displayedWarnings = visits.map(\.warning)
         var views: [UIView] = []
+        if isWeather, let original {
+            views.append(JejuUI.label(original.displayTitle, size: 15, weight: .bold, color: palette.ink, lines: 2))
+        }
         if isWeather {
             views.append(weatherHeader())
             views.append(planSegment())
@@ -364,6 +402,14 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         views.append(embeddedMap(visits: visits))
         views.append(transportRow())
         views.append(timingBox(travelMinutes: schedule.travelMinutes))
+        if ids.isEmpty && JejuSample.needsNearbyStops(transport) {
+            views.append(JejuUI.label("가까운 추천 장소가 없어요. 이동수단을 바꿔 보세요.", size: 14, color: palette.muted, lines: 0))
+        } else if itineraryIDs == nil, !directions.loading,
+                  schedule.excessStop(transport: transport, hours: JourneyDefaults.hours) != nil {
+            views.append(JejuUI.placeButton("이동 시간 초과 · 가까운 코스 찾기", primary: false) { [weak self] in
+                self?.reviewDistance()
+            })
+        }
         if !isWeather, schedule.stops.contains(where: { $0.place.displayTags.contains("노을") }) {
             views.append(JejuUI.stack(.horizontal, spacing: 0, [
                 PaddedLabel(text: "☀ 노을 명소", size: 14, weight: .heavy, color: UIColor(hex: 0x8F3C14), background: UIColor(hex: 0xFFE3CF)), UIView(),
@@ -419,6 +465,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func configureMap(_ map: CourseMapView, visits: [PlaceDetailViewController.CourseVisit]) {
         let places = visits.map(\.stop.place)
+        map.showODsayCredit(directions.usesODsay)
         guard usesLocalNavigation || isWeather else {
             map.showCourse(places, origin: origin, lines: directions.lines)
             return
@@ -435,6 +482,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func embeddedMap(visits: [PlaceDetailViewController.CourseVisit]) -> UIView {
         let map = CourseMapView()
+        map.usesNumberPins = JejuSample.needsNearbyStops(transport)
         map.layer.cornerRadius = 18
         map.clipsToBounds = true
         configureMap(map, visits: visits)
@@ -446,6 +494,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let region = area == "central" ? TravelRegion.hallasan : area.flatMap { TravelRegion(code: $0) } ?? .all
         let label = PaddedLabel(text: region.placeName + " · " + directions.summary, size: 12, weight: .bold,
                                 color: palette.ink, background: palette.card)
+        label.allowShrink()
         let center = JejuUI.circleButton(symbol: "scope", label: "지도 중심으로")
         center.isEnabled = !visits.isEmpty
         center.addAction(UIAction { [weak map] _ in map?.recenterOnCourse() }, for: .touchUpInside)
@@ -460,6 +509,7 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             map.trailingAnchor.constraint(equalTo: container.trailingAnchor),
             label.topAnchor.constraint(equalTo: map.topAnchor, constant: 8),
             label.leadingAnchor.constraint(equalTo: map.leadingAnchor, constant: 8),
+            label.trailingAnchor.constraint(lessThanOrEqualTo: map.trailingAnchor, constant: -8),
             center.bottomAnchor.constraint(equalTo: map.bottomAnchor, constant: -8),
             center.trailingAnchor.constraint(equalTo: map.trailingAnchor, constant: -8),
         ])
@@ -471,8 +521,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
             let button = OptionButton(title: name, palette: palette, height: 44)
             button.isSelected = transport == name
             button.addAction(UIAction { [weak self] _ in
-                guard let self else { return }
+                guard let self, transport != name else { return }
+                // 이동수단만 바꾼 경우 기존 장소로 먼저 경로를 계산한다.
+                if isWeather, !ids.isEmpty { selectedPlaceIDs = ids }
                 transport = name
+                checkTransportChange = JejuSample.needsNearbyStops(name)
                 onMoodEdit?(ids, transport)
                 refresh()
             }, for: .touchUpInside)
@@ -483,13 +536,13 @@ class RouteFlowViewController: ImmersiveFlowViewController {
 
     private func timingBox(travelMinutes: Int) -> UIView {
         let box = UIView()
-        box.backgroundColor = isWeather ? palette.option : UIColor(hex: 0xE3F1F0)
+        box.backgroundColor = waypointBackground
         box.layer.cornerRadius = 12
         box.layer.borderWidth = 1
         box.layer.borderColor = palette.line.cgColor
-        let credit = directions.usesODsay ? "\npowered by www.ODsay.com" : ""
         let title = directions.includesShortWalk ? "총 이동" : "\(transport) · 이동"
-        var text = "\(title) 약 \(travelMinutes)분\n\(directions.summary)\(credit)"
+        var text = directions.loading ? directions.summary :
+            "\(title) 약 \(JejuSample.durationText(travelMinutes))\n\(directions.summary)"
         if transport == "자전거" {
             text += "\n시속 \(JejuSample.cyclingSpeedKmh)km 기준 · 계단이나 자전거 통행 제한 구간이 있을 수 있어요."
         }
@@ -508,7 +561,11 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         stop.openingWarning(on: day, includeClosingSoon: usesLocalNavigation || isWeather)
     }
 
-    private var waypointBackground: UIColor { isWeather ? palette.option : UIColor(hex: 0xE3F1F0) }
+    private var waypointBackground: UIColor {
+        if isWeather { return palette.option }
+        let mint = UIColor(hex: 0xE3F1F0)
+        return usesLocalNavigation ? UIColor(light: mint, dark: palette.option) : mint
+    }
 
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
@@ -553,18 +610,20 @@ class RouteFlowViewController: ImmersiveFlowViewController {
         let name = JejuUI.label(place.name, size: 16, weight: .heavy, color: palette.ink)
         var nameViews: [UIView] = [name]
         if let benefit = place.moodTags.first(where: { ["오늘 이벤트", "오늘 특가"].contains($0) }) {
-            nameViews.append(JejuUI.label("● \(benefit)", size: 12, weight: .heavy, color: UIColor(hex: 0x2F7A2B)))
+            let green = UIColor(hex: 0x2F7A2B)
+            let color = usesLocalNavigation ? UIColor(light: green, dark: UIColor(hex: 0x9CE29B)) : green
+            nameViews.append(JejuUI.label("● \(benefit)", size: 12, weight: .heavy, color: color))
         }
         nameViews.append(UIView())
         let nameRow = JejuUI.stack(.horizontal, spacing: 6, nameViews)
         let from = index == 0 ? "출발지점" : "이전 장소"
-        let estimate = directions.minutes[index] == nil && stop.travel > 0 ? " (직선 추정)" : ""
+        let estimate = directions.minutes[index] == nil && stop.travel > 0 ? " (직선거리 기준)" : ""
         let arrival = index == 0 && origin == nil ? "첫 장소" : "\(from)에서 이동 약 \(stop.travel)분\(estimate)"
         let stay = place.courseVisitMinutes == nil ? "체류 예시" : "예상 체류"
         let detail = JejuUI.label("", size: 12, color: palette.muted, lines: 0)
         let text = JejuUI.stack(.vertical, spacing: 3, [nameRow, detail])
         if let warning {
-            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            let color = warning == .unverified ? palette.muted : UIColor(light: UIColor(hex: 0x8F3C14), dark: UIColor(hex: 0xFFB796))
             text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
         }
 
@@ -684,6 +743,7 @@ final class CourseAddPlacesViewController: UIViewController {
         owner.addChild(panel)
         panel.loadViewIfNeeded()
         panel.view.translatesAutoresizingMaskIntoConstraints = false
+        panel.more.tintColor = UIColor(light: UIColor(hex: 0x3049D8), dark: UIColor(hex: 0xB4C6FF))
         panel.toggle.dashColor = owner.palette.muted
         panel.toggle.configuration?.baseForegroundColor = owner.palette.ink
         if panel.supportsRecommendations {
@@ -772,6 +832,7 @@ final class CourseAddPlacesViewController: UIViewController {
             let title = JejuUI.label("저장 장소 바로 추가", size: 14, weight: .bold, color: palette.ink)
             let all = UIButton(type: .system)
             all.setTitle("전체 보기 ›", for: .normal)
+            all.tintColor = more.tintColor
             all.accessibilityLabel = "추가 가능한 내 저장 장소 전체 보기"
             all.addAction(UIAction { [weak self] _ in
                 self?.source.selectedSegmentIndex = 1
@@ -842,8 +903,10 @@ final class CourseAddPlacesViewController: UIViewController {
 extension ImmersiveFlowViewController {
     func placeThumbnail(_ place: Place?, fallback: UIImage? = nil, isCandidate: Bool = false) -> UIImageView {
         let image = UIImageView()
-        if let place, isCandidate, self is DiscoverySheetViewController || self is RouteFlowViewController {
-            // 실사진이 없으면 같은 분류 사진을 반복하는 대신 장소별 이름표를 쓴다.
+        // 야외 코스는 실사진이 없을 때도 분류별 예시 이미지를 표시한다.
+        let weatherPlan = (self as? WeatherCourseViewController)?.plan
+            ?? (self as? WeatherFlowViewController)?.weatherCourse?.plan
+        if let place, isCandidate, weatherPlan != "A", self is DiscoverySheetViewController || self is RouteFlowViewController {
             let name = place.name.trimmingCharacters(in: .whitespacesAndNewlines)
             let prefix = ["주식회사", "(주)", "㈜", "유한회사"].first { name.hasPrefix($0) }
             let shortName = name.dropFirst(prefix?.count ?? 0).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -881,7 +944,7 @@ extension ImmersiveFlowViewController {
     func candidateCard(place: Place, stop: JejuSample.Stop? = nil, warning: OpeningHoursWarning? = nil,
                        add: @escaping () -> Void) -> UIButton {
         let stay = place.courseVisitMinutes.map { "예상 체류 \($0)분" } ?? stop.map { "체류 예시 \($0.stay)분" }
-        let timing = [place.categoryName, stay, stop.map { "직선 추정 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
+        let timing = [place.categoryName, stay, stop.map { "직선거리 기준 약 \($0.travel)분" }].compactMap { $0 }.joined(separator: " · ")
         return candidateCard(name: place.name, thumbnail: placeThumbnail(place, isCandidate: true), timing: timing, warning: warning, add: add)
     }
 
@@ -897,7 +960,7 @@ extension ImmersiveFlowViewController {
         let detail = JejuUI.label(timing, size: 12, color: palette.muted, lines: 0)
         let text = JejuUI.stack(.vertical, spacing: 3, [name, detail])
         if let warning {
-            let color = warning == .unverified ? palette.muted : UIColor(hex: 0x8F3C14)
+            let color = warning == .unverified ? palette.muted : UIColor(light: UIColor(hex: 0x8F3C14), dark: UIColor(hex: 0xFFB796))
             text.addArrangedSubview(JejuUI.label(warning.text, size: 12, weight: .bold, color: color, lines: 0))
         }
 

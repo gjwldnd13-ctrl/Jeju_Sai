@@ -11,6 +11,17 @@ final class ProfileViewController: PageViewController {
     private var chipOn: UIColor { UIColor(light: UIColor(hex: 0x3049D8), dark: UIColor(hex: 0x4A63EA)) }
     private var chipOff: UIColor { UIColor(light: UIColor(hex: 0xF2EBE3), dark: UIColor(hex: 0x2A3D49)) }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        NotificationCenter.default.addObserver(self, selector: #selector(sharedLocationChanged),
+                                               name: DeviceLocationStore.didChange, object: nil)
+    }
+
+    @objc private func sharedLocationChanged() {
+        guard viewIfLoaded?.window != nil, presentedViewController == nil else { return }
+        reload()
+    }
+
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         super.prepare(for: segue, sender: sender)
         guard segue.identifier == Self.onboardingSegue,
@@ -114,10 +125,12 @@ final class ProfileViewController: PageViewController {
     // MARK: 내 여행 취향
 
     private func tasteCard() -> UIView {
-        let location = JejuUI.label("⌖ 제주 현지 위치 기반", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let start = TripStartStore.profileStart
+        let title = start.source == .manual ? "마지막 코스 권역 · \(start.region.placeName)" : start.locationLabel
+        let location = JejuUI.label("⌖ \(title)", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         var views: [UIView] = [location]
-        if LocationAccess.state == .denied {
-            views.append(bodyText("위치 권한이 꺼져 있어요. 기본 위치(제주 서부) 기준으로 추천해요.", size: 12))
+        if start.source != .gps {
+            views.append(bodyText("홈에서 권역을 선택하고 코스를 열면 여기에 반영돼요.", size: 12))
         }
         let icons = ["로컬 맛집": "🍊", "힐링 · 웰니스": "🌿", "트레킹 · 액티비티": "🥾",
                      "문화 · 공간": "🎨", "한라산 등반": "⛰️", "자동차": "🚙", "대중교통": "🚌",
@@ -151,7 +164,7 @@ final class ProfileViewController: PageViewController {
         transportButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         views.append(chipRows([themeButton, transportButton], perRow: 2))
 
-        let next = JejuUI.label(OnboardingStore.trip.map(OnboardingLanguage.korean.tripSummary) ?? "여행 기간 미설정", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
+        let next = JejuUI.label(OnboardingStore.trip.map { TripDateText.summary($0) } ?? "여행 기간 미설정", size: 13, weight: .heavy, color: pagePalette.accent, lines: 0)
         let nextBox = cardContainer(next, padding: 10, radius: 10)
         nextBox.backgroundColor = UIColor(light: UIColor(hex: 0xFFE4EC), dark: UIColor(hex: 0x482838))
         nextBox.layer.borderWidth = 0
@@ -374,6 +387,7 @@ final class ProfileViewController: PageViewController {
                 return
             }
             OnboardingStore.reset()
+            TripStartStore.reset()
             self.reload()
             self.go(Self.onboardingSegue)
         })

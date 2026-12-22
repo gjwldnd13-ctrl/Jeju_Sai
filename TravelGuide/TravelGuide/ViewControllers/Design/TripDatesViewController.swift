@@ -8,7 +8,6 @@ final class TripDatesViewController: UIViewController, UICalendarSelectionMultiD
     private var dates: ClosedRange<Date>?
     private var lockedStart: Date? { dates.flatMap { $0.lowerBound < OnboardingStore.today ? $0.lowerBound : nil } }
     private var choosingEnd = false
-    private let language = OnboardingLanguage.selected
     private let calendar = OnboardingStore.calendar
     private var onConfirm: ((ClosedRange<Date>) -> Void)?
 
@@ -22,7 +21,7 @@ final class TripDatesViewController: UIViewController, UICalendarSelectionMultiD
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
-        calendarView.locale = Locale(identifier: language.rawValue)
+        calendarView.locale = Locale(identifier: "ko_KR")
         calendarView.calendar = calendar
         calendarView.timeZone = calendar.timeZone
         calendarView.availableDateRange = DateInterval(start: OnboardingStore.today, end: .distantFuture)
@@ -30,7 +29,7 @@ final class TripDatesViewController: UIViewController, UICalendarSelectionMultiD
         calendarView.delegate = self
         let initial = lockedStart == nil ? dates?.lowerBound : dates?.upperBound
         calendarView.visibleDateComponents = calendar.dateComponents([.year, .month], from: initial ?? OnboardingStore.today)
-        confirmButton.configuration?.title = language.text("여행 기간 확정")
+        confirmButton.configuration?.title = "여행 기간 확정"
         refresh()
     }
 
@@ -47,9 +46,9 @@ final class TripDatesViewController: UIViewController, UICalendarSelectionMultiD
     }
 
     private func refresh() {
-        heading.text = language.text(lockedStart != nil ? "종료일 변경" : choosingEnd ? "종료일 선택 또는 당일치기 확정" : "여행 기간 선택")
+        heading.text = lockedStart != nil ? "종료일 변경" : choosingEnd ? "종료일 선택 또는 당일치기 확정" : "여행 기간 선택"
         confirmButton.isEnabled = dates != nil
-        summary.text = dates.map { language.tripSummary($0) } ?? language.text("시작일을 선택해 줘")
+        summary.text = dates.map { TripDateText.summary($0) } ?? "시작일을 선택해 줘"
         // 장기 여행도 현재 보이는 달에 해당하는 날짜만 강조한다.
         let month = calendarView.visibleDateComponents
         let selected = (1...31).map { DateComponents(year: month.year, month: month.month, day: $0) }.filter {

@@ -62,7 +62,7 @@
                                     <constraint firstAttribute="height" constant="44" id="WEA-VC-001-back-h"/>
                                     <constraint firstAttribute="width" constant="44" id="WEA-VC-001-back-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="chevron.left" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -75,7 +75,7 @@
                                     <constraint firstAttribute="height" constant="44" id="WEA-VC-001-trailing-h"/>
                                     <constraint firstAttribute="width" constant="44" id="WEA-VC-001-trailing-w"/>
                                 </constraints>
-                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" cornerStyle="capsule">
+                                <buttonConfiguration key="configuration" style="filled" image="arrow.clockwise" catalog="system" cornerStyle="capsule">
                                     <preferredSymbolConfiguration key="preferredSymbolConfigurationForImage" configurationType="pointSize" pointSize="16" weight="bold"/>
                                     <color key="baseForegroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                                     <color key="baseBackgroundColor" red="0.10589999999999999" green="0.14510000000000001" blue="0.18820000000000001" alpha="0.71999999999999997" colorSpace="custom" customColorSpace="sRGB"/>
@@ -282,14 +282,13 @@
                         <segue destination="WEA-RF-001" kind="custom" identifier="plan-b" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-2-segue"/>
                         <segue destination="WEA-VC-002" kind="show" identifier="WEA-VC-001-button-3-segue" id="WEA-VC-001-button-3-segue"/>
                         <segue destination="WEA-VC-003" kind="show" identifier="places:비 오는 날 즐기기" id="WEA-VC-001-button-4-segue"/>
-                        <segue destination="WEA-RF-002" kind="custom" identifier="WEA-VC-001-button-6-segue" customClass="JourneyTabSegue" customModule="TravelGuide" customModuleProvider="target" id="WEA-VC-001-button-6-segue"/>
                         <segue destination="WEA-VC-004" kind="presentation" identifier="WEA-VC-001-local-place-detail" id="WEA-VC-001-local-place-detail"/>
                         <segue destination="WEA-RF-003" kind="show" identifier="WEA-VC-001-discover" id="WEA-VC-001-discover"/>
                     </connections>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="-950" y="-142"/>
+            <point key="canvasLocation" x="0" y="0"/>
         </scene>
         <!--비 피하기-->
         <scene sceneID="WEA-VC-002-scene">
@@ -316,7 +315,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-002-brand-label">
                                                 <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -386,7 +385,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-002-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="146" y="-687"/>
+            <point key="canvasLocation" x="540" y="-1150"/>
         </scene>
         <!--비 오는 날 갈 곳-->
         <scene sceneID="WEA-VC-003-scene">
@@ -413,7 +412,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-003-brand-label">
                                                 <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -483,7 +482,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="1505" y="-142"/>
+            <point key="canvasLocation" x="1080" y="0"/>
         </scene>
         <!--장소 상세-->
         <scene sceneID="WEA-VC-004-scene">
@@ -510,7 +509,7 @@
                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="제주사이" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="WEA-VC-004-brand-label">
                                                 <rect key="frame" x="37.999999999999993" y="3" width="69.333333333333314" height="24"/>
                                                 <fontDescription key="fontDescription" type="system" weight="heavy" pointSize="20"/>
-                                                <color key="textColor" red="0.10000000000000001" green="0.12" blue="0.13" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                                                <color key="textColor" systemColor="labelColor"/>
                                                 <nil key="highlightedColor"/>
                                             </label>
                                         </subviews>
@@ -633,7 +632,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-VC-004-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2848" y="-142"/>
+            <point key="canvasLocation" x="540" y="1150"/>
         </scene>
         <!--weatherCourse-->
         <scene sceneID="WEA-RF-001-scene">
@@ -641,15 +640,7 @@
                 <viewControllerPlaceholder storyboardName="Course" referencedIdentifier="weatherCourse" id="WEA-RF-001" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-001-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="352" y="581"/>
-        </scene>
-        <!--themes-->
-        <scene sceneID="WEA-RF-002-scene">
-            <objects>
-                <viewControllerPlaceholder storyboardName="Home" referencedIdentifier="themes" id="WEA-RF-002" sceneMemberID="viewController"/>
-                <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-002-firstResponder" sceneMemberID="firstResponder"/>
-            </objects>
-            <point key="canvasLocation" x="-97" y="-82"/>
+            <point key="canvasLocation" x="-750" y="-330"/>
         </scene>
         <!--discover-->
         <scene sceneID="WEA-RF-003-scene">
@@ -657,7 +648,7 @@
                 <viewControllerPlaceholder storyboardName="Discover" referencedIdentifier="discover" id="WEA-RF-003" sceneMemberID="viewController"/>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="WEA-RF-003-firstResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="352" y="710"/>
+            <point key="canvasLocation" x="-750" y="0"/>
         </scene>
         <scene sceneID="weatherExampleSwitch-scene">
             <objects>
@@ -678,7 +669,7 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="weatherExampleSwitch-first" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="4700" y="3400"/>
+            <point key="canvasLocation" x="-950" y="620"/>
         </scene>
     </scenes>
     <inferredMetricsTieBreakers>
@@ -686,9 +677,12 @@
     </inferredMetricsTieBreakers>
     <resources>
         <image name="ArtCoast" width="1280" height="854"/>
-        <image name="arrow.clockwise" width="128" height="128"/>
+        <image name="arrow.clockwise" catalog="system" width="128" height="128"/>
         <image name="arrow.right" catalog="system" width="128" height="99"/>
-        <image name="chevron.left" width="128" height="128"/>
+        <image name="chevron.left" catalog="system" width="128" height="128"/>
         <image name="chevron.up" catalog="system" width="128" height="75"/>
+        <systemColor name="labelColor">
+            <color white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+        </systemColor>
     </resources>
 </document>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="604" viewBox="0 0 1040 604" role="img" aria-labelledby="title desc">
+  <title id="title">제주사이 · Journey Core Data 모델</title>
+  <desc id="desc">엔티티는 SavedItem 하나입니다. kind와 itemID는 필수 문자열이고 position은 기본값이 0인 필수 64비트 정수입니다. course는 선택 바이너리입니다. kind와 itemID의 조합은 고유하며 관계는 없습니다.</desc>
+  <style>
+    text { font: 21px "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif; fill:#18344a }
+    .meta { font-size:18px; fill:#435d6d }
+    .heading { font-size:29px; font-weight:750 }
+    .entity { font:700 30px Menlo,Consolas,monospace; fill:white }
+    .class { font:18px Menlo,Consolas,monospace; fill:#d0e9ec }
+    .column { font-size:18px; font-weight:700; fill:#435d6d }
+    .field { font:600 22px Menlo,Consolas,monospace }
+    .unique { font-size:19px; font-weight:700; fill:#075e58 }
+  </style>
+  <rect width="1040" height="604" fill="#f3f7f9" rx="20"/>
+  <rect x="48" y="37" width="8" height="32" rx="4" fill="#ed7c3f"/>
+  <text class="heading" x="72" y="63">제주사이 · Core Data ERD</text>
+  <text class="meta" x="992" y="61" text-anchor="end">Journey  /  엔티티 1개 · 관계 0개</text>
+  <rect x="48" y="100" width="944" height="460" rx="16" fill="white" stroke="#c8d6de" stroke-width="2"/>
+  <path fill="#17384e" d="M48 180v-64q0-16 16-16h912q16 0 16 16v64Z"/>
+  <text class="entity" x="80" y="151">SavedItem</text>
+  <text class="class" x="960" y="147" text-anchor="end">NSManagedObject</text>
+  <rect x="49" y="180" width="942" height="54" fill="#e7eff3"/>
+  <g class="columns">
+    <text class="column" x="80" y="215">속성</text><text class="column" x="322" y="215">자료형</text>
+    <text class="column" x="592" y="215">필수 여부</text><text class="column" x="804" y="215">기본값</text>
+  </g>
+  <path d="M48 234H992M48 294H992M48 354H992M48 414H992M48 474H992" stroke="#cfdee5"/>
+  <g id="kind" transform="translate(0 272)">
+    <text class="field" x="80">kind</text><text x="322">String</text><text x="592">필수</text><text x="804">—</text>
+  </g>
+  <g id="itemID" transform="translate(0 332)">
+    <text class="field" x="80">itemID</text><text x="322">String</text><text x="592">필수</text><text x="804">—</text>
+  </g>
+  <g id="position" transform="translate(0 392)">
+    <text class="field" x="80">position</text><text x="322">Integer 64</text><text x="592">필수</text><text x="804">0</text>
+  </g>
+  <g id="course" transform="translate(0 452)">
+    <text class="field" x="80">course</text><text x="322">Binary</text><text x="592" fill="#075e58">선택</text><text x="804">—</text>
+  </g>
+  <rect x="78" y="496" width="148" height="42" fill="#dcf2ec" rx="10"/>
+  <text class="unique" x="152" y="524" text-anchor="middle">고유성 제약</text>
+  <text x="246" y="524">kind와 itemID의 조합은 중복될 수 없습니다.</text>
+</svg>
